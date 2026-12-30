@@ -957,6 +957,50 @@ export const TUTORIAL_SCORES = {
       { dir: 'close', beats: 1,   right: [62, 69, 74], left: [38, 50], expr: 1.00, artic: 0.86, tip: '¡Re menor! (Reinicia Mewtwo)' },
     ],
   },
+
+  pokemon_bw_world_final: {
+    title: '22. Pokémon B&W · World Champion Final (VGC)',
+    subtitle: 'World Champion Final Music (zrVw5rnwdrE) · Fanfarria + Riff Rápido en Mi menor (Loop)',
+    bpm: 168,
+    timeSig: '4/4',
+    steps: [
+      // === INTRO ELECTRIZANTE DE ESTADIO MUNDIAL (B&W WCS Final) ===
+      { dir: 'open',  beats: 0.5, right: [64],         left: [40, 52], expr: 0.96, artic: 0.65, tip: 'Intro Mundial B&W · Mi4 + Mi2/Mi3' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [],       expr: 0.92, artic: 0.65, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [40],     expr: 0.96, artic: 0.65, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [52],     expr: 1.00, artic: 0.70, tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [75],         left: [47],     expr: 0.98, artic: 0.68, tip: 'Mib5 (B7)' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.98, artic: 0.68, tip: 'Mi5' },
+      { dir: 'open',  beats: 1,   right: [79, 67],     left: [40, 52], expr: 1.00, artic: 0.78, tip: '¡Sol4+Sol5! (Estallido)' },
+
+      // === TEMA DE CAMPEÓN (Kanto / World Champion Final) ===
+      { dir: 'close', beats: 1.5, right: [76, 64],     left: [40, 52], expr: 1.00, artic: 0.85, tip: 'Cerrando · ¡Mi4+Mi5! (Tema Campeón)' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.94, artic: 0.75, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [48],     expr: 0.96, artic: 0.75, tip: 'Do5 + Do3' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [],       expr: 0.94, artic: 0.75, tip: 'Si4' },
+      { dir: 'close', beats: 1,   right: [69, 76],     left: [45, 52], expr: 0.98, artic: 0.82, tip: 'La4+Mi5 (Am)' },
+
+      { dir: 'open',  beats: 1.5, right: [74, 62],     left: [50, 57], expr: 0.98, artic: 0.85, tip: 'Abriendo · Re4+Re5 (D)' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.92, artic: 0.75, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [47],     expr: 0.94, artic: 0.75, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [],       expr: 0.92, artic: 0.75, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [67, 74],     left: [43, 55], expr: 0.98, artic: 0.82, tip: 'Sol4+Re5 (G)' },
+
+      // === PUENTE CROMÁTICO DE ALTA TENSIÓN (C -> D -> B7 -> Em) ===
+      { dir: 'close', beats: 0.5, right: [72],         left: [48, 55], expr: 0.96, artic: 0.72, tip: 'Cerrando · Do5 (C)' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.72, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [52],     expr: 1.00, artic: 0.72, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [54],     expr: 1.00, artic: 0.72, tip: 'Fa#5 (D)' },
+      { dir: 'close', beats: 1,   right: [79, 83],     left: [40, 55], expr: 1.00, artic: 0.82, tip: '¡Sol5+Si5! (Em)' },
+      { dir: 'close', beats: 1,   right: [78, 81],     left: [47, 54], expr: 1.00, artic: 0.82, tip: 'Fa#5+La5 (B7)' },
+
+      { dir: 'open',  beats: 0.5, right: [79],         left: [40],     expr: 0.98, artic: 0.70, tip: 'Abriendo · Sol5' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [47],     expr: 0.96, artic: 0.70, tip: 'Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [75],         left: [54],     expr: 0.98, artic: 0.70, tip: 'Mib5 (sensible B7)' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [47],     expr: 0.98, artic: 0.70, tip: 'Fa#5' },
+      { dir: 'close', beats: 2,   right: [76, 71, 64], left: [40, 52], expr: 1.00, artic: 0.86, tip: '¡Mi menor! (Reinicia el Mundial)' },
+    ],
+  },
 };
 
 /**
