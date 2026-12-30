@@ -10,7 +10,7 @@ import {
   midiToName,
   midiToPitchClass,
 } from './layout.js';
-import { TUTORIAL_SCORES, parseMidiToScore, renderScoreSVG } from './tutorial.js?v=5';
+import { TUTORIAL_SCORES, parseMidiToScore, renderScoreSVG } from './tutorial.js?v=6';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
