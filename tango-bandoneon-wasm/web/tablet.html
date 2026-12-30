@@ -359,7 +359,7 @@
       TROILO_WAV_ZONES,
       midiToName,
       midiToPitchClass,
-    } from './layout.js?v=11';
+    } from './layout.js?v=12';
     import {
       DEFAULT_AUDIO_PRESET,
       DEFAULT_SCORE_KEY,
@@ -367,7 +367,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=11';
+    } from './tutorial.js?v=12';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -1165,7 +1165,7 @@
 
     // Shared Service Worker (v9 network-first code + offline WASM/soundbanks)
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=9').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=10').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);
