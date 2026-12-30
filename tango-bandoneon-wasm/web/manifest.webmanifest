@@ -1,0 +1,10 @@
+{
+  "name": "Bandoneón Argentino Doble A (Rust WASM)",
+  "short_name": "Doble A",
+  "description": "Simulador de Bandoneón Argentino Doble A 142 tonos en Rust WebAssembly",
+  "start_url": "/tablet.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c0807",
+  "theme_color": "#140d0a"
+}

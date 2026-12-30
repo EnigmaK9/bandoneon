@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Doble A · Bandoneón Argentino (App Táctil Rust WASM)</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#140d0a">
+  <style>
+    :root {
+      --bg: #0c0807;
+      --panel: #19120e;
+      --brass: #d4a359;
+      --brass-bright: #f5d28b;
+      --crimson: #e05252;
+      --emerald: #4cf2a1;
+      --text: #f5ebd9;
+      --muted: #b7a38c;
+      --border: rgba(212, 163, 89, 0.32);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 50%, #241711 0%, var(--bg) 78%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none; -webkit-user-select: none; touch-action: none;
+    }
+    .tablet-shell {
+      display: flex; flex-direction: column; width: 100%; height: 100%;
+    }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px;
+      background: rgba(16, 11, 9, 0.96);
+      border-bottom: 1px solid var(--border);
+      min-height: 46px;
+    }
+    .status-group {
+      display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #d4a359; flex-shrink: 0;
+    }
+    .dot.ok { background: #4cd97b; box-shadow: 0 0 9px #4cd97b; }
+    .coach-text {
+      font-size: 0.8rem; color: var(--brass-bright); font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .controls {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .tbtn {
+      appearance: none; border: 1px solid var(--border);
+      background: #281d17; color: var(--text);
+      padding: 6px 9px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .tbtn.primary {
+      background: linear-gradient(180deg, #c79447, #9c6d28);
+      border-color: var(--brass-bright); color: #140d08;
+    }
+    .tbtn.active {
+      background: rgba(76, 217, 123, 0.22); border-color: #4cd97b; color: #8dffb5;
+    }
+    .tbtn.danger { border-color: rgba(224, 82, 82, 0.6); color: #ffb3b3; }
+
+    /* Main Play Surface */
+    .surface {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 154px 1fr;
+      gap: 6px; padding: 6px 8px;
+      min-height: 0;
+    }
+    .hand-panel {
+      position: relative;
+      background: linear-gradient(145deg, #2d1b13, #140c09);
+      border: 2px solid var(--brass);
+      border-radius: 20px;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .hand-label {
+      position: absolute; bottom: 5px; left: 0; right: 0;
+      text-align: center; font-size: 0.72rem; letter-spacing: 0.14em;
+      color: rgba(245, 210, 139, 0.6); font-weight: 700; pointer-events: none;
+    }
+    .hand-svg {
+      width: 100%; height: 100%; display: block;
+    }
+
+    /* Center Bellows Strip */
+    .center-strip {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 6px 4px;
+    }
+    .dir-pad {
+      flex: 0 0 88px;
+      border-radius: 14px;
+      border: 2px solid var(--brass);
+      background: linear-gradient(180deg, rgba(245, 185, 66, 0.26), rgba(145, 98, 28, 0.18));
+      color: var(--brass-bright);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-weight: 800; font-size: 0.9rem; letter-spacing: 0.06em;
+      text-align: center; cursor: pointer;
+    }
+    .dir-pad.closing {
+      border-color: var(--crimson);
+      background: linear-gradient(180deg, rgba(224, 82, 82, 0.34), rgba(128, 28, 28, 0.22));
+      color: #ffc2c2;
+    }
+    .dir-sub { font-size: 0.66rem; font-weight: 600; opacity: 0.85; }
+
+    .pressure-slider {
+      flex: 1; position: relative;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #140e0b;
+      overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .pressure-fill {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 78%;
+      background: linear-gradient(0deg, #6d4b1e, #d4a359 65%, #ffe39f);
+      opacity: 0.44; pointer-events: none;
+    }
+    .pressure-label {
+      position: relative; z-index: 2; font-size: 0.78rem; font-weight: 800;
+      color: var(--brass-bright); text-align: center; pointer-events: none;
+      text-shadow: 0 1px 4px #000;
+    }
+
+    .air-pad {
+      flex: 0 0 56px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(100, 210, 255, 0.45);
+      background: rgba(34, 60, 74, 0.32);
+      color: #9ce4ff;
+      font-weight: 800; font-size: 0.82rem; letter-spacing: 0.08em;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .air-pad.active {
+      background: rgba(100, 210, 255, 0.45);
+      box-shadow: 0 0 18px rgba(100, 210, 255, 0.6);
+      color: #fff;
+    }
+
+    /* Pearl Button States */
+    .pbtn .outer { transition: stroke 0.06s; }
+    .pbtn.target .outer {
+      stroke: var(--emerald); stroke-width: 4.2;
+      filter: drop-shadow(0 0 10px rgba(76, 242, 161, 0.95));
+    }
+    .pbtn.target .cap { fill: #d6ffea; }
+    .pbtn.pressed-open .cap { fill: url(#cap-open); }
+    .pbtn.pressed-open .outer {
+      stroke: #ffc94d; stroke-width: 4;
+      filter: drop-shadow(0 0 10px rgba(255, 201, 77, 0.9));
+    }
+    .pbtn.pressed-close .cap { fill: url(#cap-close); }
+    .pbtn.pressed-close .outer {
+      stroke: #ff6262; stroke-width: 4;
+      filter: drop-shadow(0 0 10px rgba(255, 98, 98, 0.9));
+    }
+    .pbtn text {
+      font-size: 13px; font-weight: 800; fill: #18100b;
+      text-anchor: middle; dominant-baseline: central; pointer-events: none;
+    }
+
+    /* Big One-Tap Audio Unlock Banner (only until first tap!) */
+    .audio-unlock {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(12, 8, 7, 0.84);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      text-align: center; padding: 24px;
+    }
+    .audio-unlock.hidden { display: none; }
+    .unlock-btn {
+      font-size: 1.25rem; font-weight: 800; padding: 18px 34px; border-radius: 16px;
+      background: linear-gradient(180deg, #e0ab52, #a87526);
+      border: 2px solid #ffdf9e; color: #160e08;
+      box-shadow: 0 10px 34px rgba(212, 163, 89, 0.45);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Un solo toque desbloquea WebAudio + Rust WASM + Pantalla Completa en la Tablet -->
+  <div id="audio-unlock" class="audio-unlock">
+    <div style="font-size:2.4rem;">🪗</div>
+    <strong style="font-size:1.3rem;color:var(--brass-bright);">Bandoneón Argentino Doble A · Rust WebAssembly</strong>
+    <span style="color:var(--muted);max-width:520px;font-size:0.95rem;">
+      Motor acústico completo corriendo directamente en tu tablet (muestras reales Troilo + ELA 1930 + física BandoPM V5).
+    </span>
+    <button type="button" id="btn-unlock-audio" class="unlock-btn">🔊 Toca aquí para Encender el Bandoneón</button>
+  </div>
+
+  <div class="tablet-shell">
+    <header class="top-bar">
+      <div class="status-group">
+        <span id="audio-dot" class="dot"></span>
+        <span id="coach-text" class="coach-text">Toca "Encender" para activar el sonido en la tablet</span>
+      </div>
+      <div class="controls">
+        <select id="tab-engine-sel" class="tbtn" aria-label="Motor de sonido">
+          <option value="0" selected>Troilo + Física</option>
+          <option value="1">ELA 1930 SF2</option>
+          <option value="2">Mi Bandoneón 55</option>
+          <option value="3">BandoPM V5 Puro</option>
+        </select>
+        <select id="tab-score-sel" class="tbtn" style="max-width:170px;text-overflow:ellipsis;" aria-label="Elegir canción"></select>
+        <button type="button" id="btn-tab-play" class="tbtn primary" title="Escuchar canción">▶</button>
+        <button type="button" id="btn-tab-loop" class="tbtn" title="Bucle infinito">🔁</button>
+        <button type="button" id="btn-tab-practice" class="tbtn" title="Practicar paso a paso">🎯</button>
+        <button type="button" id="btn-hold-mode" class="tbtn">Fuelle: Tocar</button>
+        <button type="button" id="btn-full" class="tbtn" title="Pantalla completa">⛶</button>
+        <button type="button" id="btn-panic" class="tbtn danger">■</button>
+      </div>
+    </header>
+
+    <main class="surface">
+      <section class="hand-panel" aria-label="Mano Izquierda 33 Bajos">
+        <svg id="svg-left" class="hand-svg" viewBox="0 0 380 420"></svg>
+        <div class="hand-label">MANO IZQUIERDA · BAJOS (33)</div>
+      </section>
+
+      <section class="center-strip" aria-label="Control táctil de fuelle">
+        <div id="dir-pad" class="dir-pad" role="button" aria-label="Dirección del fuelle">
+          <span id="dir-title">← ABRIENDO</span>
+          <span id="dir-sub" class="dir-sub">Toca para cerrar</span>
+        </div>
+
+        <div id="pressure-pad" class="pressure-slider" aria-label="Desliza para presión del fuelle">
+          <div id="pressure-fill" class="pressure-fill"></div>
+          <div id="pressure-label" class="pressure-label">FUELLE<br>80%<br><span style="font-size:0.65rem;opacity:0.75;">Desliza ↕</span></div>
+        </div>
+
+        <div id="air-pad" class="air-pad" role="button" aria-label="Botón de aire">AIRE</div>
+      </section>
+
+      <section class="hand-panel" aria-label="Mano Derecha 38 Cantabile">
+        <svg id="svg-right" class="hand-svg" viewBox="0 0 380 420"></svg>
+        <div class="hand-label">MANO DERECHA · CANTABILE (38)</div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { BASS_BUTTONS, TREBLE_BUTTONS, TROILO_WAV_ZONES, midiToName } from './layout.js';
+    import { TUTORIAL_SCORES } from './tutorial.js';
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const svgLeft = document.getElementById('svg-left');
+    const svgRight = document.getElementById('svg-right');
+    const audioDot = document.getElementById('audio-dot');
+    const coachText = document.getElementById('coach-text');
+    const unlockOverlay = document.getElementById('audio-unlock');
+    const btnUnlock = document.getElementById('btn-unlock-audio');
+    const dirPad = document.getElementById('dir-pad');
+    const dirTitle = document.getElementById('dir-title');
+    const dirSub = document.getElementById('dir-sub');
+    const pressurePad = document.getElementById('pressure-pad');
+    const pressureFill = document.getElementById('pressure-fill');
+    const pressureLabel = document.getElementById('pressure-label');
+    const airPad = document.getElementById('air-pad');
+    const btnHoldMode = document.getElementById('btn-hold-mode');
+    const tabEngineSel = document.getElementById('tab-engine-sel');
+    const tabScoreSel = document.getElementById('tab-score-sel');
+    const btnTabPlay = document.getElementById('btn-tab-play');
+    const btnTabLoop = document.getElementById('btn-tab-loop');
+    const btnTabPractice = document.getElementById('btn-tab-practice');
+
+    const state = {
+      audioCtx: null,
+      worklet: null,
+      audioReady: false,
+      initializing: false,
+      closing: false,
+      holdToClose: false,
+      pressure: 0.80,
+      latin: true,
+      engineMode: 0,
+      // Multi-touch pointer tracking: pointerId -> { btn, note, ch }
+      pointers: new Map(),
+      pressedById: new Map(),
+      playingNotes: new Map(), // `${ch}:${note}` -> count (for auto-play visual lighting)
+      // Local tutorial / song playback directly on the tablet!
+      tutMode: 'idle', // 'idle' | 'play' | 'practice'
+      tutLoop: false,
+      tutScoreKey: 'zelda_ganon_organ',
+      tutStepIdx: 0,
+      tutTimers: [],
+      targetNotes: new Set(),
+      hitNotes: new Set(),
+    };
+
+    const btnNodes = new Map();
+
+    // ==========================================
+    // 1. Native Rust WebAssembly Audio Engine (DIRECTLY ON TABLET!)
+    // ==========================================
+    async function ensureAudio() {
+      if (state.audioReady) {
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          await state.audioCtx.resume();
+        }
+        return;
+      }
+      if (state.initializing) return;
+      state.initializing = true;
+      coachText.textContent = 'Cargando motor Rust WebAssembly en la tablet…';
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx({ latencyHint: 'interactive' });
+        state.audioCtx = ctx;
+
+        await ctx.audioWorklet.addModule('worklet-processor.js');
+        const node = new AudioWorkletNode(ctx, 'tango-bandoneon-processor', {
+          numberOfInputs: 0,
+          numberOfOutputs: 1,
+          outputChannelCount: [2],
+        });
+        node.connect(ctx.destination);
+        state.worklet = node;
+
+        node.port.onmessage = (e) => {
+          const msg = e.data;
+          if (msg.type === 'ready') {
+            state.audioReady = true;
+            state.initializing = false;
+            audioDot.classList.add('ok');
+            unlockOverlay.classList.add('hidden');
+            coachText.textContent = `Bandoneón activo en tablet (${msg.sampleRate} Hz) · Cargando muestras…`;
+            syncEngineParams();
+            loadSoundBanks();
+          } else if (msg.type === 'error') {
+            coachText.textContent = `Error audio: ${msg.message}`;
+          }
+        };
+
+        const wasmResp = await fetch('tango_bandoneon_wasm.wasm');
+        if (!wasmResp.ok) throw new Error(`HTTP ${wasmResp.status} cargando WASM`);
+        const wasmBytes = await wasmResp.arrayBuffer();
+        node.port.postMessage({ type: 'init-wasm', wasmBytes }, [wasmBytes]);
+        await ctx.resume();
+      } catch (err) {
+        state.initializing = false;
+        coachText.textContent = `Error iniciando audio: ${err.message}`;
+        console.error(err);
+      }
+    }
+
+    function postWasm(msg, transfers) {
+      if (state.worklet) {
+        if (transfers) state.worklet.port.postMessage(msg, transfers);
+        else state.worklet.port.postMessage(msg);
+      }
+    }
+
+    function sendMidi(status, d1, d2) {
+      postWasm({ type: 'midi', status, data1: d1, data2: d2 });
+      // Also mirror to PC if connected!
+      const cmd = status & 0xF0;
+      const ch = status & 0x0F;
+      if (cmd === 0x90 && d2 > 0) {
+        sendRemoteQuiet({ type: 'note_on', ch, note: d1, vel: d2 });
+      } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
+        sendRemoteQuiet({ type: 'note_off', ch, note: d1 });
+      }
+    }
+
+    function sendRemoteQuiet(payload) {
+      // Non-blocking optional mirror to PC
+      fetch('/api/remote-event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    }
+
+    function syncEngineParams() {
+      postWasm({ type: 'engine-mode', mode: state.engineMode });
+      postWasm({ type: 'bellows-direction', closing: state.closing });
+      postWasm({ type: 'bellows-pressure', pressure: state.pressure });
+      postWasm({ type: 'pm-blend', blend: 0.24 });
+      postWasm({ type: 'mechanics-level', level: 0.55 });
+      postWasm({ type: 'air-level', level: 0.45 });
+      postWasm({ type: 'reference-hz', hz: 442 });
+      postWasm({ type: 'stereo-width', width: 0.78 });
+      postWasm({ type: 'master-gain', gain: 1.25 });
+      postWasm({ type: 'post-params', enabled: true, comp: 0.35, reverbMix: 0.26, reverbSize: 0.52, spatial: 0.65 });
+    }
+
+    async function loadSoundBanks() {
+      // 1. Load Troilo WAVs (Bank 0)
+      let okCount = 0;
+      for (const z of TROILO_WAV_ZONES) {
+        try {
+          const r = await fetch(z.file);
+          if (!r.ok) continue;
+          const buf = await r.arrayBuffer();
+          postWasm(
+            {
+              type: 'load-wav-zone', bankId: 0, name: z.file,
+              rootMidi: z.rootMidi, fineCents: z.fineCents, keyLo: z.keyLo, keyHi: z.keyHi,
+              buffer: buf,
+            },
+            [buf]
+          );
+          okCount++;
+        } catch {}
+      }
+      // 2. Load ELA 1930 SF2 (Bank 1)
+      try {
+        const r = await fetch('sounds/bandoneon_v2.sf2');
+        if (r.ok) {
+          const buf = await r.arrayBuffer();
+          postWasm({ type: 'load-sf2', bankId: 1, name: 'ELA 1930', buffer: buf }, [buf]);
+        }
+      } catch {}
+      // 3. Load Mi Bandoneon 55 SF2 (Bank 2)
+      try {
+        const r = await fetch('sounds/Bandoneon.sf2');
+        if (r.ok) {
+          const buf = await r.arrayBuffer();
+          postWasm({ type: 'load-sf2', bankId: 2, name: 'Mi Bandoneón', buffer: buf }, [buf]);
+        }
+      } catch {}
+
+      coachText.textContent = `¡Bandoneón listo en la tablet! (${okCount} muestras Troilo + SF2 + BandoPM) · Toca con las dos manos`;
+    }
+
+    // ==========================================
+    // 2. Build 71-Button Multi-Touch Surface
+    // ==========================================
+    function addDefs(svg) {
+      const defs = document.createElementNS(SVG_NS, 'defs');
+      defs.innerHTML = `
+        <radialGradient id="cap-pearl" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fffdf8"/>
+          <stop offset="65%" stop-color="#eadec8"/>
+          <stop offset="100%" stop-color="#bda88b"/>
+        </radialGradient>
+        <radialGradient id="cap-open" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fff5cc"/>
+          <stop offset="55%" stop-color="#f7c454"/>
+          <stop offset="100%" stop-color="#c4821c"/>
+        </radialGradient>
+        <radialGradient id="cap-close" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffd9d9"/>
+          <stop offset="55%" stop-color="#eb5e5e"/>
+          <stop offset="100%" stop-color="#a82424"/>
+        </radialGradient>
+      `;
+      svg.appendChild(defs);
+    }
+
+    function buildHand(svg, buttons) {
+      addDefs(svg);
+      const xs = buttons.map((b) => b.x);
+      const ys = buttons.map((b) => b.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+
+      const padX = 36, padY = 34;
+      const wSpan = 380 - padX * 2;
+      const hSpan = 400 - padY * 2;
+
+      for (const btn of buttons) {
+        const nx = padX + ((btn.x - minX) / Math.max(1, maxX - minX)) * wSpan;
+        const ny = padY + ((btn.y - minY) / Math.max(1, maxY - minY)) * hSpan;
+
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.classList.add('pbtn');
+        g.dataset.id = btn.id;
+        g.setAttribute('transform', `translate(${nx.toFixed(1)}, ${ny.toFixed(1)})`);
+
+        const hit = document.createElementNS(SVG_NS, 'circle');
+        hit.setAttribute('r', '26');
+        hit.setAttribute('fill', 'transparent');
+
+        const outer = document.createElementNS(SVG_NS, 'circle');
+        outer.classList.add('outer');
+        outer.setAttribute('r', '22');
+        outer.setAttribute('fill', '#281b14');
+        outer.setAttribute('stroke', '#9c7740');
+        outer.setAttribute('stroke-width', '2');
+
+        const cap = document.createElementNS(SVG_NS, 'circle');
+        cap.classList.add('cap');
+        cap.setAttribute('r', '18.5');
+        cap.setAttribute('fill', 'url(#cap-pearl)');
+
+        const txt = document.createElementNS(SVG_NS, 'text');
+
+        g.append(hit, outer, cap, txt);
+        svg.appendChild(g);
+        btnNodes.set(btn.id, { g, txt, btn });
+      }
+    }
+
+    function getNote(btn) {
+      return state.closing ? btn.close : btn.open;
+    }
+
+    function refreshAllButtons() {
+      for (const { g, txt, btn } of btnNodes.values()) {
+        const note = getNote(btn);
+        txt.textContent = midiToName(note, state.latin);
+        const key = `${btn.channel}:${note}`;
+        const pressed = state.pressedById.has(btn.id) || (state.playingNotes.get(key) || 0) > 0;
+        const isTarget = state.targetNotes.has(key);
+        g.classList.toggle('pressed-open', pressed && !state.closing);
+        g.classList.toggle('pressed-close', pressed && state.closing);
+        g.classList.toggle('target', isTarget && !pressed);
+      }
+    }
+
+    async function pressBtn(pointerId, btn) {
+      if (state.pointers.has(pointerId)) return;
+      await ensureAudio();
+      const note = getNote(btn);
+      state.pointers.set(pointerId, { btn, note, ch: btn.channel });
+      state.pressedById.set(btn.id, (state.pressedById.get(btn.id) || 0) + 1);
+      sendMidi(0x90 | btn.channel, note, 114);
+      onPracticeNoteHit(btn.channel, note);
+      refreshAllButtons();
+    }
+
+    function releasePointer(pointerId) {
+      const info = state.pointers.get(pointerId);
+      if (!info) return;
+      state.pointers.delete(pointerId);
+      const cnt = (state.pressedById.get(info.btn.id) || 1) - 1;
+      if (cnt <= 0) state.pressedById.delete(info.btn.id);
+      else state.pressedById.set(info.btn.id, cnt);
+      sendMidi(0x80 | info.ch, info.note, 64);
+      refreshAllButtons();
+    }
+
+    function setDirection(closing) {
+      if (state.closing === closing) return;
+      const held = [...state.pointers.entries()];
+      for (const [, info] of held) {
+        sendMidi(0x80 | info.ch, info.note, 50);
+      }
+      state.closing = closing;
+      postWasm({ type: 'bellows-direction', closing });
+      dirPad.classList.toggle('closing', closing);
+      dirTitle.textContent = closing ? 'CERRANDO →' : '← ABRIENDO';
+      dirSub.textContent = state.holdToClose
+        ? (closing ? 'Suelta para abrir' : 'Mantén para cerrar')
+        : (closing ? 'Toca para abrir' : 'Toca para cerrar');
+
+      for (const [pid, info] of held) {
+        const newNote = getNote(info.btn);
+        info.note = newNote;
+        state.pointers.set(pid, info);
+        sendMidi(0x90 | info.ch, newNote, 102);
+      }
+      refreshAllButtons();
+    }
+
+    function setPressure(val) {
+      state.pressure = Math.max(0.05, Math.min(1, val));
+      postWasm({ type: 'bellows-pressure', pressure: state.pressure });
+      const pct = Math.round(state.pressure * 100);
+      pressureFill.style.height = `${pct}%`;
+      pressureLabel.innerHTML = `FUELLE<br>${pct}%<br><span style="font-size:0.65rem;opacity:0.75;">Desliza ↕</span>`;
+    }
+
+    // ==========================================
+    // 3. Local Tutorial & Song Sequencer (Play / Infinite Loop / Step Practice)
+    // ==========================================
+    function stopLocalTutorial() {
+      for (const t of state.tutTimers) clearTimeout(t);
+      state.tutTimers = [];
+      for (const [k, c] of state.playingNotes.entries()) {
+        if (c > 0) {
+          const [ch, note] = k.split(':').map(Number);
+          sendMidi(0x80 | ch, note, 64);
+        }
+      }
+      state.playingNotes.clear();
+      state.tutMode = 'idle';
+      state.targetNotes.clear();
+      state.hitNotes.clear();
+      btnTabPlay.classList.remove('active');
+      btnTabPractice.classList.remove('active');
+      refreshAllButtons();
+    }
+
+    async function startLocalPlay() {
+      await ensureAudio();
+      stopLocalTutorial();
+      const sc = TUTORIAL_SCORES[state.tutScoreKey] || TUTORIAL_SCORES.zelda_ganon_organ;
+      state.tutMode = 'play';
+      btnTabPlay.classList.add('active');
+
+      const schedulePass = () => {
+        if (state.tutMode !== 'play') return;
+        const secPerBeat = 60 / sc.bpm;
+        let ms = 0;
+
+        sc.steps.forEach((step, idx) => {
+          const durMs = Math.round(step.beats * secPerBeat * 1000);
+          const offMs = Math.max(90, Math.round(durMs * (step.artic ?? 0.88)));
+          const expr = step.expr ?? 0.84;
+
+          const tOn = setTimeout(() => {
+            if (state.tutMode !== 'play') return;
+            setDirection(step.dir === 'close');
+            setPressure(expr);
+            const vL = Math.round(80 + expr * 40);
+            const vR = Math.round(86 + expr * 40);
+            for (const n of step.left) {
+              sendMidi(0x90, n, vL);
+              state.playingNotes.set(`0:${n}`, (state.playingNotes.get(`0:${n}`) || 0) + 1);
+            }
+            for (const n of step.right) {
+              sendMidi(0x91, n, vR);
+              state.playingNotes.set(`1:${n}`, (state.playingNotes.get(`1:${n}`) || 0) + 1);
+            }
+            coachText.textContent = `${state.tutLoop ? '[🔁] ' : ''}${step.tip || sc.title} (${idx + 1}/${sc.steps.length})`;
+            refreshAllButtons();
+          }, ms);
+
+          if (step.swell !== undefined && durMs >= 320) {
+            state.tutTimers.push(setTimeout(() => {
+              if (state.tutMode === 'play') setPressure(step.swell);
+            }, ms + Math.round(durMs * 0.52)));
+          }
+
+          const tOff = setTimeout(() => {
+            if (state.tutMode !== 'play') return;
+            for (const n of step.left) {
+              sendMidi(0x80, n, 64);
+              state.playingNotes.delete(`0:${n}`);
+            }
+            for (const n of step.right) {
+              sendMidi(0x81, n, 64);
+              state.playingNotes.delete(`1:${n}`);
+            }
+            refreshAllButtons();
+          }, ms + offMs);
+
+          state.tutTimers.push(tOn, tOff);
+          ms += durMs;
+        });
+
+        state.tutTimers.push(setTimeout(() => {
+          if (state.tutMode !== 'play') return;
+          if (state.tutLoop) {
+            state.tutTimers = [];
+            schedulePass();
+          } else {
+            stopLocalTutorial();
+            coachText.textContent = `✓ Completado: ${sc.title}`;
+          }
+        }, ms + (state.tutLoop ? 15 : 220)));
+      };
+
+      schedulePass();
+    }
+
+    async function startLocalPractice() {
+      await ensureAudio();
+      stopLocalTutorial();
+      state.tutMode = 'practice';
+      state.tutStepIdx = 0;
+      btnTabPractice.classList.add('active');
+      showPracticeStep(0);
+    }
+
+    function showPracticeStep(idx) {
+      const sc = TUTORIAL_SCORES[state.tutScoreKey] || TUTORIAL_SCORES.zelda_ganon_organ;
+      if (idx >= sc.steps.length) {
+        if (state.tutLoop) {
+          showPracticeStep(0);
+          return;
+        }
+        stopLocalTutorial();
+        coachText.textContent = `✓ ¡Excelente! Terminaste ${sc.title}`;
+        return;
+      }
+      const step = sc.steps[idx];
+      state.tutStepIdx = idx;
+      state.targetNotes.clear();
+      state.hitNotes.clear();
+      for (const n of step.left) state.targetNotes.add(`0:${n}`);
+      for (const n of step.right) state.targetNotes.add(`1:${n}`);
+      setDirection(step.dir === 'close');
+      coachText.textContent = `Paso ${idx + 1}/${sc.steps.length}: Toca botones verdes · ${step.tip || ''}`;
+      refreshAllButtons();
+    }
+
+    function onPracticeNoteHit(ch, note) {
+      if (state.tutMode !== 'practice') return;
+      const key = `${ch}:${note}`;
+      if (!state.targetNotes.has(key)) return;
+      state.hitNotes.add(key);
+      const allHit = [...state.targetNotes].every((k) => state.hitNotes.has(k));
+      if (allHit) {
+        const next = state.tutStepIdx + 1;
+        state.tutTimers.push(setTimeout(() => {
+          if (state.tutMode === 'practice') showPracticeStep(next);
+        }, 180));
+      }
+    }
+
+    // ==========================================
+    // 4. Wire Events + Service Worker (Offline Ready!)
+    // ==========================================
+    for (const [k, sc] of Object.entries(TUTORIAL_SCORES)) {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = sc.title;
+      if (k === state.tutScoreKey) opt.selected = true;
+      tabScoreSel.appendChild(opt);
+    }
+
+    btnUnlock.addEventListener('click', async () => {
+      await ensureAudio();
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    });
+
+    tabEngineSel.addEventListener('change', async () => {
+      await ensureAudio();
+      state.engineMode = Number(tabEngineSel.value);
+      postWasm({ type: 'engine-mode', mode: state.engineMode });
+    });
+
+    tabScoreSel.addEventListener('change', () => {
+      state.tutScoreKey = tabScoreSel.value;
+      stopLocalTutorial();
+    });
+
+    btnTabPlay.addEventListener('click', () => {
+      if (state.tutMode === 'play') stopLocalTutorial();
+      else startLocalPlay();
+    });
+
+    btnTabLoop.addEventListener('click', () => {
+      state.tutLoop = !state.tutLoop;
+      btnTabLoop.classList.toggle('active', state.tutLoop);
+    });
+
+    btnTabPractice.addEventListener('click', () => {
+      if (state.tutMode === 'practice') stopLocalTutorial();
+      else startLocalPractice();
+    });
+
+    for (const svg of [svgLeft, svgRight]) {
+      svg.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const target = e.target.closest('.pbtn');
+        if (!target) return;
+        const entry = btnNodes.get(target.dataset.id);
+        if (entry) pressBtn(e.pointerId, entry.btn);
+      });
+    }
+
+    window.addEventListener('pointerup', (e) => releasePointer(e.pointerId));
+    window.addEventListener('pointercancel', (e) => releasePointer(e.pointerId));
+
+    dirPad.addEventListener('pointerdown', async (e) => {
+      e.preventDefault();
+      await ensureAudio();
+      if (state.holdToClose) setDirection(true);
+      else setDirection(!state.closing);
+    });
+    dirPad.addEventListener('pointerup', () => {
+      if (state.holdToClose) setDirection(false);
+    });
+    dirPad.addEventListener('pointercancel', () => {
+      if (state.holdToClose) setDirection(false);
+    });
+
+    let pressurePid = null;
+    function applyPressure(e) {
+      const r = pressurePad.getBoundingClientRect();
+      setPressure(1 - (e.clientY - r.top) / Math.max(1, r.height));
+    }
+    pressurePad.addEventListener('pointerdown', async (e) => {
+      e.preventDefault();
+      await ensureAudio();
+      pressurePid = e.pointerId;
+      pressurePad.setPointerCapture(e.pointerId);
+      applyPressure(e);
+    });
+    pressurePad.addEventListener('pointermove', (e) => {
+      if (e.pointerId === pressurePid) applyPressure(e);
+    });
+    pressurePad.addEventListener('pointerup', (e) => {
+      if (e.pointerId === pressurePid) pressurePid = null;
+    });
+
+    airPad.addEventListener('pointerdown', async (e) => {
+      e.preventDefault();
+      await ensureAudio();
+      airPad.classList.add('active');
+      postWasm({ type: 'air-valve', pressed: true, velocity: 0.8 });
+    });
+    const releaseAir = () => {
+      if (airPad.classList.contains('active')) {
+        airPad.classList.remove('active');
+        postWasm({ type: 'air-valve', pressed: false, velocity: 0 });
+      }
+    };
+    airPad.addEventListener('pointerup', releaseAir);
+    airPad.addEventListener('pointercancel', releaseAir);
+
+    btnHoldMode.addEventListener('click', () => {
+      state.holdToClose = !state.holdToClose;
+      btnHoldMode.textContent = state.holdToClose ? 'Fuelle: Mantener' : 'Fuelle: Tocar';
+      btnHoldMode.classList.toggle('active', state.holdToClose);
+    });
+
+    document.getElementById('btn-full').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    document.getElementById('btn-panic').addEventListener('click', () => {
+      stopLocalTutorial();
+      state.pointers.clear();
+      state.pressedById.clear();
+      sendMidi(0xB0, 123, 0);
+      sendMidi(0xB1, 123, 0);
+      releaseAir();
+      refreshAllButtons();
+    });
+
+    // Register Service Worker so the Huawei MatePad caches the whole Rust WASM + sounds offline!
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    buildHand(svgLeft, BASS_BUTTONS);
+    buildHand(svgRight, TREBLE_BUTTONS);
+    refreshAllButtons();
+    setPressure(0.80);
+  </script>
+</body>
+</html>

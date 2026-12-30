@@ -1,0 +1,11 @@
+# Build artifacts
+tango-bandoneon-wasm/target/
+models/__pycache__/
+models/.bandoneon_doble_a.step.glb
+*.log
+
+# Cloned third-party reference repositories (see REPOS.md)
+hardware-midi/
+sonidos-vst-sintesis/
+estudio-simuladores/
+metodos/

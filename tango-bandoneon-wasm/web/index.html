@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doble A · Simulador de Bandoneón Argentino (Rust WebAssembly)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-crest" aria-hidden="true">AA</div>
+      <div>
+        <h1>Bandoneón Argentino Doble A · 142 Tonos</h1>
+        <p>Motor Híbrido Rust WebAssembly · Muestras Troilo / ELA 1930 / 55 Notas + Física BandoPM V5</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="status-pill" aria-live="polite">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="status-text">Haz clic en "Encender Audio" o toca cualquier botón</span>
+      </div>
+      <button type="button" id="btn-power" class="btn btn-primary">Encender Audio</button>
+      <button type="button" id="btn-razer-mode" class="btn" aria-pressed="false" title="Activa el mapeo para tu teclado Razer BlackWidow V4 + rueda de volumen como fuelle (se apaga automático al cambiar de ventana o pulsar ESC)">🎹 Modo Razer: OFF</button>
+      <span id="tablet-pill" class="status-pill" title="Conecta tu Huawei MatePad por USB en http://127.0.0.1:8090/tablet.html">📱 Tablet: esperando</span>
+      <a href="3d.html" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">Modelo 3D</a>
+      <button type="button" id="btn-midi" class="btn">Web MIDI</button>
+      <button type="button" id="btn-help" class="btn">Teclado / Guía</button>
+      <button type="button" id="btn-panic" class="btn btn-danger" title="Silenciar todas las notas">Pánico</button>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <!-- Banner Activo del Modo Teclado Razer (solo visible cuando está encendido) -->
+    <section id="razer-banner" class="razer-banner" aria-label="Panel activo de Modo Teclado Razer">
+      <div class="razer-top">
+        <div class="razer-title">
+          <span class="razer-dot" aria-hidden="true"></span>
+          <span>MODO TECLADO RAZER BLACKWIDOW V4 ACTIVO</span>
+          <span id="razer-dial-status" class="bank-tag ok">Conectando rueda de volumen…</span>
+        </div>
+        <div class="perf-group">
+          <label class="perf-label" for="razer-layout-sel" style="color:#9ad890;">Mapeo</label>
+          <select id="razer-layout-sel" class="select-control">
+            <option value="easy" selected>Fácil Musical (42 teclas · 2 manos)</option>
+            <option value="bisonoric">Bisonoro Doble A (por botón)</option>
+          </select>
+          <label class="perf-label" for="razer-roller-sel" style="color:#9ad890;">Rueda Vol.</label>
+          <select id="razer-roller-sel" class="select-control">
+            <option value="pressure" selected>Presión Fuelle (Mute = Abrir/Cerrar)</option>
+            <option value="direction">Arriba=Abriendo · Abajo=Cerrando (Mute=Aire)</option>
+          </select>
+          <label class="perf-label" for="razer-space-sel" style="color:#9ad890;">Espacio</label>
+          <select id="razer-space-sel" class="select-control">
+            <option value="toggle" selected>Alternar Abrir/Cerrar</option>
+            <option value="hold">Mantener = Cerrando (Pedal)</option>
+          </select>
+          <button type="button" id="btn-razer-exit" class="btn btn-danger">Salir (ESC)</button>
+        </div>
+      </div>
+      <div class="razer-cheatsheet">
+        <span><strong>Izq (Bajos):</strong> <kbd>1-5</kbd> Re2–La2 · <kbd>Q-T</kbd> Sib2–Re3 · <kbd>A-G</kbd> Mi3–La3 · <kbd>Z-V</kbd> Si3–Mi4</span>
+        <span><strong>Der (Melodía):</strong> <kbd>H J K L ; '</kbd> La4–Fa5 · <kbd>Y U I O P [</kbd> Sol5–Do6 · <kbd>6–-</kbd> Do4–Sol#4 · <kbd>N M , . /</kbd> Sostenidos</span>
+        <span><strong>Fuelle:</strong> <kbd>Rueda Vol Razer</kbd> / <kbd>↑ ↓</kbd> / <kbd>Num +/-</kbd> · <kbd>Espacio</kbd> / <kbd>← →</kbd> dirección · <kbd>Shift</kbd> Marcato · <kbd>B</kbd> Aire · <em>Se desactiva solo al cambiar de ventana i3 o pulsar ESC</em></span>
+      </div>
+    </section>
+
+    <!-- Barra de Control Interpretativo -->
+    <section class="perf-bar" aria-label="Controles de interpretación">
+      <div class="perf-group">
+        <span class="perf-label">Fuelle</span>
+        <div class="segmented" role="group" aria-label="Dirección del fuelle">
+          <button type="button" id="btn-dir-open" class="active-open" aria-pressed="true">← Abriendo</button>
+          <button type="button" id="btn-dir-close" aria-pressed="false">Cerrando →</button>
+        </div>
+        <button type="button" id="btn-auto-bellows" class="btn btn-active" aria-pressed="true" title="Modula el fuelle automáticamente al tocar con mouse o teclado">Auto-Fuelle</button>
+        <button type="button" id="btn-air-valve" class="btn" title="Mantén presionado (o tecla B) para liberar aire">Botón de Aire (B)</button>
+      </div>
+
+      <div class="perf-group">
+        <label class="perf-label" for="engine-mode">Motor</label>
+        <select id="engine-mode" class="select-control">
+          <option value="0" selected>Híbrido Doble A (Troilo + Física)</option>
+          <option value="1">Híbrido ELA 1930 (SF2 + Física)</option>
+          <option value="2">Mi Bandoneón Cromático (55 notas SF2)</option>
+          <option value="3">Modelado Físico Puro (BandoPM V5 Vivo)</option>
+        </select>
+
+        <label class="perf-label" for="chord-select">Acorde</label>
+        <select id="chord-select" class="select-control"></select>
+
+        <button type="button" id="btn-notation" class="btn" title="Cambiar entre Do-Re-Mi y C-D-E">Do·Re·Mi</button>
+      </div>
+    </section>
+
+    <!-- Instrumento Interactivo: Doble A 142 Tonos (33 Bajos + Fuelle Animado + 38 Tiple) -->
+    <section class="instrument-stage" aria-label="Bandoneón interactivo de 71 botones">
+      <div class="stage-hud">
+        <div class="hud-note-readout">
+          <span id="dir-badge" class="note-badge">ABRIENDO</span>
+          <span id="active-notes-text">Mano Izquierda (33 bajos) · Arrastra el fuelle central o usa la rueda · Espacio invierte fuelle</span>
+        </div>
+        <div class="hud-meters">
+          <div class="meter-wrap">
+            <span>Fuelle</span>
+            <div class="meter-track"><div id="bellows-meter" class="meter-fill bellows"></div></div>
+          </div>
+          <div class="meter-wrap">
+            <span>Nivel</span>
+            <div class="meter-track"><div id="level-meter" class="meter-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <svg id="bandoneon-svg" class="bandoneon-svg" viewBox="0 0 1140 470" role="img" aria-label="Teclado interactivo de bandoneón argentino de 71 botones con fuelle animado">
+        <defs>
+          <!-- Lacquered ebony / mahogany cabezal wood -->
+          <linearGradient id="wood-left" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3a2318"/>
+            <stop offset="45%" stop-color="#22140e"/>
+            <stop offset="100%" stop-color="#120a07"/>
+          </linearGradient>
+          <linearGradient id="wood-right" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a2318"/>
+            <stop offset="45%" stop-color="#22140e"/>
+            <stop offset="100%" stop-color="#120a07"/>
+          </linearGradient>
+          <linearGradient id="brass-trim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5d592"/>
+            <stop offset="50%" stop-color="#b5833a"/>
+            <stop offset="100%" stop-color="#6e4b1c"/>
+          </linearGradient>
+          <!-- Mother-of-pearl button caps -->
+          <radialGradient id="pearl-cap" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fffdf8"/>
+            <stop offset="65%" stop-color="#e8dcc8"/>
+            <stop offset="100%" stop-color="#bda98e"/>
+          </radialGradient>
+          <radialGradient id="pearl-active-open" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fff5cf"/>
+            <stop offset="55%" stop-color="#f7c454"/>
+            <stop offset="100%" stop-color="#c4821c"/>
+          </radialGradient>
+          <radialGradient id="pearl-active-close" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffd9d9"/>
+            <stop offset="55%" stop-color="#eb5e5e"/>
+            <stop offset="100%" stop-color="#a82424"/>
+          </radialGradient>
+          <!-- Bellows dark leather fold -->
+          <linearGradient id="pleat-dark" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#161110"/>
+            <stop offset="50%" stop-color="#2c211c"/>
+            <stop offset="100%" stop-color="#120d0c"/>
+          </linearGradient>
+          <linearGradient id="pleat-gold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#4e3922"/>
+            <stop offset="50%" stop-color="#9e763a"/>
+            <stop offset="100%" stop-color="#3c2a19"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Central Animated Bellows (Fuelle) -->
+        <g id="bellows-group" class="bellows-zone">
+          <title>Arrastra horizontalmente o gira la rueda del ratón para controlar la presión del fuelle</title>
+          <rect x="405" y="42" width="330" height="386" rx="8" fill="#120c0a" stroke="#3c2a1f" stroke-width="1.5"/>
+          <g id="bellows-pleats"></g>
+          <text id="bellows-caption" x="570" y="242" text-anchor="middle" fill="#d4a359" font-size="13" font-weight="700" letter-spacing="2" opacity="0.72" pointer-events="none">FUELLE · 72%</text>
+        </g>
+
+        <!-- Left Cabezal (Bajos - 33 buttons) -->
+        <g id="left-box">
+          <rect x="26" y="20" width="388" height="430" rx="28" fill="url(#wood-left)" stroke="url(#brass-trim)" stroke-width="3.2"/>
+          <rect x="38" y="32" width="364" height="406" rx="20" fill="none" stroke="rgba(242,203,133,0.22)" stroke-width="1.2"/>
+          <!-- Acoustic sound grill decorative slits -->
+          <g opacity="0.22" stroke="#d4a359" stroke-width="1.4">
+            <line x1="56" y1="42" x2="112" y2="42"/>
+            <line x1="56" y1="48" x2="98" y2="48"/>
+          </g>
+          <text x="220" y="428" text-anchor="middle" fill="#c9a56b" font-size="11.5" font-weight="700" letter-spacing="1.6">MANO IZQUIERDA · BAJOS (33)</text>
+          <!-- Air Valve Button (Botón de Aire / Desagüe) -->
+          <g id="svg-air-btn" class="air-btn-svg" role="button" aria-label="Botón de aire">
+            <circle cx="380" cy="64" r="15" fill="#2d2019" stroke="#d4a359" stroke-width="2"/>
+            <circle cx="380" cy="64" r="9.5" fill="#6b5643"/>
+            <text x="380" y="90" text-anchor="middle" fill="#b5a38e" font-size="8.5" font-weight="700">AIRE</text>
+          </g>
+          <g id="bass-buttons-layer"></g>
+        </g>
+
+        <!-- Right Cabezal (Cantabile / Tiple - 38 buttons) -->
+        <g id="right-box">
+          <rect x="726" y="20" width="388" height="430" rx="28" fill="url(#wood-right)" stroke="url(#brass-trim)" stroke-width="3.2"/>
+          <rect x="738" y="32" width="364" height="406" rx="20" fill="none" stroke="rgba(242,203,133,0.22)" stroke-width="1.2"/>
+          <g opacity="0.22" stroke="#d4a359" stroke-width="1.4">
+            <line x1="1028" y1="42" x2="1084" y2="42"/>
+            <line x1="1042" y1="48" x2="1084" y2="48"/>
+          </g>
+          <text x="920" y="428" text-anchor="middle" fill="#c9a56b" font-size="11.5" font-weight="700" letter-spacing="1.6">MANO DERECHA · CANTABILE (38)</text>
+          <g id="treble-buttons-layer"></g>
+        </g>
+      </svg>
+    </section>
+
+    <!-- Modo Tutorial con Partitura Interactiva -->
+    <section class="tutorial-panel" aria-label="Modo tutorial con partitura interactiva">
+      <div class="tutorial-header">
+        <div>
+          <h2>Modo Tutorial · Partitura Interactiva Doble A</h2>
+        </div>
+        <div class="tutorial-controls">
+          <label class="perf-label" for="tutorial-select">Partitura</label>
+          <select id="tutorial-select" class="select-control"></select>
+          <button type="button" id="btn-tut-play" class="btn btn-primary">▶ Escuchar y Ver</button>
+          <button type="button" id="btn-tut-loop" class="btn" aria-pressed="false" title="Repetir la partitura actual de forma infinita">🔁 Bucle Infinito</button>
+          <button type="button" id="btn-tut-practice" class="btn">🎯 Practicar Paso a Paso</button>
+          <button type="button" id="btn-tut-stop" class="btn btn-danger">■ Detener</button>
+          <label class="btn" style="cursor:pointer;">
+            Cargar .mid
+            <input type="file" id="input-tut-midi" accept=".mid,.midi" hidden>
+          </label>
+          <label class="perf-label" for="slider-tut-tempo">Tempo</label>
+          <input type="range" id="slider-tut-tempo" min="40" max="125" value="85" style="width:88px;">
+          <output id="out-tut-tempo" style="font-size:0.78rem;color:var(--brass-bright);min-width:36px;">85%</output>
+        </div>
+      </div>
+
+      <div class="tutorial-score-wrap">
+        <svg id="tutorial-score-svg" class="tutorial-score-svg" role="img" aria-label="Partitura interactiva de bandoneón con clave de Sol y clave de Fa"></svg>
+      </div>
+
+      <div class="tutorial-coach-bar" aria-live="polite">
+        <span id="tutorial-coach-tip" class="coach-tip">Elige una partitura y pulsa "Escuchar y Ver" o "Practicar Paso a Paso" para que el simulador te guíe botón por botón.</span>
+        <span id="tutorial-coach-progress" class="coach-progress">Listo</span>
+      </div>
+    </section>
+
+    <!-- Panel de Acústica, Demos de Tango y Bancos de Sonido -->
+    <section class="rack-grid" aria-label="Configuración acústica y demos">
+      <!-- Card 1: Expresión y Hibridación -->
+      <article class="rack-card">
+        <h2><span>Acústica y Motor Híbrido</span></h2>
+        <div class="slider-row">
+          <label for="slider-bellows">Presión Fuelle</label>
+          <input type="range" id="slider-bellows" min="0" max="100" value="76">
+          <output id="out-bellows">76%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-blend">Física BandoPM</label>
+          <input type="range" id="slider-blend" min="0" max="100" value="24">
+          <output id="out-blend">24%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-mech">Zapatillas / Click</label>
+          <input type="range" id="slider-mech" min="0" max="100" value="55">
+          <output id="out-mech">55%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-air">Aire / Lengüeta</label>
+          <input type="range" id="slider-air" min="0" max="100" value="45">
+          <output id="out-air">45%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-tuning">Afinación La4</label>
+          <input type="range" id="slider-tuning" min="438" max="446" step="1" value="442">
+          <output id="out-tuning">442 Hz</output>
+        </div>
+      </article>
+
+      <!-- Card 2: Salón de Milonga / Master -->
+      <article class="rack-card">
+        <h2><span>Salón Porteño · Master DSP</span></h2>
+        <div class="slider-row">
+          <label for="slider-rev-mix">Reverb Salón</label>
+          <input type="range" id="slider-rev-mix" min="0" max="100" value="24">
+          <output id="out-rev-mix">24%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-rev-size">Tamaño Sala</label>
+          <input type="range" id="slider-rev-size" min="0" max="100" value="48">
+          <output id="out-rev-size">48%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-stereo">Estéreo Bajos↔Tiple</label>
+          <input type="range" id="slider-stereo" min="0" max="100" value="78">
+          <output id="out-stereo">78%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-comp">Compresor Óptico</label>
+          <input type="range" id="slider-comp" min="0" max="100" value="35">
+          <output id="out-comp">35%</output>
+        </div>
+        <div class="slider-row">
+          <label for="slider-gain">Volumen Master</label>
+          <input type="range" id="slider-gain" min="0" max="150" value="105">
+          <output id="out-gain">105%</output>
+        </div>
+      </article>
+
+      <!-- Card 3: Frases de Tango Demo y Estado de Bancos -->
+      <article class="rack-card">
+        <h2><span>Frases de Tango (Demo en Vivo)</span></h2>
+        <div class="demo-row">
+          <button type="button" id="btn-play-ganon-loop" class="btn btn-primary">🔁 Ganon's Castle (Órgano Infinito)</button>
+          <button type="button" id="btn-play-saria-loop" class="btn btn-primary">🔁 Saria's Song (Infinito)</button>
+          <button type="button" id="btn-play-invierno" class="btn">▶ Invierno (Canaro 1937)</button>
+          <button type="button" id="btn-play-storms" class="btn">▶ Zelda: Song of Storms</button>
+          <button type="button" class="btn" data-demo="cumparsita">▶ Marcato en Dm</button>
+          <button type="button" class="btn" data-demo="cantabile">▶ Fraseo Rubato Am</button>
+          <button type="button" class="btn" data-demo="milonga">▶ Milonga Em</button>
+          <button type="button" id="btn-stop-demo" class="btn btn-danger">■ Detener</button>
+        </div>
+        <div class="bank-status-list" aria-label="Estado de bancos de sonido en WASM">
+          <div class="bank-item">
+            <span>Aníbal Troilo Doble A (9 WAV)</span>
+            <span id="bank-status-0" class="bank-tag">En espera</span>
+          </div>
+          <div class="bank-item">
+            <span>ELA 1930 Europeo (SF2 · 12 zonas)</span>
+            <span id="bank-status-1" class="bank-tag">En espera</span>
+          </div>
+          <div class="bank-item">
+            <span>Mi Bandoneón Cromático (SF2 · 55 notas)</span>
+            <span id="bank-status-2" class="bank-tag">En espera</span>
+          </div>
+          <div class="bank-item">
+            <span>BandoPM V5 Vivo (Física Rust)</span>
+            <span id="bank-status-3" class="bank-tag">Integrado</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Motor Híbrido Rust WebAssembly (AudioWorklet) · Basado en BandoPM (`synth-core`), Rheinische Tonlage 142 tonos, BandoneonVST, muestras Troilo Doble A, ELA 1930 y Mi Bandoneón SF2.
+  </footer>
+
+  <!-- Native HTML5 Help Dialog -->
+  <dialog id="help-dialog" class="help-dialog">
+    <h2>Guía de Interpretación · Bandoneón Doble A</h2>
+    <ul>
+      <li><strong>Cambiar dirección del fuelle (Abriendo ↔ Cerrando):</strong> mantén o pulsa <kbd>Espacio</kbd> o usa el selector superior. Como en un bandoneón argentino real (bisonoro), cada botón cambia de nota y timbre al invertir el fuelle.</li>
+      <li><strong>Expresión del fuelle:</strong> arrastra horizontalmente sobre el <em>fuelle central</em>, usa la <strong>rueda del mouse</strong>, mantén <kbd>Shift</kbd> para un acento <em>marcato/sforzando</em>, o conecta un controlador MIDI con <strong>CC#11</strong> (Bandolibre / pedal de expresión).</li>
+      <li><strong>Botón de Aire (Desagüe):</strong> mantén <kbd>B</kbd> o pulsa el botón <strong>AIRE</strong> en el cabezal izquierdo.</li>
+      <li><strong>Mano Izquierda (Bajos):</strong> teclas <kbd>Q W E R T</kbd>, <kbd>A S D F G</kbd>, <kbd>Z X C V</kbd>.</li>
+      <li><strong>Mano Derecha (Cantabile):</strong> teclas <kbd>Y U I O P</kbd>, <kbd>H J K L ;</kbd>, <kbd>N M , . /</kbd>.</li>
+      <li><strong>Web MIDI:</strong> compatible con <em>Bandolibre</em> (Canal 1 = Bajos, Canal 2 = Tiple, CC#11 = Fuelle), <em>Bandólica</em> y teclados MIDI estándar.</li>
+    </ul>
+    <form method="dialog">
+      <button type="submit" class="btn btn-primary">Entendido</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

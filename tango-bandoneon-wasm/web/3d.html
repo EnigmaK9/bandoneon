@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 3D · Bandoneón Argentino Doble A (142 Tonos)</title>
+  <style>
+    :root {
+      --bg: #0f0b09;
+      --panel: rgba(24, 17, 13, 0.92);
+      --brass: #d4a359;
+      --brass-bright: #f2cb85;
+      --text: #f4eadb;
+      --muted: #b5a38e;
+      --border: rgba(212, 163, 89, 0.32);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #291c15 0%, #100b09 70%, #090605 100%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    canvas {
+      display: block; width: 100%; height: 100%;
+      cursor: grab; touch-action: none;
+    }
+    canvas:active { cursor: grabbing; }
+    .hud-top {
+      position: fixed; top: 14px; left: 16px; right: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      pointer-events: none;
+    }
+    .card {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0; font-size: 0.98rem; color: var(--brass-bright); }
+    p { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); }
+    .btn {
+      appearance: none; text-decoration: none;
+      background: #281d17; color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: #372820; border-color: var(--brass-bright); }
+    .btn.active { background: rgba(212,163,89,0.24); border-color: var(--brass-bright); color: var(--brass-bright); }
+    .hud-bottom {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px;
+    }
+    #loading-badge {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: var(--panel); border: 1px solid var(--brass);
+      padding: 14px 22px; border-radius: 12px; font-size: 0.9rem; color: var(--brass-bright);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas" aria-label="Visor 3D interactivo del Bandoneón Argentino Doble A"></canvas>
+
+  <header class="hud-top">
+    <div class="card">
+      <div>
+        <h1>Bandoneón Argentino Doble A · Modelo 3D</h1>
+        <p id="model-info">142 tonos (33 bajos + 38 cantabile) · Arrastra para rotar · Rueda para zoom</p>
+      </div>
+    </div>
+    <div class="card">
+      <a href="index.html" class="btn">← Volver al Simulador</a>
+      <a href="http://127.0.0.1:4178/?dir=/home/enigma/github/bandoneon/models&amp;file=bandoneon_doble_a.step" target="_blank" rel="noopener" class="btn">Abrir en CAD Viewer (STEP)</a>
+    </div>
+  </header>
+
+  <div id="loading-badge">Cargando geometría 3D del Bandoneón…</div>
+
+  <nav class="hud-bottom" aria-label="Vistas de cámara">
+    <button type="button" class="btn" data-cam="iso">Isométrica</button>
+    <button type="button" class="btn" data-cam="front">Frente</button>
+    <button type="button" class="btn" data-cam="left">Bajos (Izq)</button>
+    <button type="button" class="btn" data-cam="right">Tiple (Der)</button>
+    <button type="button" class="btn" data-cam="top">Superior</button>
+    <button type="button" class="btn active" id="btn-autorotate">Auto-Rotar</button>
+  </nav>
+
+  <script type="module">
+    const canvas = document.getElementById('gl-canvas');
+    const loadingBadge = document.getElementById('loading-badge');
+    const infoEl = document.getElementById('model-info');
+
+    // Minimal Matrix math (column-major 4x4)
+    function mat4Identity() {
+      const m = new Float32Array(16);
+      m[0] = m[5] = m[10] = m[15] = 1;
+      return m;
+    }
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] =
+            a[r] * b[c * 4] +
+            a[4 + r] * b[c * 4 + 1] +
+            a[8 + r] * b[c * 4 + 2] +
+            a[12 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    }
+    function mat4FromTRS(t, q, s) {
+      const [x, y, z, w] = q || [0, 0, 0, 1];
+      const [sx, sy, sz] = s || [1, 1, 1];
+      const [tx, ty, tz] = t || [0, 0, 0];
+      const x2 = x + x, y2 = y + y, z2 = z + z;
+      const xx = x * x2, xy = x * y2, xz = x * z2;
+      const yy = y * y2, yz = y * z2, zz = z * z2;
+      const wx = w * x2, wy = w * y2, wz = w * z2;
+      const m = new Float32Array(16);
+      m[0] = (1 - (yy + zz)) * sx; m[1] = (xy + wz) * sx; m[2] = (xz - wy) * sx; m[3] = 0;
+      m[4] = (xy - wz) * sy; m[5] = (1 - (xx + zz)) * sy; m[6] = (yz + wx) * sy; m[7] = 0;
+      m[8] = (xz + wy) * sz; m[9] = (yz - wx) * sz; m[10] = (1 - (xx + yy)) * sz; m[11] = 0;
+      m[12] = tx; m[13] = ty; m[14] = tz; m[15] = 1;
+      return m;
+    }
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      const m = new Float32Array(16);
+      m[0] = f / aspect; m[5] = f;
+      m[10] = (far + near) * nf; m[11] = -1;
+      m[14] = 2 * far * near * nf;
+      return m;
+    }
+    function mat4LookAt(eye, target, up) {
+      let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      const m = new Float32Array(16);
+      m[0] = xx; m[1] = yx; m[2] = zx; m[3] = 0;
+      m[4] = xy; m[5] = yy; m[6] = zy; m[7] = 0;
+      m[8] = xz; m[9] = yz; m[10] = zz; m[11] = 0;
+      m[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+      m[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+      m[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+      m[15] = 1;
+      return m;
+    }
+
+    function extractAccessorData(gltf, bin, idx) {
+      const acc = gltf.accessors[idx];
+      const bv = gltf.bufferViews[acc.bufferView];
+      const byteOff = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+      const comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[acc.type] || 1;
+      const count = acc.count * comps;
+      const Ctor = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[acc.componentType];
+      return { array: new Ctor(bin.buffer, bin.byteOffset + byteOff, count), acc, comps };
+    }
+
+    async function boot() {
+      // Wait for first layout frame before initializing renderer
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+
+      // Fetch and parse GLB first (works for both WebGL and Canvas 2D software fallback!)
+      const resp = await fetch('bandoneon_doble_a.glb');
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} cargando bandoneon_doble_a.glb`);
+      const ab = await resp.arrayBuffer();
+      const dv = new DataView(ab);
+      if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('Archivo GLB inválido');
+      const jsonLen = dv.getUint32(12, true);
+      const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 20, jsonLen)));
+      const bin = new Uint8Array(ab, 20 + jsonLen + 8);
+
+      // Parse all meshes into CPU-accessible geometry + materials
+      const meshParts = [];
+      let totalTris = 0;
+      const minB = [Infinity, Infinity, Infinity];
+      const maxB = [-Infinity, -Infinity, -Infinity];
+
+      function collectNodes(nodeIdx, parentMat) {
+        const node = gltf.nodes[nodeIdx];
+        const local = node.matrix
+          ? new Float32Array(node.matrix)
+          : mat4FromTRS(node.translation, node.rotation, node.scale);
+        const world = mat4Mul(parentMat, local);
+
+        if (node.mesh !== undefined) {
+          const mesh = gltf.meshes[node.mesh];
+          for (const prim of mesh.primitives) {
+            if (prim.attributes.POSITION === undefined) continue;
+            const pos = extractAccessorData(gltf, bin, prim.attributes.POSITION);
+            const norm = prim.attributes.NORMAL !== undefined
+              ? extractAccessorData(gltf, bin, prim.attributes.NORMAL)
+              : null;
+            const idx = prim.indices !== undefined
+              ? extractAccessorData(gltf, bin, prim.indices)
+              : null;
+
+            if (pos.acc.min && pos.acc.max) {
+              for (let k = 0; k < 3; k++) {
+                minB[k] = Math.min(minB[k], pos.acc.min[k] + world[12 + k]);
+                maxB[k] = Math.max(maxB[k], pos.acc.max[k] + world[12 + k]);
+              }
+            }
+            const triCount = idx ? Math.floor(idx.acc.count / 3) : Math.floor(pos.acc.count / 3);
+            totalTris += triCount;
+
+            const mat = prim.material !== undefined ? gltf.materials[prim.material] : null;
+            const pbr = mat?.pbrMetallicRoughness || {};
+            const baseColor = pbr.baseColorFactor || [0.75, 0.75, 0.75, 1];
+            const isMetal = (baseColor[0] > 0.50 && baseColor[1] > 0.35 && baseColor[2] < 0.78);
+            meshParts.push({
+              pos, norm, idx, world, baseColor,
+              metallic: isMetal ? 0.52 : 0.08,
+              roughness: isMetal ? 0.28 : 0.45,
+            });
+          }
+        }
+        if (node.children) {
+          for (const ch of node.children) collectNodes(ch, world);
+        }
+      }
+
+      const scene = gltf.scenes[gltf.scene || 0];
+      for (const root of scene.nodes) collectNodes(root, mat4Identity());
+
+      const sceneCenter = Number.isFinite(minB[0])
+        ? [0.5 * (minB[0] + maxB[0]), 0.5 * (minB[1] + maxB[1]), 0.5 * (minB[2] + maxB[2])]
+        : [0, 0, 0.124];
+      const sceneRadius = Number.isFinite(minB[0])
+        ? Math.max(0.01, 0.5 * Math.hypot(maxB[0] - minB[0], maxB[1] - minB[1], maxB[2] - minB[2]))
+        : 0.275;
+
+      const cam = { yaw: -0.78, pitch: 0.42, dist: sceneRadius * 2.45, autoRotate: true };
+      let dragging = false, lastX = 0, lastY = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        cam.autoRotate = false;
+        document.getElementById('btn-autorotate').classList.remove('active');
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        cam.yaw -= (e.clientX - lastX) * 0.008;
+        cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + (e.clientY - lastY) * 0.008));
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam.dist = Math.max(sceneRadius * 1.15, Math.min(sceneRadius * 6.0, cam.dist * (1 + e.deltaY * 0.001)));
+      }, { passive: false });
+
+      const presets = {
+        iso:   () => ({ yaw: -0.78, pitch: 0.42, dist: sceneRadius * 2.45 }),
+        front: () => ({ yaw: -Math.PI / 2, pitch: 0.08, dist: sceneRadius * 2.35 }),
+        left:  () => ({ yaw: Math.PI, pitch: 0.14, dist: sceneRadius * 2.15 }),
+        right: () => ({ yaw: 0.0, pitch: 0.14, dist: sceneRadius * 2.15 }),
+        top:   () => ({ yaw: -Math.PI / 2, pitch: 1.42, dist: sceneRadius * 2.45 }),
+      };
+      for (const b of document.querySelectorAll('[data-cam]')) {
+        b.addEventListener('click', () => {
+          Object.assign(cam, presets[b.dataset.cam]());
+          cam.autoRotate = false;
+          document.getElementById('btn-autorotate').classList.remove('active');
+        });
+      }
+      document.getElementById('btn-autorotate').addEventListener('click', (e) => {
+        cam.autoRotate = !cam.autoRotate;
+        e.target.classList.toggle('active', cam.autoRotate);
+      });
+
+      const gl = canvas.getContext('webgl2', {
+        alpha: true,
+        depth: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      }) || canvas.getContext('webgl', { alpha: true, depth: true, antialias: true });
+
+      if (!gl) {
+        // ============================================================
+        // Software 3D Canvas 2D Fallback (Works even when WebGL is OFF!)
+        // ============================================================
+        const ctx2d = canvas.getContext('2d');
+        if (!ctx2d) {
+          loadingBadge.textContent = 'No se pudo inicializar Canvas 2D ni WebGL.';
+          return;
+        }
+        window.addEventListener('resize', () => {
+          const d = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(window.innerWidth * d));
+          canvas.height = Math.max(1, Math.floor(window.innerHeight * d));
+        });
+
+        // Pre-transform triangles into world space once for fast 60fps software rasterization
+        const swTris = [];
+        for (const p of meshParts) {
+          const posArr = p.pos.array;
+          const idxArr = p.idx ? p.idx.array : null;
+          const m = p.world;
+          const nTris = p.idx ? Math.floor(idxArr.length / 3) : Math.floor(posArr.length / 9);
+          const bc = p.baseColor;
+          const rBase = Math.max(22, Math.min(255, Math.round(Math.pow(bc[0], 1 / 2.2) * 255)));
+          const gBase = Math.max(15, Math.min(255, Math.round(Math.pow(bc[1], 1 / 2.2) * 255)));
+          const bBase = Math.max(12, Math.min(255, Math.round(Math.pow(bc[2], 1 / 2.2) * 255)));
+
+          for (let t = 0; t < nTris; t++) {
+            const i0 = (idxArr ? idxArr[t * 3] : t * 3) * 3;
+            const i1 = (idxArr ? idxArr[t * 3 + 1] : t * 3 + 1) * 3;
+            const i2 = (idxArr ? idxArr[t * 3 + 2] : t * 3 + 2) * 3;
+
+            const x0 = m[0]*posArr[i0] + m[4]*posArr[i0+1] + m[8]*posArr[i0+2] + m[12];
+            const y0 = m[1]*posArr[i0] + m[5]*posArr[i0+1] + m[9]*posArr[i0+2] + m[13];
+            const z0 = m[2]*posArr[i0] + m[6]*posArr[i0+1] + m[10]*posArr[i0+2] + m[14];
+
+            const x1 = m[0]*posArr[i1] + m[4]*posArr[i1+1] + m[8]*posArr[i1+2] + m[12];
+            const y1 = m[1]*posArr[i1] + m[5]*posArr[i1+1] + m[9]*posArr[i1+2] + m[13];
+            const z1 = m[2]*posArr[i1] + m[6]*posArr[i1+1] + m[10]*posArr[i1+2] + m[14];
+
+            const x2 = m[0]*posArr[i2] + m[4]*posArr[i2+1] + m[8]*posArr[i2+2] + m[12];
+            const y2 = m[1]*posArr[i2] + m[5]*posArr[i2+1] + m[9]*posArr[i2+2] + m[13];
+            const z2 = m[2]*posArr[i2] + m[6]*posArr[i2+1] + m[10]*posArr[i2+2] + m[14];
+
+            // Face normal
+            const ux = x1 - x0, uy = y1 - y0, uz = z1 - z0;
+            const vx = x2 - x0, vy = y2 - y0, vz = z2 - z0;
+            let nx = uy * vz - uz * vy;
+            let ny = uz * vx - ux * vz;
+            let nz = ux * vy - uy * vx;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+
+            swTris.push({
+              x0, y0, z0, x1, y1, z1, x2, y2, z2,
+              nx, ny, nz, rBase, gBase, bBase,
+            });
+          }
+        }
+
+        infoEl.textContent = `142 tonos · ${meshParts.length} sólidos · ${totalTris.toLocaleString()} triángulos (Modo Canvas 2D compatible)`;
+        loadingBadge.style.display = 'none';
+
+        const visible = [];
+        function renderSW() {
+          if (cam.autoRotate) cam.yaw += 0.005;
+          const W = canvas.width, H = canvas.height;
+          ctx2d.clearRect(0, 0, W, H);
+
+          const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+          const eye = [
+            sceneCenter[0] + cam.dist * cp * Math.cos(cam.yaw),
+            sceneCenter[1] + cam.dist * cp * Math.sin(cam.yaw),
+            sceneCenter[2] + cam.dist * sp,
+          ];
+          const view = mat4LookAt(eye, sceneCenter, [0, 0, 1]);
+          const fovScale = (H * 0.5) / Math.tan(Math.PI / 8);
+          const cxScreen = W * 0.5, cyScreen = H * 0.5;
+
+          const lx = 0.55, ly = -0.65, lz = 0.72;
+          const lLen = Math.hypot(lx, ly, lz);
+          const Lx = lx / lLen, Ly = ly / lLen, Lz = lz / lLen;
+
+          visible.length = 0;
+          for (let i = 0; i < swTris.length; i++) {
+            const t = swTris[i];
+            // View-space Z (camera looks down -Z)
+            const vz0 = view[2]*t.x0 + view[6]*t.y0 + view[10]*t.z0 + view[14];
+            const vz1 = view[2]*t.x1 + view[6]*t.y1 + view[10]*t.z1 + view[14];
+            const vz2 = view[2]*t.x2 + view[6]*t.y2 + view[10]*t.z2 + view[14];
+            if (vz0 > -0.02 || vz1 > -0.02 || vz2 > -0.02) continue;
+
+            const vx0 = view[0]*t.x0 + view[4]*t.y0 + view[8]*t.z0 + view[12];
+            const vy0 = view[1]*t.x0 + view[5]*t.y0 + view[9]*t.z0 + view[13];
+            const vx1 = view[0]*t.x1 + view[4]*t.y1 + view[8]*t.z1 + view[12];
+            const vy1 = view[1]*t.x1 + view[5]*t.y1 + view[9]*t.z1 + view[13];
+            const vx2 = view[0]*t.x2 + view[4]*t.y2 + view[8]*t.z2 + view[12];
+            const vy2 = view[1]*t.x2 + view[5]*t.y2 + view[9]*t.z2 + view[13];
+
+            const sx0 = cxScreen + (vx0 / -vz0) * fovScale;
+            const sy0 = cyScreen - (vy0 / -vz0) * fovScale;
+            const sx1 = cxScreen + (vx1 / -vz1) * fovScale;
+            const sy1 = cyScreen - (vy1 / -vz1) * fovScale;
+            const sx2 = cxScreen + (vx2 / -vz2) * fovScale;
+            const sy2 = cyScreen - (vy2 / -vz2) * fovScale;
+
+            // Backface culling in screen space
+            if ((sx1 - sx0) * (sy2 - sy0) - (sy1 - sy0) * (sx2 - sx0) >= 0) continue;
+
+            const diff = Math.max(0, t.nx * Lx + t.ny * Ly + t.nz * Lz);
+            const shade = 0.36 + 0.72 * diff;
+            visible.push({
+              depth: (vz0 + vz1 + vz2) / 3,
+              sx0, sy0, sx1, sy1, sx2, sy2,
+              r: Math.min(255, Math.round(t.rBase * shade)),
+              g: Math.min(255, Math.round(t.gBase * shade)),
+              b: Math.min(255, Math.round(t.bBase * shade)),
+            });
+          }
+
+          visible.sort((a, b) => a.depth - b.depth);
+          for (let i = 0; i < visible.length; i++) {
+            const tri = visible[i];
+            const col = `rgb(${tri.r},${tri.g},${tri.b})`;
+            ctx2d.fillStyle = col;
+            ctx2d.strokeStyle = col;
+            ctx2d.lineWidth = 0.6;
+            ctx2d.beginPath();
+            ctx2d.moveTo(tri.sx0, tri.sy0);
+            ctx2d.lineTo(tri.sx1, tri.sy1);
+            ctx2d.lineTo(tri.sx2, tri.sy2);
+            ctx2d.closePath();
+            ctx2d.fill();
+            ctx2d.stroke();
+          }
+          requestAnimationFrame(renderSW);
+        }
+        requestAnimationFrame(renderSW);
+        return;
+      }
+
+      // Universal GLSL ES 1.00 studio-lit shader (works in WebGL2 & WebGL1 on all GPUs)
+      const vsSrc = `
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        uniform mat4 uMVP;
+        uniform mat4 uModel;
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        void main() {
+          vec4 wp = uModel * vec4(aPos, 1.0);
+          vWorldPos = wp.xyz;
+          vNormal = normalize((uModel * vec4(aNorm, 0.0)).xyz);
+          gl_Position = uMVP * vec4(aPos, 1.0);
+        }
+      `;
+      const fsSrc = `
+        precision highp float;
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        uniform vec3 uCamPos;
+        uniform vec4 uBaseColor;
+        uniform float uMetallic;
+        uniform float uRoughness;
+
+        void main() {
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(uCamPos - vWorldPos);
+          vec3 base = uBaseColor.rgb;
+
+          vec3 L1 = normalize(vec3(0.65, -0.75, 0.85));
+          vec3 L2 = normalize(vec3(-0.85, 0.55, 0.45));
+          vec3 L3 = normalize(vec3(0.0, 0.35, -0.9));
+
+          float diff1 = max(dot(N, L1), 0.0);
+          float diff2 = max(dot(N, L2), 0.0);
+          float diff3 = max(dot(N, L3), 0.0);
+
+          float shininess = mix(96.0, 14.0, clamp(uRoughness, 0.05, 1.0));
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          float spec1 = pow(max(dot(N, H1), 0.0), shininess);
+          float spec2 = pow(max(dot(N, H2), 0.0), shininess * 0.6);
+
+          vec3 specColor = mix(vec3(0.30), base * 1.15 + vec3(0.22), uMetallic);
+          float ndv = clamp(dot(N, V), 0.0, 1.0);
+          float fresnel = pow(1.0 - ndv, 3.0) * 0.22;
+
+          vec3 litBase = max(base, vec3(0.045, 0.032, 0.026));
+          vec3 ambient = litBase * (0.34 + 0.16 * (N.z * 0.5 + 0.5));
+          vec3 diffuse = litBase * (
+            diff1 * vec3(1.15, 1.05, 0.92) +
+            diff2 * vec3(0.45, 0.52, 0.64) +
+            diff3 * vec3(0.22, 0.17, 0.14)
+          );
+          vec3 spec = specColor * (spec1 * 0.9 + spec2 * 0.38) + vec3(fresnel);
+
+          vec3 col = ambient + diffuse + spec;
+          col = col / (col + vec3(0.85));
+          col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+
+      const aPos = gl.getAttribLocation(prog, 'aPos');
+      const aNorm = gl.getAttribLocation(prog, 'aNorm');
+      const uMVP = gl.getUniformLocation(prog, 'uMVP');
+      const uModel = gl.getUniformLocation(prog, 'uModel');
+      const uCamPos = gl.getUniformLocation(prog, 'uCamPos');
+      const uBaseColor = gl.getUniformLocation(prog, 'uBaseColor');
+      const uMetallic = gl.getUniformLocation(prog, 'uMetallic');
+      const uRoughness = gl.getUniformLocation(prog, 'uRoughness');
+
+      const drawables = [];
+      for (const p of meshParts) {
+        const vboPos = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vboPos);
+        gl.bufferData(gl.ARRAY_BUFFER, p.pos.array, gl.STATIC_DRAW);
+
+        const vboNorm = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vboNorm);
+        gl.bufferData(gl.ARRAY_BUFFER, p.norm ? p.norm.array : p.pos.array, gl.STATIC_DRAW);
+
+        let ebo = null;
+        let count = p.pos.acc.count;
+        let indexType = 0;
+        if (p.idx) {
+          ebo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.idx.array, gl.STATIC_DRAW);
+          count = p.idx.acc.count;
+          indexType = p.idx.acc.componentType;
+        }
+        drawables.push({
+          vboPos, vboNorm, ebo, count, indexType,
+          world: p.world, baseColor: p.baseColor, metallic: p.metallic, roughness: p.roughness,
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        const d = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(window.innerWidth * d));
+        canvas.height = Math.max(1, Math.floor(window.innerHeight * d));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      });
+
+      infoEl.textContent = `142 tonos (33 bajos + 38 cantabile) · ${drawables.length} sólidos · ${totalTris.toLocaleString()} triángulos · Arrastra para rotar`;
+      loadingBadge.style.display = 'none';
+
+      function render() {
+        if (cam.autoRotate) cam.yaw += 0.0045;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+
+        const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+        const eye = [
+          sceneCenter[0] + cam.dist * cp * Math.cos(cam.yaw),
+          sceneCenter[1] + cam.dist * cp * Math.sin(cam.yaw),
+          sceneCenter[2] + cam.dist * sp,
+        ];
+        const proj = mat4Perspective(
+          Math.PI / 4,
+          canvas.width / Math.max(1, canvas.height),
+          sceneRadius * 0.02,
+          sceneRadius * 25.0
+        );
+        const view = mat4LookAt(eye, sceneCenter, [0, 0, 1]);
+        const vp = mat4Mul(proj, view);
+
+        gl.useProgram(prog);
+        gl.uniform3fv(uCamPos, eye);
+
+        for (const d of drawables) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, d.vboPos);
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, d.vboNorm);
+          gl.enableVertexAttribArray(aNorm);
+          gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+
+          gl.uniformMatrix4fv(uModel, false, d.world);
+          gl.uniformMatrix4fv(uMVP, false, mat4Mul(vp, d.world));
+          gl.uniform4fv(uBaseColor, d.baseColor);
+          gl.uniform1f(uMetallic, d.metallic);
+          gl.uniform1f(uRoughness, d.roughness);
+
+          if (d.ebo) {
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.ebo);
+            gl.drawElements(gl.TRIANGLES, d.count, d.indexType, 0);
+          } else {
+            gl.drawArrays(gl.TRIANGLES, 0, d.count);
+          }
+        }
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    boot().catch((err) => {
+      loadingBadge.textContent = `Error: ${err.message}`;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

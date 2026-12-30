@@ -1,0 +1,924 @@
+/**
+ * Interactive Sheet Music Tutorial Engine for Doble A Bandoneon Simulator.
+ * Renders a live SVG Grand Staff (Treble + Bass clefs) with bellows direction cues
+ * (Abriendo / Cerrando), adjustable tempo guided playback, and step-by-step
+ * "wait-for-my-key" interactive practice mode.
+ */
+
+import { midiToName } from './layout.js';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Diatonic step index (C4 = 0, D4 = 1, ..., B4 = 6, C5 = 7) + accidental
+const PC_TO_DIATONIC = [
+  { step: 0, acc: '' },   // C
+  { step: 0, acc: '♯' },  // C#
+  { step: 1, acc: '' },   // D
+  { step: 2, acc: '♭' },  // Eb
+  { step: 2, acc: '' },   // E
+  { step: 3, acc: '' },   // F
+  { step: 3, acc: '♯' },  // F#
+  { step: 4, acc: '' },   // G
+  { step: 4, acc: '♯' },  // G#
+  { step: 5, acc: '' },   // A
+  { step: 6, acc: '♭' },  // Bb
+  { step: 6, acc: '' },   // B
+];
+
+function midiToStaffInfo(midi) {
+  const pc = ((midi % 12) + 12) % 12;
+  const oct = Math.floor(midi / 12) - 1;
+  const info = PC_TO_DIATONIC[pc];
+  // Diatonic step relative to C4 (octave 4, step 0 = 28)
+  const absStep = oct * 7 + info.step;
+  return { absStep, acc: info.acc };
+}
+
+/**
+ * Curated beginner Argentine Tango & Doble A tutorial scores.
+ * Each step: { dir: 'open'|'close', beats: number, right: number[], left: number[], tip?: string }
+ */
+export const TUTORIAL_SCORES = {
+  invierno_canaro: {
+    title: '1. Invierno · Interpretación Francisco Canaro (1937)',
+    subtitle: 'Horacio Pettorossi / E. Cadícamo · Arreglo interpretativo Doble A en La menor (Intro, Estrofa y Estribillo)',
+    bpm: 102,
+    timeSig: '4/4',
+    steps: [
+      // ============================================================
+      // INTRODUCCIÓN · ORQUESTA TÍPICA FRANCISCO CANARO (1937)
+      // Armonía: Am - Dm - G7 - C | Am - Dm - B7 - E7 | Am - Dm - E7 - Am - E7 - Am
+      // ============================================================
+      { dir: 'open',  beats: 0.5, right: [64],          left: [],       expr: 0.68, artic: 0.80, tip: 'Intro (Canaro 1937) · Anacrusa: Mi4 abriendo' },
+      { dir: 'open',  beats: 0.5, right: [69],          left: [],       expr: 0.78, artic: 0.82, tip: 'La4 marcato hacia el primer tiempo' },
+      { dir: 'open',  beats: 1,   right: [72, 76],      left: [45, 52], expr: 0.90, artic: 0.75, tip: 'Am · Golpe marcato: Do5+Mi5 con bajo La2+Mi3' },
+      { dir: 'open',  beats: 0.5, right: [74],          left: [],       expr: 0.82, artic: 0.85, tip: 'Re5 floreo' },
+      { dir: 'open',  beats: 0.5, right: [72],          left: [],       expr: 0.80, artic: 0.85, tip: 'Do5' },
+      { dir: 'open',  beats: 1,   right: [71],          left: [57],     expr: 0.84, artic: 0.85, tip: 'Si4 + La3' },
+      { dir: 'open',  beats: 1,   right: [72],          left: [60],     expr: 0.88, artic: 0.80, tip: 'Do5 + Do4' },
+
+      { dir: 'open',  beats: 1,   right: [77, 74],      left: [50, 57], expr: 0.92, artic: 0.80, tip: 'Dm · Re5+Fa5 con bajo Re3+La3' },
+      { dir: 'open',  beats: 0.5, right: [76],          left: [],       expr: 0.84, artic: 0.85, tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [74],          left: [],       expr: 0.80, artic: 0.85, tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [71, 74],      left: [43, 55], expr: 0.88, artic: 0.82, tip: 'G7 · Si4+Re5 con bajo Sol2+Sol3' },
+      { dir: 'open',  beats: 1,   right: [77],          left: [59],     expr: 0.92, artic: 0.85, tip: 'Fa5 (séptima de G7) hacia Do mayor' },
+      { dir: 'open',  beats: 2,   right: [76, 72],      left: [48, 55], expr: 0.85, swell: 0.55, artic: 0.94, tip: 'C · Resolución cálida Do5+Mi5 + Do3+Sol3' },
+
+      { dir: 'close', beats: 1,   right: [76, 72],      left: [45, 52], expr: 0.86, artic: 0.78, tip: 'Cerrando · Am: Mi5+Do5 + La2+Mi3' },
+      { dir: 'close', beats: 0.5, right: [74],          left: [],       expr: 0.82, artic: 0.85, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72],          left: [],       expr: 0.80, artic: 0.85, tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [74, 69],      left: [50, 57], expr: 0.88, artic: 0.82, tip: 'Dm · La4+Re5 + Re3+La3' },
+      { dir: 'close', beats: 1,   right: [75, 78],      left: [47, 54], expr: 0.94, artic: 0.85, tip: 'B7 · Tensión tanguera Re#5+Fa#5 + Si2+Fa#3' },
+      { dir: 'close', beats: 2,   right: [76, 71],      left: [40, 56], expr: 0.95, swell: 0.60, artic: 0.92, tip: 'E7 · Si4+Mi5 sobre Mi2+Sol#3 (fuelle intenso)' },
+
+      { dir: 'open',  beats: 1,   right: [72, 69],      left: [45, 52], expr: 0.84, artic: 0.74, tip: 'Cierre Intro · Am: La4+Do5 + La2+Mi3' },
+      { dir: 'open',  beats: 1,   right: [74, 69],      left: [50, 53], expr: 0.86, artic: 0.74, tip: 'Dm: La4+Re5 + Re3+Fa3' },
+      { dir: 'close', beats: 1,   right: [68, 74],      left: [40, 56], expr: 0.92, artic: 0.65, tip: 'E7 staccato: Sol#4+Re5 + Mi2+Sol#3' },
+      { dir: 'close', beats: 1,   right: [69, 72],      left: [45, 52], expr: 0.94, artic: 0.65, tip: 'Am marcato: La4+Do5 + La2+Mi3' },
+      { dir: 'close', beats: 0.5, right: [68, 71],      left: [40, 56], expr: 0.96, artic: 0.60, tip: 'E7 (¡chan!)' },
+      { dir: 'close', beats: 1.5, right: [69, 72, 76],  left: [45, 52], expr: 0.98, swell: 0.45, artic: 0.85, tip: 'Am (¡chan!) · Silencio antes del canto' },
+
+      // ============================================================
+      // ESTROFA · "Volvió... El invierno con su blanco ajuar..."
+      // Armonía: Am - Dm - G7 - C | Am - Dm - B7 - E7 | Am - Dm - E7 - Am - E7 - Am
+      // ============================================================
+      { dir: 'open',  beats: 2,   right: [76],          left: [45, 52], expr: 0.58, swell: 0.88, artic: 0.96, tip: '"Volvió..." · Mi5 cantabile con fuelle creciendo (Am)' },
+      { dir: 'open',  beats: 0.5, right: [74],          left: [],       expr: 0.78, artic: 0.92, tip: '"El in-" · Re5' },
+      { dir: 'open',  beats: 0.5, right: [72],          left: [],       expr: 0.80, artic: 0.92, tip: '"-vier-" · Do5' },
+      { dir: 'open',  beats: 1,   right: [74],          left: [50, 57], expr: 0.86, artic: 0.92, tip: '"-no con su blan-" · Re5 sobre Dm' },
+      { dir: 'open',  beats: 1,   right: [77],          left: [53],     expr: 0.90, artic: 0.92, tip: '"-co a-" · Fa5 expresivo' },
+      { dir: 'open',  beats: 1.5, right: [76],          left: [50],     expr: 0.84, swell: 0.62, artic: 0.94, tip: '"-juar..." · Mi5 suspiro' },
+
+      { dir: 'open',  beats: 0.5, right: [74],          left: [],       expr: 0.72, artic: 0.90, tip: '"Ya la es-" · Re5' },
+      { dir: 'open',  beats: 1,   right: [79],          left: [43, 55], expr: 0.86, artic: 0.92, tip: '"-car-cha co-men-" · Sol5 sobre G7' },
+      { dir: 'open',  beats: 0.5, right: [77],          left: [],       expr: 0.82, artic: 0.92, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [74],          left: [],       expr: 0.78, artic: 0.92, tip: 'Re5' },
+      { dir: 'open',  beats: 2,   right: [76, 72],      left: [48, 55], expr: 0.84, swell: 0.56, artic: 0.95, tip: '"-zó a bri-llar..." · Do5+Mi5 sobre C' },
+
+      { dir: 'close', beats: 1,   right: [72],          left: [45, 52], expr: 0.72, artic: 0.92, tip: 'Cerrando · "En mi vi-" · Do5 sobre Am' },
+      { dir: 'close', beats: 1,   right: [74],          left: [50, 57], expr: 0.80, artic: 0.92, tip: '"-da sin" · Re5 sobre Dm' },
+      { dir: 'close', beats: 1,   right: [75],          left: [47, 54], expr: 0.88, artic: 0.92, tip: '"a-" · Re#5 sobre B7 (color melancólico)' },
+      { dir: 'close', beats: 2,   right: [71, 68],      left: [40, 56], expr: 0.86, swell: 0.52, artic: 0.94, tip: '"-mor..." · Sol#4+Si4 sobre E7' },
+
+      { dir: 'open',  beats: 1,   right: [69],          left: [45, 52], expr: 0.66, artic: 0.92, tip: '"Pro-fun-do pa-de-cer..." · La4 sobre Am' },
+      { dir: 'open',  beats: 1,   right: [72],          left: [60],     expr: 0.76, artic: 0.92, tip: 'Do5' },
+      { dir: 'open',  beats: 1.5, right: [74],          left: [50, 57], expr: 0.84, artic: 0.94, tip: 'Re5 sobre Dm' },
+      { dir: 'open',  beats: 0.5, right: [72],          left: [],       expr: 0.76, artic: 0.90, tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [71],          left: [40, 56], expr: 0.84, artic: 0.92, tip: '"Que me ha-ce com-pren-der" · Si4 sobre E7' },
+      { dir: 'close', beats: 1,   right: [68],          left: [52],     expr: 0.80, artic: 0.92, tip: 'Sol#4' },
+      { dir: 'close', beats: 1.5, right: [69],          left: [45, 52], expr: 0.82, artic: 0.92, tip: 'La4 sobre Am' },
+      { dir: 'close', beats: 0.5, right: [71],          left: [40, 56], expr: 0.86, artic: 0.88, tip: '"Que ha-llar-se so-lo..." · Si4 (E7)' },
+      { dir: 'close', beats: 2,   right: [69, 72],      left: [45, 52], expr: 0.88, swell: 0.48, artic: 0.94, tip: '"...es un ho-rror" · Resolución en Am' },
+
+      // ============================================================
+      // ESTRIBILLO · "Y al ver... Cómo soplan en mi corazón..."
+      // Armonía: Am - Dm - G7 - C - A7 - Dm - G7 - C - Dm - E7 - Am
+      // ============================================================
+      { dir: 'open',  beats: 2,   right: [69, 81],      left: [45, 52], expr: 0.72, swell: 0.96, artic: 0.96, tip: '"Y al ver..." · Octava La4+La5 abriendo con fuerza (Am)' },
+      { dir: 'open',  beats: 0.5, right: [79],          left: [],       expr: 0.90, artic: 0.90, tip: '"Có-mo" · Sol5' },
+      { dir: 'open',  beats: 0.5, right: [77],          left: [],       expr: 0.90, artic: 0.90, tip: '"so-plan" · Fa5' },
+      { dir: 'open',  beats: 1.5, right: [77, 74],      left: [50, 57], expr: 0.94, artic: 0.94, tip: '"en mi co-ra-zón" · Re5+Fa5 sobre Dm' },
+      { dir: 'open',  beats: 0.5, right: [76],          left: [],       expr: 0.86, artic: 0.90, tip: 'Mi5' },
+
+      { dir: 'open',  beats: 1,   right: [79, 74],      left: [43, 55], expr: 0.92, artic: 0.92, tip: '"Vien-tos frí-os" · Re5+Sol5 sobre G7' },
+      { dir: 'open',  beats: 1,   right: [77],          left: [59],     expr: 0.88, artic: 0.92, tip: '"de de-so-la-" · Fa5' },
+      { dir: 'open',  beats: 1.5, right: [76, 72],      left: [48, 55], expr: 0.86, artic: 0.94, tip: '"-ción..." · Do5+Mi5 sobre C' },
+
+      { dir: 'close', beats: 1,   right: [79, 73],      left: [45, 55], expr: 0.95, artic: 0.92, tip: 'Cerrando · "Quie-ro..." · Do#5+Sol5 sobre A7 (clímax!)' },
+      { dir: 'close', beats: 2,   right: [77, 74],      left: [50, 57], expr: 0.94, swell: 0.58, artic: 0.96, tip: '"...llo-rar!" · Re5+Fa5 sobre Dm' },
+
+      { dir: 'open',  beats: 1,   right: [74, 71],      left: [43, 55], expr: 0.80, artic: 0.92, tip: '"Por-que mi al-ma lle-va bru-mas" · G7' },
+      { dir: 'open',  beats: 1,   right: [76, 72],      left: [48, 55], expr: 0.84, artic: 0.94, tip: '"de un in-vier-no..." · C' },
+      { dir: 'close', beats: 1,   right: [74, 69],      left: [50, 53], expr: 0.88, artic: 0.90, tip: '"Que hoy no pue-do" · Dm cerrando' },
+      { dir: 'close', beats: 1,   right: [71, 68],      left: [40, 56], expr: 0.92, artic: 0.88, tip: '"di-si-par..." · E7' },
+
+      // Arrastre final + Cierre Canaro "¡Chan-Chan!"
+      { dir: 'open',  beats: 0.5, right: [69],          left: [40],     expr: 0.72, artic: 0.80, tip: 'Arrastre cromático final: Mi2' },
+      { dir: 'open',  beats: 0.5, right: [71],          left: [42],     expr: 0.82, artic: 0.80, tip: 'Arrastre: Fa#2 → Sol#2' },
+      { dir: 'close', beats: 1,   right: [68, 74, 80],  left: [40, 56], expr: 0.98, artic: 0.62, tip: '¡CHAN! Dominante E7 a pleno fuelle' },
+      { dir: 'close', beats: 2.5, right: [69, 72, 76, 81], left: [45, 52, 57], expr: 1.0, swell: 0.42, artic: 0.96, tip: '¡CHAN! Final Doble A en La menor (Francisco Canaro 1937)' },
+    ],
+  },
+
+  escala_am: {
+    title: '2. Escala de La menor (Abriendo y Cerrando)',
+    subtitle: 'Nivel Inicial · Aprende cómo cambian los botones bisonoros en el Doble A',
+    bpm: 84,
+    timeSig: '4/4',
+    steps: [
+      { dir: 'open',  beats: 1, right: [69], left: [45], tip: 'Abriendo: La4 en mano derecha + bajo La2' },
+      { dir: 'open',  beats: 1, right: [71], left: [],   tip: 'Si4 abriendo (botón vecino)' },
+      { dir: 'open',  beats: 1, right: [72], left: [],   tip: 'Do5 abriendo' },
+      { dir: 'open',  beats: 1, right: [74], left: [],   tip: 'Re5 abriendo' },
+      { dir: 'open',  beats: 1, right: [76], left: [52], tip: 'Mi5 + bajo Mi3' },
+      { dir: 'open',  beats: 1, right: [77], left: [],   tip: 'Fa5 abriendo' },
+      { dir: 'open',  beats: 1, right: [80], left: [56], tip: 'Sol#5 (sensible de La menor)' },
+      { dir: 'open',  beats: 2, right: [81], left: [45], tip: 'La5 resolución abriendo' },
+      { dir: 'close', beats: 1, right: [81], left: [45], tip: '¡Invierte fuelle (Espacio)! La5 cerrando' },
+      { dir: 'close', beats: 1, right: [80], left: [],   tip: 'Sol#5 cerrando' },
+      { dir: 'close', beats: 1, right: [77], left: [],   tip: 'Fa5 cerrando' },
+      { dir: 'close', beats: 1, right: [76], left: [52], tip: 'Mi5 cerrando + bajo Mi3' },
+      { dir: 'close', beats: 1, right: [74], left: [],   tip: 'Re5 cerrando' },
+      { dir: 'close', beats: 1, right: [72], left: [],   tip: 'Do5 cerrando' },
+      { dir: 'close', beats: 1, right: [71], left: [],   tip: 'Si4 cerrando' },
+      { dir: 'close', beats: 2, right: [69], left: [45], tip: 'La4 final cerrando con bajo La2' },
+    ],
+  },
+
+  cumparsita_completa: {
+    title: '3. La Cumparsita (Completa · Tema A, B y Final)',
+    subtitle: 'Gerardo Matos Rodríguez (1917) · Arreglo completo para Doble A (Abriendo y Cerrando)',
+    bpm: 108,
+    timeSig: '4/4',
+    steps: [
+      // === INTRODUCCIÓN / TEMA A1 (Re menor) ===
+      { dir: 'open',  beats: 1,   right: [62], left: [38], tip: 'Tema A · Compás 1: Re4 + bajo Re2 (marcato)' },
+      { dir: 'open',  beats: 1,   right: [65], left: [],   tip: 'Fa4' },
+      { dir: 'open',  beats: 1,   right: [69], left: [45], tip: 'La4 + bajo La2' },
+      { dir: 'open',  beats: 1,   right: [74], left: [],   tip: 'Re5 agudo' },
+      { dir: 'open',  beats: 1.5, right: [70], left: [46], tip: 'Compás 2: Sib4 + bajo Sib2 (tensión)' },
+      { dir: 'open',  beats: 0.5, right: [69], left: [],   tip: 'Resolución a La4' },
+      { dir: 'open',  beats: 2,   right: [69], left: [45], tip: 'Sostén La4' },
+
+      { dir: 'close', beats: 1,   right: [69], left: [45], tip: 'Compás 3 (Cerrando): Dominante A7 · La4' },
+      { dir: 'close', beats: 1,   right: [73], left: [],   tip: 'Do#5' },
+      { dir: 'close', beats: 1,   right: [76], left: [55], tip: 'Mi5 + bajo Sol3' },
+      { dir: 'close', beats: 1,   right: [79], left: [],   tip: 'Sol5' },
+      { dir: 'close', beats: 1.5, right: [77], left: [50], tip: 'Compás 4: Fa5 + bajo Re3' },
+      { dir: 'close', beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'close', beats: 2,   right: [74], left: [38], tip: 'Re5 + bajo Re2' },
+
+      // === TEMA A2 (Respuesta melódica) ===
+      { dir: 'open',  beats: 1,   right: [74], left: [50], tip: 'Tema A2 · Compás 5: Re5 + Re3' },
+      { dir: 'open',  beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [77], left: [],   tip: 'Fa5' },
+      { dir: 'open',  beats: 1,   right: [76], left: [48], tip: 'Mi5 + Do3' },
+      { dir: 'open',  beats: 1,   right: [74], left: [],   tip: 'Re5' },
+      { dir: 'open',  beats: 1.5, right: [72], left: [45], tip: 'Compás 6: Do5 + La2' },
+      { dir: 'open',  beats: 0.5, right: [70], left: [],   tip: 'Sib4' },
+      { dir: 'open',  beats: 2,   right: [69], left: [45], tip: 'La4 sostenido' },
+
+      { dir: 'close', beats: 1,   right: [67], left: [43], tip: 'Compás 7 (Cerrando): Sol4 + Sol2' },
+      { dir: 'close', beats: 1,   right: [69], left: [],   tip: 'La4' },
+      { dir: 'close', beats: 1,   right: [70], left: [46], tip: 'Sib4 + Sib2' },
+      { dir: 'close', beats: 1,   right: [73], left: [45], tip: 'Do#5 + La2 (A7)' },
+      { dir: 'close', beats: 2,   right: [74], left: [38], tip: 'Compás 8: Re5 + Re2' },
+      { dir: 'close', beats: 2,   right: [62, 65, 69], left: [50], tip: 'Acorde Dm de apoyo' },
+
+      // === TEMA B (Melodía lírica en Fa mayor / Re menor) ===
+      { dir: 'open',  beats: 1,   right: [77], left: [41], tip: 'Tema B · Compás 9: Fa5 + bajo Fa2' },
+      { dir: 'open',  beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [74], left: [],   tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [72], left: [48], tip: 'Do5 + Do3' },
+      { dir: 'open',  beats: 1,   right: [70], left: [],   tip: 'Sib4' },
+      { dir: 'open',  beats: 1.5, right: [69], left: [45], tip: 'Compás 10: La4 + La2' },
+      { dir: 'open',  beats: 0.5, right: [67], left: [],   tip: 'Sol4' },
+      { dir: 'open',  beats: 2,   right: [65], left: [41], tip: 'Fa4 + Fa2' },
+
+      { dir: 'close', beats: 1,   right: [76], left: [40], tip: 'Compás 11 (Cerrando): Mi5 + Mi2' },
+      { dir: 'close', beats: 0.5, right: [74], left: [],   tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72], left: [],   tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [71], left: [47], tip: 'Si4 + Si2' },
+      { dir: 'close', beats: 1,   right: [69], left: [],   tip: 'La4' },
+      { dir: 'close', beats: 2,   right: [68], left: [40], tip: 'Compás 12: Sol#4 + Mi2 (E7)' },
+      { dir: 'close', beats: 2,   right: [69], left: [45], tip: 'La4 + La2' },
+
+      // === REEXPOSICIÓN Y CIERRE "CHAN-CHAN" ===
+      { dir: 'open',  beats: 0.5, right: [62], left: [38], tip: 'Final · Compás 13: Re4 + Re2' },
+      { dir: 'open',  beats: 0.5, right: [65], left: [],   tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [69], left: [],   tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [74], left: [50], tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [70], left: [46], tip: 'Sib4 + Sib2' },
+      { dir: 'open',  beats: 1,   right: [69], left: [45], tip: 'La4 + La2' },
+      { dir: 'close', beats: 1,   right: [73], left: [45], tip: 'Compás 14 (Cerrando): Do#5 + La2' },
+      { dir: 'close', beats: 1,   right: [76], left: [55], tip: 'Mi5 + Sol3' },
+      { dir: 'close', beats: 1,   right: [67, 73], left: [45], tip: '¡CHAN! (A7)' },
+      { dir: 'close', beats: 2,   right: [62, 65, 74], left: [38, 50], tip: '¡CHAN! Final en Re menor (Doble A completo)' },
+    ],
+  },
+
+  invierno_estilo: {
+    title: '4. Estudio Estilo "Invierno Porteño" (Tango Nuevo)',
+    subtitle: 'Estudio educativo en Re menor (bajos descendentes, rubato y acordes de 9ª)',
+    bpm: 74,
+    timeSig: '4/4',
+    steps: [
+      // === SECCIÓN A: CLIMA INVERNAL (BAJO LAMENTO CROMÁTICO) ===
+      { dir: 'open',  beats: 1.5, right: [69], left: [38], tip: 'Frase 1: La4 cantabile sobre bajo Re2 (fuelle suave)' },
+      { dir: 'open',  beats: 0.5, right: [70], left: [],   tip: 'Sib4 expresivo' },
+      { dir: 'open',  beats: 1,   right: [69], left: [50], tip: 'La4 + Re3' },
+      { dir: 'open',  beats: 1,   right: [65], left: [],   tip: 'Fa4' },
+      { dir: 'open',  beats: 2,   right: [64], left: [49], tip: 'Mi4 sobre bajo Do#3 (tensión Dm/C#)' },
+      { dir: 'open',  beats: 1,   right: [69], left: [49], tip: 'Salto expresivo a La4' },
+      { dir: 'open',  beats: 1,   right: [72], left: [],   tip: 'Do5' },
+
+      { dir: 'close', beats: 1.5, right: [74], left: [48], tip: 'Cerrando: Re5 sobre bajo Do3 (Dm7/C)' },
+      { dir: 'close', beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [74], left: [47], tip: 'Re5 sobre Si2 (Bm7b5)' },
+      { dir: 'close', beats: 1,   right: [70], left: [],   tip: 'Sib4' },
+      { dir: 'close', beats: 2,   right: [69], left: [46], tip: 'La4 sobre Sib2 (Bbmaj7 · color porteño)' },
+      { dir: 'close', beats: 2,   right: [67, 73], left: [45], tip: 'Suspensión A7 sobre La2' },
+
+      // === SECCIÓN B: DESARROLLO DRAMÁTICO (SFORZANDO) ===
+      { dir: 'open',  beats: 1,   right: [74], left: [38], tip: 'Sección B (Abriendo): Re5 + Re2 con fuelle intenso' },
+      { dir: 'open',  beats: 0.5, right: [77], left: [],   tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'open',  beats: 1,   right: [74], left: [53], tip: 'Re5 + Fa3' },
+      { dir: 'open',  beats: 1,   right: [72], left: [],   tip: 'Do5' },
+      { dir: 'open',  beats: 1.5, right: [71], left: [43], tip: 'Si4 sobre Sol2 (G7)' },
+      { dir: 'open',  beats: 0.5, right: [72], left: [],   tip: 'Do5' },
+      { dir: 'open',  beats: 2,   right: [74], left: [43], tip: 'Re5 sostenido' },
+
+      // === CODA MELANCÓLICA (Dm add9) ===
+      { dir: 'close', beats: 1,   right: [76], left: [40], tip: 'Coda (Cerrando): Mi5 sobre Mi2 (Em7b5)' },
+      { dir: 'close', beats: 1,   right: [74], left: [45], tip: 'Re5 sobre La2' },
+      { dir: 'close', beats: 1,   right: [73], left: [45], tip: 'Do#5 (sensible A7b9)' },
+      { dir: 'close', beats: 1,   right: [70], left: [],   tip: 'Sib4' },
+      { dir: 'open',  beats: 3,   right: [64, 65, 69], left: [38, 50], tip: 'Acorde final Dm(add9): Mi4+Fa4+La4 + Re2/Re3' },
+    ],
+  },
+
+  choclo_inicio: {
+    title: '5. El Choclo · Frase de Apertura (Tango Clásico)',
+    subtitle: 'Nivel 1 · Melodía cantabile en Re menor (Abriendo → Cerrando)',
+    bpm: 96,
+    timeSig: '4/4',
+    steps: [
+      { dir: 'open',  beats: 0.5, right: [62], left: [38], tip: 'Arranque en Re4 + bajo Re2' },
+      { dir: 'open',  beats: 0.5, right: [65], left: [],   tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [69], left: [],   tip: 'La4' },
+      { dir: 'open',  beats: 1.5, right: [74], left: [50], tip: 'Re5 sostenido con expresión' },
+      { dir: 'open',  beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [77], left: [],   tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'open',  beats: 1.5, right: [74], left: [45], tip: 'Re5' },
+      { dir: 'close', beats: 1,   right: [73], left: [45], tip: 'Cerrando: Do#5 (tensión dominante A7)' },
+      { dir: 'close', beats: 0.5, right: [74], left: [],   tip: 'Re5 floreo' },
+      { dir: 'close', beats: 0.5, right: [76], left: [],   tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [73], left: [55], tip: 'Do#5 + Sol3' },
+      { dir: 'close', beats: 1,   right: [69], left: [45], tip: 'La4' },
+      { dir: 'close', beats: 2,   right: [74], left: [38], tip: 'Re5 final + bajo Re2' },
+    ],
+  },
+
+  vals_criollo: {
+    title: '6. Vals Porteño Sencillo (3/4 en La menor)',
+    subtitle: 'Nivel 2 · Coordinación de mano izquierda (bajo + acorde) y melodía',
+    bpm: 108,
+    timeSig: '3/4',
+    steps: [
+      { dir: 'open',  beats: 1, right: [76], left: [45], tip: 'Tiempo 1: bajo La2 + melodía Mi5' },
+      { dir: 'open',  beats: 1, right: [72], left: [60], tip: 'Tiempo 2: acompañamiento Do4 + Do5' },
+      { dir: 'open',  beats: 1, right: [71], left: [60], tip: 'Tiempo 3: acompañamiento Do4 + Si4' },
+      { dir: 'open',  beats: 1, right: [69], left: [45], tip: 'Tiempo 1: La2 + La4' },
+      { dir: 'open',  beats: 1, right: [72], left: [60], tip: 'Tiempo 2: Do5' },
+      { dir: 'open',  beats: 1, right: [76], left: [60], tip: 'Tiempo 3: Mi5' },
+      { dir: 'close', beats: 1, right: [77], left: [50], tip: 'Cerrando (Dm): bajo Re3 + Fa5' },
+      { dir: 'close', beats: 1, right: [74], left: [57], tip: 'Tiempo 2: La3 + Re5' },
+      { dir: 'close', beats: 1, right: [76], left: [57], tip: 'Tiempo 3: Mi5' },
+      { dir: 'close', beats: 1, right: [74], left: [40], tip: 'Dominante E7: bajo Mi2 + Re5' },
+      { dir: 'close', beats: 1, right: [71], left: [56], tip: 'Sol#3 + Si4' },
+      { dir: 'close', beats: 1, right: [68], left: [56], tip: 'Sol#4' },
+      { dir: 'open',  beats: 3, right: [69, 76], left: [45], tip: 'Acorde final Am: La4 + Mi5 + bajo La2' },
+    ],
+  },
+
+  // ============================================================
+  // ZELDA: OCARINA OF TIME — ARREGLOS PARA BANDONEÓN DOBLE A
+  // ============================================================
+  zelda_storms: {
+    title: '7. Zelda OoT · Song of Storms (Vals Porteño en Dm)',
+    subtitle: 'Canción de las Tormentas · 3/4 Vals Criollo con fuelle tormentoso',
+    bpm: 138,
+    timeSig: '3/4',
+    steps: [
+      // Frase 1 (Abriendo)
+      { dir: 'open',  beats: 0.5, right: [62],      left: [38],     expr: 0.78, artic: 0.80, tip: 'Re4 + bajo Re2 (Dm)' },
+      { dir: 'open',  beats: 0.5, right: [65],      left: [],       expr: 0.82, artic: 0.82, tip: 'Fa4' },
+      { dir: 'open',  beats: 2,   right: [74],      left: [50, 57], expr: 0.92, swell: 0.72, artic: 0.92, tip: 'Re5 agudo sobre Dm' },
+      { dir: 'open',  beats: 0.5, right: [62],      left: [46],     expr: 0.78, artic: 0.80, tip: 'Re4 + Sib2 (Bb)' },
+      { dir: 'open',  beats: 0.5, right: [65],      left: [],       expr: 0.82, artic: 0.82, tip: 'Fa4' },
+      { dir: 'open',  beats: 2,   right: [74],      left: [50, 58], expr: 0.94, swell: 0.75, artic: 0.92, tip: 'Re5 sobre Bb' },
+      // Cascada Mi5-Fa5 (Cerrando)
+      { dir: 'close', beats: 1.5, right: [76],      left: [48, 55], expr: 0.92, artic: 0.88, tip: 'Cerrando · Mi5 sobre Do mayor' },
+      { dir: 'close', beats: 0.5, right: [77],      left: [],       expr: 0.95, artic: 0.85, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [76],      left: [52],     expr: 0.90, artic: 0.85, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [77],      left: [],       expr: 0.92, artic: 0.85, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [76],      left: [45],     expr: 0.86, artic: 0.85, tip: 'Mi5 sobre Am' },
+      { dir: 'close', beats: 0.5, right: [72],      left: [],       expr: 0.84, artic: 0.85, tip: 'Do5' },
+      { dir: 'close', beats: 2,   right: [69],      left: [45, 52], expr: 0.88, swell: 0.60, artic: 0.94, tip: 'La4 sostenido sobre Am' },
+      // Respuesta 1 (Abriendo)
+      { dir: 'open',  beats: 1,   right: [69],      left: [38],     expr: 0.82, artic: 0.86, tip: 'Abriendo · La4 + Re2 (Dm)' },
+      { dir: 'open',  beats: 1,   right: [62],      left: [50],     expr: 0.80, artic: 0.86, tip: 'Re4' },
+      { dir: 'open',  beats: 0.5, right: [65],      left: [53],     expr: 0.82, artic: 0.86, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [67],      left: [],       expr: 0.84, artic: 0.86, tip: 'Sol4' },
+      { dir: 'open',  beats: 3,   right: [69],      left: [45, 52], expr: 0.88, swell: 0.64, artic: 0.94, tip: 'La4 cantabile sobre Am' },
+      // Respuesta 2 (Cerrando)
+      { dir: 'close', beats: 1,   right: [69],      left: [38],     expr: 0.82, artic: 0.86, tip: 'Cerrando · La4 + Re2' },
+      { dir: 'close', beats: 1,   right: [62],      left: [50],     expr: 0.80, artic: 0.86, tip: 'Re4' },
+      { dir: 'close', beats: 0.5, right: [65],      left: [53],     expr: 0.82, artic: 0.86, tip: 'Fa4' },
+      { dir: 'close', beats: 0.5, right: [67],      left: [],       expr: 0.84, artic: 0.86, tip: 'Sol4' },
+      { dir: 'close', beats: 3,   right: [64],      left: [40, 52], expr: 0.86, swell: 0.55, artic: 0.94, tip: 'Mi4 sobre E / A7' },
+      // Clímax y Resolución Final (Abriendo -> Cerrando)
+      { dir: 'open',  beats: 0.5, right: [62],      left: [38],     expr: 0.86, artic: 0.80, tip: '¡Tormenta! Re4 + Re2' },
+      { dir: 'open',  beats: 0.5, right: [65],      left: [],       expr: 0.90, artic: 0.82, tip: 'Fa4' },
+      { dir: 'open',  beats: 2,   right: [74, 62],  left: [50, 57], expr: 0.98, swell: 0.80, artic: 0.92, tip: 'Octava Re4+Re5 a pleno fuelle' },
+      { dir: 'close', beats: 1.5, right: [76],      left: [48, 55], expr: 0.95, artic: 0.88, tip: 'Mi5 sobre C' },
+      { dir: 'close', beats: 0.5, right: [77],      left: [],       expr: 0.96, artic: 0.85, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [76],      left: [52],     expr: 0.92, artic: 0.85, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [77],      left: [],       expr: 0.94, artic: 0.85, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [76],      left: [45],     expr: 0.90, artic: 0.85, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [72],      left: [],       expr: 0.86, artic: 0.85, tip: 'Do5' },
+      { dir: 'close', beats: 2,   right: [69],      left: [45, 52], expr: 0.88, artic: 0.94, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [69],      left: [38],     expr: 0.86, artic: 0.86, tip: 'La4 + Re2' },
+      { dir: 'open',  beats: 1,   right: [62],      left: [50],     expr: 0.84, artic: 0.86, tip: 'Re4' },
+      { dir: 'open',  beats: 0.5, right: [65],      left: [53],     expr: 0.86, artic: 0.86, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [67],      left: [],       expr: 0.88, artic: 0.86, tip: 'Sol4' },
+      { dir: 'open',  beats: 1.5, right: [69],      left: [45, 55], expr: 0.92, artic: 0.90, tip: 'La4 sobre A7' },
+      { dir: 'open',  beats: 1.5, right: [69],      left: [45, 52], expr: 0.86, artic: 0.90, tip: 'La4 resolviendo...' },
+      { dir: 'close', beats: 3,   right: [62, 65, 74], left: [38, 50], expr: 0.96, swell: 0.45, artic: 0.96, tip: 'Final en Re menor (Doble A completo)' },
+    ],
+  },
+
+  zelda_lullaby: {
+    title: '8. Zelda OoT · Zelda\'s Lullaby (Vals Cantabile)',
+    subtitle: 'Nana de Zelda · 3/4 dulce y expresivo con fuelle respirado',
+    bpm: 98,
+    timeSig: '3/4',
+    steps: [
+      { dir: 'open',  beats: 2,   right: [71],     left: [43, 55], expr: 0.56, swell: 0.78, artic: 0.96, tip: 'Si4 + Sol2/Sol3 (G)' },
+      { dir: 'open',  beats: 1,   right: [74],     left: [59],     expr: 0.76, artic: 0.94, tip: 'Re5' },
+      { dir: 'open',  beats: 2,   right: [69],     left: [50, 57], expr: 0.74, swell: 0.58, artic: 0.95, tip: 'La4 + Re3/La3 (D)' },
+      { dir: 'open',  beats: 0.5, right: [67],     left: [],       expr: 0.64, artic: 0.92, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5, right: [69],     left: [],       expr: 0.68, artic: 0.92, tip: 'La4' },
+
+      { dir: 'close', beats: 2,   right: [71],     left: [43, 55], expr: 0.64, swell: 0.82, artic: 0.96, tip: 'Cerrando · Si4 sobre Sol mayor' },
+      { dir: 'close', beats: 1,   right: [74],     left: [59],     expr: 0.80, artic: 0.94, tip: 'Re5' },
+      { dir: 'close', beats: 3,   right: [69],     left: [50, 57], expr: 0.78, swell: 0.52, artic: 0.96, tip: 'La4 largo y tierno' },
+
+      { dir: 'open',  beats: 2,   right: [71],     left: [40, 52], expr: 0.66, swell: 0.84, artic: 0.96, tip: 'Abriendo · Si4 sobre Em' },
+      { dir: 'open',  beats: 1,   right: [74],     left: [55],     expr: 0.84, artic: 0.94, tip: 'Re5' },
+      { dir: 'open',  beats: 2,   right: [81],     left: [48, 55], expr: 0.90, swell: 0.74, artic: 0.96, tip: 'La5 agudo luminoso sobre C' },
+      { dir: 'open',  beats: 1,   right: [79],     left: [60],     expr: 0.84, artic: 0.94, tip: 'Sol5' },
+      { dir: 'open',  beats: 2,   right: [74],     left: [43, 55], expr: 0.80, swell: 0.62, artic: 0.95, tip: 'Re5 sobre G' },
+      { dir: 'open',  beats: 0.5, right: [72],     left: [],       expr: 0.72, artic: 0.92, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [71],     left: [],       expr: 0.68, artic: 0.92, tip: 'Si4' },
+      { dir: 'close', beats: 3,   right: [69],     left: [50, 57], expr: 0.76, swell: 0.48, artic: 0.96, tip: 'Cerrando · La4 sobre D7' },
+
+      { dir: 'open',  beats: 2,   right: [71],     left: [43, 55], expr: 0.64, swell: 0.82, artic: 0.96, tip: 'Reexposición: Si4' },
+      { dir: 'open',  beats: 1,   right: [74],     left: [59],     expr: 0.82, artic: 0.94, tip: 'Re5' },
+      { dir: 'open',  beats: 2,   right: [81],     left: [48, 55], expr: 0.90, artic: 0.95, tip: 'La5' },
+      { dir: 'open',  beats: 1,   right: [79],     left: [60],     expr: 0.86, artic: 0.94, tip: 'Sol5' },
+      { dir: 'close', beats: 3,   right: [74, 86], left: [43, 55, 59], expr: 0.92, swell: 0.44, artic: 0.98, tip: 'Final luminoso en Sol mayor (Re5+Re6)' },
+    ],
+  },
+
+  zelda_time: {
+    title: '9. Zelda OoT · Song of Time (Solemne en Dm)',
+    subtitle: 'Canción del Tiempo · Estilo catedral en Bandoneón Doble A',
+    bpm: 84,
+    timeSig: '4/4',
+    steps: [
+      { dir: 'open',  beats: 1,   right: [69],         left: [38, 50], expr: 0.64, artic: 0.95, tip: 'La4 + Re2/Re3 (Dm)' },
+      { dir: 'open',  beats: 2,   right: [62],         left: [38, 57], expr: 0.72, swell: 0.88, artic: 0.96, tip: 'Re4 profundo' },
+      { dir: 'open',  beats: 1,   right: [65],         left: [41, 53], expr: 0.78, artic: 0.95, tip: 'Fa4 sobre F' },
+
+      { dir: 'open',  beats: 1,   right: [69],         left: [38, 50], expr: 0.76, artic: 0.95, tip: 'La4' },
+      { dir: 'open',  beats: 2,   right: [62],         left: [38, 57], expr: 0.80, swell: 0.92, artic: 0.96, tip: 'Re4' },
+      { dir: 'open',  beats: 1,   right: [65],         left: [41, 53], expr: 0.84, artic: 0.95, tip: 'Fa4' },
+
+      { dir: 'close', beats: 0.5, right: [69],         left: [45, 52], expr: 0.82, artic: 0.92, tip: 'Cerrando · La4 sobre Am' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.88, artic: 0.92, tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [71],         left: [43, 55], expr: 0.90, artic: 0.94, tip: 'Si4 (color dórico G mayor!)' },
+      { dir: 'close', beats: 1,   right: [67],         left: [59],     expr: 0.84, artic: 0.94, tip: 'Sol4' },
+      { dir: 'close', beats: 0.5, right: [65],         left: [41, 53], expr: 0.82, artic: 0.92, tip: 'Fa4' },
+      { dir: 'close', beats: 0.5, right: [67],         left: [],       expr: 0.84, artic: 0.92, tip: 'Sol4' },
+
+      { dir: 'open',  beats: 1,   right: [69],         left: [45, 52], expr: 0.88, artic: 0.95, tip: 'Abriendo · La4 sobre Am' },
+      { dir: 'open',  beats: 1,   right: [62],         left: [38, 50], expr: 0.80, artic: 0.95, tip: 'Re4' },
+      { dir: 'open',  beats: 0.5, right: [60],         left: [48, 55], expr: 0.78, artic: 0.92, tip: 'Do4 sobre C' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [52],     expr: 0.82, artic: 0.92, tip: 'Mi4' },
+      { dir: 'close', beats: 3,   right: [62, 69, 74], left: [38, 50], expr: 0.90, swell: 0.40, artic: 0.98, tip: 'Acorde solemne final en Re' },
+    ],
+  },
+
+  zelda_saria: {
+    title: '10. Zelda OoT · Saria\'s Song / Lost Woods (Loop Completo)',
+    subtitle: 'Bosque Perdido · Versión completa lista para bucle infinito en Doble A',
+    bpm: 138,
+    timeSig: '4/4',
+    steps: [
+      // Frase A1
+      { dir: 'open',  beats: 0.5, right: [65],     left: [41],     expr: 0.80, artic: 0.76, tip: 'Fa4 + Fa2 (F)' },
+      { dir: 'open',  beats: 0.5, right: [69],     left: [],       expr: 0.84, artic: 0.76, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [71],     left: [43, 55], expr: 0.88, artic: 0.82, tip: 'Si4 + Sol2/Sol3 (G)' },
+      { dir: 'open',  beats: 0.5, right: [65],     left: [41],     expr: 0.80, artic: 0.76, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [69],     left: [],       expr: 0.84, artic: 0.76, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [71],     left: [43, 55], expr: 0.88, artic: 0.82, tip: 'Si4' },
+
+      { dir: 'close', beats: 0.5, right: [65],     left: [41],     expr: 0.84, artic: 0.76, tip: 'Cerrando · Fa4' },
+      { dir: 'close', beats: 0.5, right: [69],     left: [],       expr: 0.86, artic: 0.76, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [71],     left: [43],     expr: 0.90, artic: 0.78, tip: 'Si4' },
+      { dir: 'close', beats: 0.5, right: [76],     left: [52],     expr: 0.94, artic: 0.82, tip: 'Mi5 agudo' },
+      { dir: 'close', beats: 1,   right: [74],     left: [50, 57], expr: 0.92, artic: 0.84, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [71],     left: [47],     expr: 0.86, artic: 0.80, tip: 'Si4' },
+      { dir: 'close', beats: 0.5, right: [72],     left: [],       expr: 0.88, artic: 0.80, tip: 'Do5' },
+
+      { dir: 'open',  beats: 0.5, right: [71],     left: [43],     expr: 0.84, artic: 0.80, tip: 'Abriendo · Si4' },
+      { dir: 'open',  beats: 0.5, right: [67],     left: [],       expr: 0.80, artic: 0.80, tip: 'Sol4' },
+      { dir: 'open',  beats: 2,   right: [64],     left: [40, 52], expr: 0.84, swell: 0.62, artic: 0.90, tip: 'Mi4 sobre Em' },
+      { dir: 'open',  beats: 0.5, right: [62],     left: [50],     expr: 0.78, artic: 0.80, tip: 'Re4' },
+      { dir: 'open',  beats: 0.5, right: [64],     left: [],       expr: 0.80, artic: 0.80, tip: 'Mi4' },
+      { dir: 'open',  beats: 0.5, right: [67],     left: [43],     expr: 0.84, artic: 0.80, tip: 'Sol4' },
+      { dir: 'open',  beats: 1.5, right: [64],     left: [45, 52], expr: 0.84, artic: 0.88, tip: 'Mi4 sobre Am' },
+
+      // Frase B (Sección ascendente del Bosque Perdido para loop perfecto)
+      { dir: 'close', beats: 0.5, right: [62],     left: [50],     expr: 0.80, artic: 0.78, tip: 'Sección B · Re4' },
+      { dir: 'close', beats: 0.5, right: [64],     left: [],       expr: 0.82, artic: 0.78, tip: 'Mi4' },
+      { dir: 'close', beats: 1,   right: [65],     left: [41, 53], expr: 0.86, artic: 0.82, tip: 'Fa4 (F)' },
+      { dir: 'close', beats: 0.5, right: [67],     left: [43],     expr: 0.86, artic: 0.78, tip: 'Sol4' },
+      { dir: 'close', beats: 0.5, right: [69],     left: [],       expr: 0.88, artic: 0.78, tip: 'La4' },
+      { dir: 'close', beats: 1,   right: [71],     left: [43, 55], expr: 0.90, artic: 0.82, tip: 'Si4 (G)' },
+      { dir: 'close', beats: 0.5, right: [72],     left: [48],     expr: 0.92, artic: 0.80, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [71],     left: [],       expr: 0.88, artic: 0.80, tip: 'Si4' },
+      { dir: 'close', beats: 2,   right: [64],     left: [40, 52], expr: 0.86, swell: 0.62, artic: 0.90, tip: 'Mi4 (Em)' },
+
+      { dir: 'open',  beats: 0.5, right: [62],     left: [50],     expr: 0.82, artic: 0.78, tip: 'Abriendo · Re4' },
+      { dir: 'open',  beats: 0.5, right: [64],     left: [],       expr: 0.84, artic: 0.78, tip: 'Mi4' },
+      { dir: 'open',  beats: 1,   right: [65],     left: [41, 53], expr: 0.88, artic: 0.82, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [67],     left: [43],     expr: 0.88, artic: 0.78, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5, right: [69],     left: [],       expr: 0.90, artic: 0.78, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [71],     left: [43, 55], expr: 0.92, artic: 0.82, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [72],     left: [48],     expr: 0.94, artic: 0.80, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [74],     left: [50],     expr: 0.96, artic: 0.80, tip: 'Re5' },
+      { dir: 'open',  beats: 2,   right: [76],     left: [48, 55], expr: 0.94, swell: 0.72, artic: 0.90, tip: 'Mi5 — ¡Vuelve al inicio del loop!' },
+    ],
+  },
+
+  zelda_epona: {
+    title: '11. Zelda OoT · Epona\'s Song (Vals Pastoral)',
+    subtitle: 'Rancho Lon Lon · 3/4 cálido en Re mayor',
+    bpm: 96,
+    timeSig: '3/4',
+    steps: [
+      { dir: 'open',  beats: 1,   right: [74],         left: [50, 57], expr: 0.66, artic: 0.94, tip: 'Re5 + Re3/La3 (D)' },
+      { dir: 'open',  beats: 1,   right: [71],         left: [59],     expr: 0.72, artic: 0.94, tip: 'Si4' },
+      { dir: 'open',  beats: 2,   right: [69],         left: [45, 57], expr: 0.74, swell: 0.58, artic: 0.95, tip: 'La4 sobre A' },
+      { dir: 'open',  beats: 1,   right: [74],         left: [50, 57], expr: 0.72, artic: 0.94, tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [71],         left: [59],     expr: 0.76, artic: 0.94, tip: 'Si4' },
+      { dir: 'open',  beats: 2,   right: [69],         left: [45, 57], expr: 0.78, swell: 0.60, artic: 0.95, tip: 'La4' },
+
+      { dir: 'close', beats: 1,   right: [74],         left: [43, 55], expr: 0.76, artic: 0.94, tip: 'Cerrando · Re5 sobre G' },
+      { dir: 'close', beats: 1,   right: [71],         left: [59],     expr: 0.80, artic: 0.94, tip: 'Si4' },
+      { dir: 'close', beats: 1,   right: [69],         left: [50],     expr: 0.78, artic: 0.94, tip: 'La4' },
+      { dir: 'close', beats: 1,   right: [71],         left: [47],     expr: 0.82, artic: 0.94, tip: 'Si4 sobre Bm' },
+      { dir: 'close', beats: 2,   right: [69],         left: [45, 52], expr: 0.80, swell: 0.54, artic: 0.95, tip: 'La4 sobre A7' },
+
+      { dir: 'open',  beats: 1,   right: [66],         left: [50, 54], expr: 0.72, artic: 0.94, tip: 'Abriendo · Fa#4 sobre D' },
+      { dir: 'open',  beats: 1,   right: [69],         left: [57],     expr: 0.76, artic: 0.94, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [71],         left: [43, 55], expr: 0.82, artic: 0.94, tip: 'Si4 sobre G' },
+      { dir: 'open',  beats: 1,   right: [74],         left: [50],     expr: 0.84, artic: 0.94, tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [71],         left: [45, 55], expr: 0.80, artic: 0.94, tip: 'Si4 sobre A7' },
+      { dir: 'close', beats: 3,   right: [62, 66, 69], left: [38, 50], expr: 0.86, swell: 0.44, artic: 0.98, tip: 'Final cálido en Re mayor' },
+    ],
+  },
+
+  zelda_warps: {
+    title: '12. Zelda OoT · 6 Canciones de Templos (Medley)',
+    subtitle: 'Minuet of Forest · Bolero of Fire · Serenade · Requiem · Nocturne · Prelude',
+    bpm: 108,
+    timeSig: '4/4',
+    steps: [
+      // 1. Minuet of Forest (D4 - D5 - B4 - A4 - B4 - A4)
+      { dir: 'open',  beats: 0.5, right: [62],     left: [38],     expr: 0.72, artic: 0.88, tip: '1/6 Minuet of Forest · Re4' },
+      { dir: 'open',  beats: 0.5, right: [74],     left: [50],     expr: 0.84, artic: 0.88, tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [71],     left: [43, 55], expr: 0.82, artic: 0.92, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [69],     left: [57],     expr: 0.78, artic: 0.88, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [71],     left: [],       expr: 0.80, artic: 0.88, tip: 'Si4' },
+      { dir: 'open',  beats: 2,   right: [69],     left: [50, 57], expr: 0.82, swell: 0.52, artic: 0.94, tip: 'La4 (Bosque)' },
+
+      // 2. Bolero of Fire (F4 - D4 - F4 - D4 - A4 - F4 - A4 - F4)
+      { dir: 'close', beats: 0.5, right: [65],     left: [50],     expr: 0.86, artic: 0.72, tip: '2/6 Bolero of Fire (Marcato) · Fa4' },
+      { dir: 'close', beats: 0.5, right: [62],     left: [38],     expr: 0.82, artic: 0.72, tip: 'Re4' },
+      { dir: 'close', beats: 0.5, right: [65],     left: [50],     expr: 0.88, artic: 0.72, tip: 'Fa4' },
+      { dir: 'close', beats: 0.5, right: [62],     left: [38],     expr: 0.84, artic: 0.72, tip: 'Re4' },
+      { dir: 'close', beats: 0.5, right: [69],     left: [45],     expr: 0.94, artic: 0.74, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [65],     left: [50],     expr: 0.90, artic: 0.74, tip: 'Fa4' },
+      { dir: 'close', beats: 0.5, right: [69],     left: [45],     expr: 0.96, artic: 0.76, tip: 'La4' },
+      { dir: 'close', beats: 1.5, right: [65, 69], left: [38, 50], expr: 0.96, swell: 0.58, artic: 0.90, tip: 'Fa4+La4 (Fuego!)' },
+
+      // 3. Serenade of Water (D4 - F4 - A4 - A4 - B4)
+      { dir: 'open',  beats: 1,   right: [62],     left: [38, 50], expr: 0.62, artic: 0.95, tip: '3/6 Serenade of Water · Re4' },
+      { dir: 'open',  beats: 1,   right: [65],     left: [41, 53], expr: 0.68, artic: 0.95, tip: 'Fa4' },
+      { dir: 'open',  beats: 1,   right: [69],     left: [45, 52], expr: 0.74, artic: 0.95, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [69],     left: [57],     expr: 0.76, artic: 0.95, tip: 'La4' },
+      { dir: 'open',  beats: 2,   right: [71],     left: [43, 55], expr: 0.80, swell: 0.50, artic: 0.96, tip: 'Si4 (Agua)' },
+
+      // 4. Requiem of Spirit (D4 - F4 - D4 - A4 - F4 - D4)
+      { dir: 'close', beats: 1.5, right: [62],     left: [38, 50], expr: 0.76, swell: 0.90, artic: 0.96, tip: '4/6 Requiem of Spirit · Re4 profundo' },
+      { dir: 'close', beats: 0.5, right: [65],     left: [],       expr: 0.82, artic: 0.92, tip: 'Fa4' },
+      { dir: 'close', beats: 1,   right: [62],     left: [50],     expr: 0.80, artic: 0.94, tip: 'Re4' },
+      { dir: 'close', beats: 1,   right: [69],     left: [45, 55], expr: 0.90, artic: 0.94, tip: 'La4' },
+      { dir: 'close', beats: 1,   right: [65],     left: [46, 53], expr: 0.84, artic: 0.94, tip: 'Fa4' },
+      { dir: 'close', beats: 2,   right: [62],     left: [38, 50], expr: 0.86, swell: 0.48, artic: 0.96, tip: 'Re4 (Espíritu)' },
+
+      // 5. Nocturne of Shadow (B4 - A4 - A4 - D4 - B4 - A4 - F4)
+      { dir: 'open',  beats: 1.5, right: [71],     left: [47, 54], expr: 0.74, artic: 0.94, tip: '5/6 Nocturne of Shadow · Si4 misterioso' },
+      { dir: 'open',  beats: 1,   right: [69],     left: [45, 52], expr: 0.78, artic: 0.94, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [69],     left: [],       expr: 0.74, artic: 0.90, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [62],     left: [38],     expr: 0.80, artic: 0.90, tip: 'Re4' },
+      { dir: 'open',  beats: 0.5, right: [71],     left: [47],     expr: 0.84, artic: 0.90, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [69],     left: [45],     expr: 0.80, artic: 0.90, tip: 'La4' },
+      { dir: 'open',  beats: 2,   right: [65],     left: [41, 53], expr: 0.84, swell: 0.48, artic: 0.96, tip: 'Fa4 (Sombra)' },
+
+      // 6. Prelude of Light (D5 - A4 - D5 - A4 - B4 - D5)
+      { dir: 'close', beats: 0.5, right: [74],         left: [50],         expr: 0.80, artic: 0.92, tip: '6/6 Prelude of Light · Re5' },
+      { dir: 'close', beats: 1.5, right: [69],         left: [45, 57],     expr: 0.84, artic: 0.94, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [50],         expr: 0.86, artic: 0.92, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [],           expr: 0.84, artic: 0.92, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [47, 54],     expr: 0.90, artic: 0.92, tip: 'Si4' },
+      { dir: 'close', beats: 2.5, right: [62, 69, 74], left: [38, 50, 57], expr: 0.96, swell: 0.45, artic: 0.98, tip: 'Re5 luminoso (Templo del Tiempo)' },
+    ],
+  },
+
+  zelda_ganon_organ: {
+    title: '13. Zelda OoT · Ganon\'s Castle (Órgano de Ganondorf)',
+    subtitle: 'Tema del Órgano en la Torre de Ganon · Estilo Toccata Barroca en Re menor (Loop infinito)',
+    bpm: 112,
+    timeSig: '4/4',
+    steps: [
+      // === COMPÁS 1–2: PEDAL DE ÓRGANO EN Dm + MOTIVO SOMBRÍO DE GANONDORF ===
+      { dir: 'close', beats: 0.5, right: [62],         left: [38, 50], expr: 0.92, artic: 0.90, tip: 'Torre de Ganon · Pedal grave Re2+Re3 + Re4' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [],       expr: 0.90, artic: 0.88, tip: 'La4 (quinta sombría)' },
+      { dir: 'close', beats: 0.5, right: [68],         left: [53],     expr: 0.94, artic: 0.88, tip: 'Sol#4 (tritono gótico!)' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [],       expr: 0.92, artic: 0.88, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [70],         left: [38, 50], expr: 0.96, artic: 0.90, tip: 'Sib4 tensión oscura' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [],       expr: 0.92, artic: 0.88, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [67],         left: [57],     expr: 0.90, artic: 0.88, tip: 'Sol4' },
+      { dir: 'close', beats: 0.5, right: [65],         left: [],       expr: 0.88, artic: 0.88, tip: 'Fa4' },
+
+      // === COMPÁS 3–4: ACORDE NAPOLITANO (Eb / Mib) — SELLO DE GANONDORF ===
+      { dir: 'open',  beats: 0.5, right: [63],         left: [39, 51], expr: 0.94, artic: 0.90, tip: 'Abriendo · Napolitano Mib2+Mib3 + Mib4' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.92, artic: 0.88, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [55],     expr: 0.96, artic: 0.88, tip: 'La4 (fricción barroca)' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.94, artic: 0.88, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [39, 51], expr: 0.98, artic: 0.90, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.94, artic: 0.88, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [58],     expr: 0.92, artic: 0.88, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [],       expr: 0.90, artic: 0.88, tip: 'Sol4' },
+
+      // === COMPÁS 5–6: SUBIENDO LA ESCALERA (OCTAVAS DE ÓRGANO · Dm -> A7b9) ===
+      { dir: 'open',  beats: 1,   right: [62, 74],     left: [38, 50], expr: 0.98, artic: 0.92, tip: 'Abriendo · Octava de órgano Re4+Re5 (Dm)' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [53],     expr: 0.94, artic: 0.88, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.92, artic: 0.88, tip: 'Mi5' },
+      { dir: 'open',  beats: 1,   right: [74, 65],     left: [38, 57], expr: 0.96, artic: 0.92, tip: 'Re5+Fa4' },
+      { dir: 'open',  beats: 0.5, right: [73],         left: [49],     expr: 0.96, artic: 0.88, tip: 'Do#5 sobre bajo Do#3 (A7/C#)' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.96, artic: 0.88, tip: 'Mi5' },
+
+      { dir: 'close', beats: 0.5, right: [79],         left: [45, 55], expr: 0.98, artic: 0.88, tip: 'Cerrando · Sol5 sobre A7' },
+      { dir: 'close', beats: 0.5, right: [82],         left: [],       expr: 1.00, artic: 0.90, tip: 'Sib5 (novena menor de A7b9!)' },
+      { dir: 'close', beats: 1,   right: [81, 69],     left: [45, 52], expr: 1.00, swell: 0.78, artic: 0.94, tip: 'Octava La4+La5 resonando en el castillo' },
+      { dir: 'close', beats: 0.5, right: [79],         left: [55],     expr: 0.94, artic: 0.86, tip: 'Sol5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [],       expr: 0.92, artic: 0.86, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [52],     expr: 0.90, artic: 0.86, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [],       expr: 0.94, artic: 0.86, tip: 'Do#5' },
+
+      // === COMPÁS 7–8: CLÍMAX BARROCO (Gm -> E°7 -> A7) LISTO PARA BUCLE INFINITO ===
+      { dir: 'open',  beats: 0.5, right: [67, 79],     left: [43, 55], expr: 0.96, artic: 0.88, tip: 'Abriendo · Sol menor (Gm): Sol4+Sol5' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.92, artic: 0.86, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [58],     expr: 0.94, artic: 0.86, tip: 'Re5' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [],       expr: 0.96, artic: 0.86, tip: 'Sol5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [41, 53], expr: 0.96, artic: 0.88, tip: 'Fa5 sobre Dm/F' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.94, artic: 0.86, tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [40, 52], expr: 0.96, artic: 0.88, tip: 'Re5 sobre Mi disminuido' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.94, artic: 0.86, tip: 'Sib4' },
+
+      { dir: 'close', beats: 1,   right: [69, 73, 76], left: [45, 55], expr: 1.00, artic: 0.92, tip: 'Cerrando · Acorde monumental A7 (La2+Sol3)' },
+      { dir: 'close', beats: 0.5, right: [79],         left: [],       expr: 0.96, artic: 0.86, tip: 'Sol5' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [52],     expr: 0.94, artic: 0.86, tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [73, 70],     left: [45, 49], expr: 0.98, artic: 0.92, tip: 'Do#5+Sib4 (tensión máxima A7b9)' },
+      { dir: 'close', beats: 1,   right: [69, 73],     left: [45, 55], expr: 1.00, artic: 0.90, tip: 'Cadencia al órgano — ¡repite sin pausa!' },
+    ],
+  },
+};
+
+/**
+ * Parses a Standard MIDI File (.mid) ArrayBuffer into a playable tutorial score.
+ */
+export function parseMidiToScore(arrayBuffer, title = 'MIDI Importado') {
+  const dv = new DataView(arrayBuffer);
+  if (dv.getUint32(0) !== 0x4d546864) throw new Error('Archivo MIDI inválido');
+  const ntrks = dv.getUint16(10);
+  const division = dv.getUint16(12);
+  let pos = 8 + dv.getUint32(4);
+  let tempoUs = 500000;
+  const rawEvents = [];
+
+  for (let tr = 0; tr < ntrks && pos + 8 <= dv.byteLength; tr++) {
+    const id = dv.getUint32(pos);
+    const len = dv.getUint32(pos + 4);
+    pos += 8;
+    const end = Math.min(dv.byteLength, pos + len);
+    if (id !== 0x4d54726b) {
+      pos = end;
+      continue;
+    }
+    let p = pos;
+    let tick = 0;
+    let running = 0;
+    const readVar = () => {
+      let v = 0;
+      while (p < end) {
+        const b = dv.getUint8(p++);
+        v = (v << 7) | (b & 0x7f);
+        if ((b & 0x80) === 0) break;
+      }
+      return v;
+    };
+    while (p < end) {
+      tick += readVar();
+      if (p >= end) break;
+      let st = dv.getUint8(p);
+      if (st < 0x80) {
+        st = running;
+      } else {
+        p++;
+        if (st < 0xf0) running = st;
+      }
+      if (st === 0xff) {
+        const meta = dv.getUint8(p++);
+        const mlen = readVar();
+        if (meta === 0x51 && mlen === 3 && p + 3 <= end) {
+          tempoUs = (dv.getUint8(p) << 16) | (dv.getUint8(p + 1) << 8) | dv.getUint8(p + 2);
+        }
+        p += mlen;
+      } else if (st === 0xf0 || st === 0xf7) {
+        p += readVar();
+      } else {
+        const cmd = st & 0xf0;
+        const d1 = dv.getUint8(p++);
+        const d2 = (cmd === 0xc0 || cmd === 0xd0) ? 0 : dv.getUint8(p++);
+        if (cmd === 0x90 && d2 > 0) {
+          rawEvents.push({ tick, ch: st & 0x0f, note: d1 });
+        }
+      }
+    }
+    pos = end;
+  }
+
+  rawEvents.sort((a, b) => a.tick - b.tick);
+  // Group simultaneous notes (within 1/16th beat) into tutorial steps (cap at 120 steps for crisp rendering)
+  const quant = Math.max(1, Math.round(division / 4));
+  const groups = [];
+  for (const ev of rawEvents) {
+    const qTick = Math.round(ev.tick / quant) * quant;
+    const last = groups[groups.length - 1];
+    if (last && last.tick === qTick) {
+      if (ev.ch === 0 || (ev.ch > 1 && ev.note < 60)) last.left.push(ev.note);
+      else last.right.push(ev.note);
+    } else {
+      groups.push({
+        tick: qTick,
+        left: (ev.ch === 0 || (ev.ch > 1 && ev.note < 60)) ? [ev.note] : [],
+        right: (ev.ch === 0 || (ev.ch > 1 && ev.note < 60)) ? [] : [ev.note],
+      });
+    }
+    if (groups.length >= 120) break;
+  }
+
+  const steps = groups.map((g, i) => {
+    const nextTick = i + 1 < groups.length ? groups[i + 1].tick : g.tick + division;
+    const beats = Math.max(0.5, Math.min(2, (nextTick - g.tick) / division));
+    return {
+      dir: Math.floor(i / 8) % 2 === 0 ? 'open' : 'close',
+      beats,
+      right: [...new Set(g.right)].slice(0, 3),
+      left: [...new Set(g.left)].slice(0, 3),
+      tip: `Compás ${Math.floor(i / 4) + 1}`,
+    };
+  });
+
+  return {
+    title,
+    subtitle: `Archivo MIDI importado (${steps.length} pasos)`,
+    bpm: Math.round(60_000_000 / tempoUs),
+    timeSig: '4/4',
+    steps: steps.length > 0 ? steps : [{ dir: 'open', beats: 1, right: [69], left: [], tip: 'Sin notas' }],
+  };
+}
+
+/**
+ * Renders the Grand Staff SVG for a tutorial score.
+ * Treble staff lines: E4(30), G4(32), B4(34), D5(36), F5(38) -> step_spacing = 5.5 px
+ * Bass staff lines:   G2(18), B2(20), D3(22), F3(24), A3(26)
+ */
+export function renderScoreSVG(svgEl, score, currentIndex, completedCount, latinNotation = true) {
+  const stepWidth = 58;
+  const leftMargin = 78;
+  const rightMargin = 28;
+  const totalW = Math.max(760, leftMargin + score.steps.length * stepWidth + rightMargin);
+  const totalH = 212;
+
+  svgEl.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+  svgEl.style.minWidth = `${totalW}px`;
+
+  const trebleBottomY = 92; // E4 (absStep 30)
+  const bassBottomY = 178;  // G2 (absStep 18)
+  const halfSpace = 5.5;    // vertical pixels per diatonic step
+
+  const yForTreble = (absStep) => trebleBottomY - (absStep - 30) * halfSpace;
+  const yForBass = (absStep) => bassBottomY - (absStep - 18) * halfSpace;
+
+  let html = '';
+
+  // Staff background subtle tint
+  html += `<rect x="0" y="0" width="${totalW}" height="${totalH}" rx="10" fill="#130d0a"/>`;
+
+  // Treble 5 lines (y = 92, 81, 70, 59, 48)
+  for (let i = 0; i < 5; i++) {
+    const y = trebleBottomY - i * (halfSpace * 2);
+    html += `<line x1="20" y1="${y}" x2="${totalW - 14}" y2="${y}" stroke="rgba(244,234,219,0.28)" stroke-width="1"/>`;
+  }
+  // Bass 5 lines (y = 178, 167, 156, 145, 134)
+  for (let i = 0; i < 5; i++) {
+    const y = bassBottomY - i * (halfSpace * 2);
+    html += `<line x1="20" y1="${y}" x2="${totalW - 14}" y2="${y}" stroke="rgba(244,234,219,0.28)" stroke-width="1"/>`;
+  }
+
+  // Left grand staff barline + Clefs + Time Signature
+  html += `<line x1="20" y1="${trebleBottomY - 44}" x2="20" y2="${bassBottomY}" stroke="#d4a359" stroke-width="2.5"/>`;
+  html += `<text x="27" y="84" font-size="42" fill="#e8c88c" font-family="serif" aria-hidden="true">𝄞</text>`;
+  html += `<text x="27" y="168" font-size="34" fill="#e8c88c" font-family="serif" aria-hidden="true">𝄢</text>`;
+
+  const [tsTop, tsBot] = score.timeSig.split('/');
+  html += `<text x="58" y="68" font-size="14" font-weight="700" fill="#c7b299" text-anchor="middle">${tsTop}</text>`;
+  html += `<text x="58" y="84" font-size="14" font-weight="700" fill="#c7b299" text-anchor="middle">${tsBot}</text>`;
+  html += `<text x="58" y="154" font-size="14" font-weight="700" fill="#c7b299" text-anchor="middle">${tsTop}</text>`;
+  html += `<text x="58" y="170" font-size="14" font-weight="700" fill="#c7b299" text-anchor="middle">${tsBot}</text>`;
+
+  // Bellows direction phrase spans across the top
+  let segStart = 0;
+  while (segStart < score.steps.length) {
+    const dir = score.steps[segStart].dir;
+    let segEnd = segStart;
+    while (segEnd + 1 < score.steps.length && score.steps[segEnd + 1].dir === dir) {
+      segEnd++;
+    }
+    const x0 = leftMargin + segStart * stepWidth - 18;
+    const x1 = leftMargin + segEnd * stepWidth + 22;
+    const isClose = dir === 'close';
+    const bg = isClose ? 'rgba(196,60,60,0.24)' : 'rgba(212,163,89,0.22)';
+    const stroke = isClose ? '#e86868' : '#e5b864';
+    const txt = isClose ? 'CERRANDO →' : '← ABRIENDO';
+    html += `<rect x="${x0}" y="8" width="${x1 - x0}" height="20" rx="5" fill="${bg}" stroke="${stroke}" stroke-width="1"/>`;
+    html += `<text x="${(x0 + x1) / 2}" y="22" font-size="10" font-weight="700" fill="${stroke}" text-anchor="middle" letter-spacing="0.8">${txt}</text>`;
+    segStart = segEnd + 1;
+  }
+
+  // Draw each step (notes, ledger lines, stems, barlines, active playhead)
+  const beatsPerMeasure = Number(tsTop) || 4;
+  let beatAccum = 0;
+
+  score.steps.forEach((step, idx) => {
+    const cx = leftMargin + idx * stepWidth;
+    const isCurrent = idx === currentIndex;
+    const isDone = idx < completedCount;
+
+    if (isCurrent) {
+      const col = step.dir === 'close' ? 'rgba(235,94,94,0.18)' : 'rgba(245,185,66,0.18)';
+      const border = step.dir === 'close' ? '#ff6b6b' : '#f5b942';
+      html += `<rect x="${cx - 22}" y="34" width="44" height="168" rx="6" fill="${col}" stroke="${border}" stroke-width="1.5"/>`;
+    }
+
+    const noteColor = isCurrent
+      ? (step.dir === 'close' ? '#ff7d7d' : '#ffd166')
+      : isDone
+      ? '#5de0a8'
+      : '#f4eadb';
+
+    const isHollow = step.beats >= 2;
+    const isEighth = step.beats <= 0.5;
+
+    const drawNotesOnStaff = (notes, isTreble) => {
+      const labelYs = [];
+      for (const midi of notes) {
+        const { absStep, acc } = midiToStaffInfo(midi);
+        const ny = isTreble ? yForTreble(absStep) : yForBass(absStep);
+        labelYs.push(ny);
+
+        // Ledger lines
+        if (isTreble) {
+          if (absStep <= 28) {
+            for (let s = 28; s >= absStep; s -= 2) {
+              const ly = yForTreble(s);
+              html += `<line x1="${cx - 11}" y1="${ly}" x2="${cx + 11}" y2="${ly}" stroke="rgba(244,234,219,0.5)" stroke-width="1.1"/>`;
+            }
+          }
+          if (absStep >= 40) {
+            for (let s = 40; s <= absStep; s += 2) {
+              const ly = yForTreble(s);
+              html += `<line x1="${cx - 11}" y1="${ly}" x2="${cx + 11}" y2="${ly}" stroke="rgba(244,234,219,0.5)" stroke-width="1.1"/>`;
+            }
+          }
+        } else {
+          if (absStep >= 28) {
+            for (let s = 28; s <= absStep; s += 2) {
+              const ly = yForBass(s);
+              html += `<line x1="${cx - 11}" y1="${ly}" x2="${cx + 11}" y2="${ly}" stroke="rgba(244,234,219,0.5)" stroke-width="1.1"/>`;
+            }
+          }
+          if (absStep <= 16) {
+            for (let s = 16; s >= absStep; s -= 2) {
+              const ly = yForBass(s);
+              html += `<line x1="${cx - 11}" y1="${ly}" x2="${cx + 11}" y2="${ly}" stroke="rgba(244,234,219,0.5)" stroke-width="1.1"/>`;
+            }
+          }
+        }
+
+        // Accidental
+        if (acc) {
+          html += `<text x="${cx - 14}" y="${ny + 4}" font-size="13" font-weight="700" fill="${noteColor}">${acc}</text>`;
+        }
+
+        // Notehead
+        html += `<ellipse cx="${cx}" cy="${ny}" rx="6.4" ry="4.8" transform="rotate(-18 ${cx} ${ny})" fill="${isHollow ? '#130d0a' : noteColor}" stroke="${noteColor}" stroke-width="1.8"/>`;
+
+        // Stem
+        const stemUp = isTreble ? absStep < 34 : absStep < 22;
+        const sx = stemUp ? cx + 5.8 : cx - 5.8;
+        const sy2 = stemUp ? ny - 26 : ny + 26;
+        html += `<line x1="${sx}" y1="${ny}" x2="${sx}" y2="${sy2}" stroke="${noteColor}" stroke-width="1.5"/>`;
+
+        // Eighth-note flag
+        if (isEighth) {
+          const dir = stemUp ? 1 : -1;
+          html += `<path d="M ${sx} ${sy2} q 8 ${6 * dir} 5 ${14 * dir}" fill="none" stroke="${noteColor}" stroke-width="1.8"/>`;
+        }
+      }
+
+      if (notes.length > 0) {
+        const label = notes.map((m) => midiToName(m, latinNotation)).join('+');
+        const ly = isTreble ? 114 : 199;
+        html += `<text x="${cx}" y="${ly}" font-size="9.5" font-weight="700" fill="${noteColor}" text-anchor="middle">${label}</text>`;
+      }
+    };
+
+    drawNotesOnStaff(step.right, true);
+    drawNotesOnStaff(step.left, false);
+
+    // Measure barlines
+    beatAccum += step.beats;
+    if (beatAccum >= beatsPerMeasure - 0.01 && idx < score.steps.length - 1) {
+      beatAccum = 0;
+      const bx = cx + stepWidth * 0.5;
+      html += `<line x1="${bx}" y1="${trebleBottomY - 44}" x2="${bx}" y2="${bassBottomY}" stroke="rgba(212,163,89,0.28)" stroke-width="1.1"/>`;
+    }
+  });
+
+  // Final double barline
+  const endX = totalW - 14;
+  html += `<line x1="${endX - 4}" y1="${trebleBottomY - 44}" x2="${endX - 4}" y2="${bassBottomY}" stroke="#d4a359" stroke-width="1.2"/>`;
+  html += `<line x1="${endX}" y1="${trebleBottomY - 44}" x2="${endX}" y2="${bassBottomY}" stroke="#d4a359" stroke-width="3"/>`;
+
+  svgEl.innerHTML = html;
+}
