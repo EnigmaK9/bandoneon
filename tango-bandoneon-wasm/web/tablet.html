@@ -247,8 +247,8 @@
   </div>
 
   <script type="module">
-    import { BASS_BUTTONS, TREBLE_BUTTONS, TROILO_WAV_ZONES, midiToName } from './layout.js?v=6';
-    import { TUTORIAL_SCORES } from './tutorial.js?v=6';
+    import { BASS_BUTTONS, TREBLE_BUTTONS, TROILO_WAV_ZONES, midiToName } from './layout.js?v=7';
+    import { TUTORIAL_SCORES } from './tutorial.js?v=7';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -288,7 +288,7 @@
       // Local tutorial / song playback directly on the tablet!
       tutMode: 'idle', // 'idle' | 'play' | 'practice'
       tutLoop: false,
-      tutScoreKey: 'pokemon_bw_world_final',
+      tutScoreKey: 'banjo_gruntilda_final',
       tutStepIdx: 0,
       tutTimers: [],
       targetNotes: new Set(),
@@ -835,7 +835,7 @@
 
     // Register Service Worker so the Huawei MatePad caches the whole Rust WASM + sounds offline!
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=4').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=5').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);
