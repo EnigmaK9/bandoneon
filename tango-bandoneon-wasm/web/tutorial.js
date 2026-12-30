@@ -1058,35 +1058,226 @@ export const TUTORIAL_SCORES = {
   },
 
   pokemon_cynthia: {
-    title: '16. Pokémon · Champion Cynthia (Batalla Final)',
-    subtitle: 'Arpegios veloces en Mi menor / Fa# menor + golpe de batalla (Loop)',
-    bpm: 156,
+    title: 'Pokémon Diamond, Pearl & Platinum - Champion Cynthia Battle Music (HQ)',
+    subtitle: 'Go Ichinose · Completa (66 compases · 187 BPM) de youtu.be/rXefFHRgyE0 · Intro Mib2 + Tema Abm/F#/E + Puente Cromático (Loop)',
+    bpm: 187,
     timeSig: '4/4',
     steps: [
-      // Intro de piano/órgano de Cynthia antes del combate
-      { dir: 'open',  beats: 0.5, right: [64],         left: [40],     expr: 0.86, artic: 0.74, tip: 'Intro Cynthia · Mi4' },
-      { dir: 'open',  beats: 0.5, right: [67],         left: [],       expr: 0.88, artic: 0.74, tip: 'Sol4' },
-      { dir: 'open',  beats: 0.5, right: [71],         left: [52],     expr: 0.92, artic: 0.74, tip: 'Si4' },
-      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.96, artic: 0.74, tip: 'Mi5' },
-      { dir: 'open',  beats: 0.5, right: [75],         left: [47],     expr: 0.96, artic: 0.74, tip: 'Mib5 (tensión)' },
-      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.92, artic: 0.74, tip: 'Si4' },
-      { dir: 'open',  beats: 0.5, right: [67],         left: [54],     expr: 0.90, artic: 0.74, tip: 'Sol4' },
-      { dir: 'open',  beats: 0.5, right: [66],         left: [],       expr: 0.88, artic: 0.74, tip: 'Fa#4' },
+      // ============================================================
+      // INTRO TERRORÍFICO DE BAJO Mib2 + STABS DISONANTES (Bars 1–12)
+      // ============================================================
+      { dir: 'open',  beats: 1,   right: [68],         left: [39],     expr: 0.94, artic: 0.68, tip: 'Intro Cynthia · Bajo Mib2 + Lab4' },
+      { dir: 'open',  beats: 1,   right: [81, 68],     left: [56],     expr: 1.00, artic: 0.68, tip: '¡Choque Lab4+La5!' },
+      { dir: 'open',  beats: 1,   right: [68, 81],     left: [39],     expr: 0.98, artic: 0.68, tip: 'Mib2 + Lab4/La5' },
+      { dir: 'open',  beats: 1,   right: [68],         left: [39],     expr: 0.94, artic: 0.68, tip: 'Lab4' },
 
-      // Ataque principal de batalla (F#m -> Em -> B7)
-      { dir: 'close', beats: 1,   right: [78, 66],     left: [42, 54], expr: 1.00, artic: 0.76, tip: 'Cerrando · ¡Estallido Cynthia! Fa#4+Fa#5' },
-      { dir: 'close', beats: 0.5, right: [81],         left: [57],     expr: 0.96, artic: 0.76, tip: 'La5' },
-      { dir: 'close', beats: 0.5, right: [80],         left: [],       expr: 0.94, artic: 0.76, tip: 'Sol#5' },
-      { dir: 'close', beats: 1,   right: [78],         left: [42, 54], expr: 0.96, artic: 0.82, tip: 'Fa#5' },
-      { dir: 'close', beats: 0.5, right: [76],         left: [52],     expr: 0.92, artic: 0.76, tip: 'Mi5' },
-      { dir: 'close', beats: 0.5, right: [73],         left: [],       expr: 0.94, artic: 0.76, tip: 'Do#5' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [39],     expr: 0.96, artic: 0.70, tip: 'Barrido cromático · Si4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.70, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [75],         left: [39],     expr: 1.00, artic: 0.70, tip: 'Mib5' },
+      { dir: 'open',  beats: 1,   right: [81],         left: [56],     expr: 1.00, artic: 0.72, tip: '¡La5!' },
+      { dir: 'open',  beats: 0.5, right: [73, 81],     left: [39],     expr: 1.00, artic: 0.72, tip: 'Do#5+La5' },
+      { dir: 'open',  beats: 1,   right: [76, 80],     left: [39],     expr: 1.00, artic: 0.74, tip: 'Mi5+Lab5' },
 
-      { dir: 'open',  beats: 1,   right: [74, 62],     left: [50, 57], expr: 0.96, artic: 0.82, tip: 'Abriendo · Re4+Re5 (D)' },
-      { dir: 'open',  beats: 0.5, right: [76],         left: [52],     expr: 0.94, artic: 0.76, tip: 'Mi5' },
-      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 0.98, artic: 0.76, tip: 'Fa#5' },
-      { dir: 'open',  beats: 1,   right: [79],         left: [40, 55], expr: 1.00, artic: 0.84, tip: 'Sol5 sobre Em' },
-      { dir: 'open',  beats: 1,   right: [78],         left: [47, 54], expr: 0.96, artic: 0.82, tip: 'Fa#5 sobre B7' },
-      { dir: 'close', beats: 2,   right: [76, 71, 64], left: [40, 52], expr: 1.00, artic: 0.88, tip: '¡Acorde Mi menor! (Vuelve al loop)' },
+      // Ostinato implacable sobre Mib2 subiendo tensión (Bars 4–12)
+      { dir: 'open',  beats: 1,   right: [63],         left: [39],     expr: 0.92, artic: 0.66, tip: 'Ostinato Mib2 · Mib4' },
+      { dir: 'open',  beats: 1,   right: [80, 63],     left: [39],     expr: 0.98, artic: 0.66, tip: '¡Stab Lab5!' },
+      { dir: 'open',  beats: 1,   right: [63],         left: [39],     expr: 0.92, artic: 0.66, tip: 'Mib4' },
+      { dir: 'open',  beats: 1,   right: [65],         left: [39],     expr: 0.94, artic: 0.66, tip: 'Fa4' },
+      { dir: 'open',  beats: 1,   right: [63],         left: [39],     expr: 0.92, artic: 0.66, tip: 'Mib4' },
+      { dir: 'open',  beats: 1,   right: [78, 63],     left: [39],     expr: 0.98, artic: 0.68, tip: '¡Stab Fa#5!' },
+      { dir: 'open',  beats: 1,   right: [80, 75],     left: [39],     expr: 1.00, artic: 0.70, tip: 'Mib5+Lab5' },
+      { dir: 'open',  beats: 0.5, right: [80],         left: [39],     expr: 1.00, artic: 0.70, tip: 'Lab5' },
+      { dir: 'open',  beats: 0.5, right: [81],         left: [],       expr: 1.00, artic: 0.70, tip: 'La5' },
+      { dir: 'open',  beats: 0.5, right: [80],         left: [39],     expr: 1.00, artic: 0.70, tip: 'Lab5' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [],       expr: 0.98, artic: 0.70, tip: 'Sol5' },
+      { dir: 'open',  beats: 0.5, right: [81],         left: [39],     expr: 1.00, artic: 0.72, tip: 'La5' },
+      { dir: 'open',  beats: 0.5, right: [80],         left: [],       expr: 1.00, artic: 0.74, tip: 'Lab5 → ¡ESTALLIDO CYNTHIA!' },
+
+      // ============================================================
+      // SECCIÓN A: TEMA LEGENDARIO DE CYNTHIA (Bars 13–27 · F#→E→B→F#→Abm)
+      // ============================================================
+      // Vuelta 1 (Bars 13–20)
+      { dir: 'close', beats: 1,   right: [78, 73],     left: [49, 42], expr: 1.00, artic: 0.78, tip: '¡TEMA CYNTHIA! · Do#5+Fa#5 (F#)' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [49],     expr: 0.96, artic: 0.72, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [],       expr: 0.98, artic: 0.72, tip: 'Fa#5' },
+      { dir: 'close', beats: 1,   right: [78, 66],     left: [42, 49], expr: 1.00, artic: 0.78, tip: 'Fa#4+Fa#5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [47],     expr: 0.96, artic: 0.72, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [49],     expr: 0.98, artic: 0.74, tip: 'Fa#5' },
+
+      { dir: 'close', beats: 1,   right: [78, 76],     left: [40, 47], expr: 1.00, artic: 0.76, tip: 'Fa#5→Mi5 (E)' },
+      { dir: 'close', beats: 1,   right: [76, 64],     left: [40, 47], expr: 0.98, artic: 0.78, tip: 'Mi4+Mi5' },
+      // ¡LA ESCALADA CROMÁTICA ICÓNICA 1! Ab5-A5-Ab5-A5-Bb5-B5
+      { dir: 'open',  beats: 0.5, right: [80],         left: [40],     expr: 0.98, artic: 0.74, tip: 'Abriendo (Escalada Cynthia!) · Lab5' },
+      { dir: 'open',  beats: 0.5, right: [81],         left: [],       expr: 0.98, artic: 0.74, tip: 'La5' },
+      { dir: 'open',  beats: 0.5, right: [80],         left: [40],     expr: 1.00, artic: 0.74, tip: 'Lab5' },
+      { dir: 'open',  beats: 0.5, right: [81],         left: [],       expr: 1.00, artic: 0.74, tip: 'La5' },
+      { dir: 'open',  beats: 0.5, right: [82],         left: [47],     expr: 1.00, artic: 0.74, tip: 'Sib5' },
+      { dir: 'open',  beats: 0.5, right: [83],         left: [],       expr: 1.00, artic: 0.76, tip: '¡Si5!' },
+
+      { dir: 'open',  beats: 1.5, right: [83, 71],     left: [47, 54], expr: 1.00, artic: 0.84, tip: '¡Octava Si4+Si5! (B)' },
+      { dir: 'open',  beats: 2,   right: [78, 73],     left: [49, 54], expr: 1.00, artic: 0.84, tip: 'Do#5+Fa#5 (F#)' },
+      // ¡LA ESCALADA CROMÁTICA ICÓNICA 2! Bb5-B5-Bb5-B5-C6-C#5+Lab5
+      { dir: 'close', beats: 0.5, right: [82],         left: [42],     expr: 1.00, artic: 0.74, tip: 'Cerrando (Escalada 2!) · Sib5' },
+      { dir: 'close', beats: 0.5, right: [83],         left: [],       expr: 1.00, artic: 0.74, tip: 'Si5' },
+      { dir: 'close', beats: 0.5, right: [82],         left: [46],     expr: 1.00, artic: 0.74, tip: 'Sib5' },
+      { dir: 'close', beats: 0.5, right: [83],         left: [],       expr: 1.00, artic: 0.74, tip: 'Si5' },
+      { dir: 'close', beats: 0.5, right: [84],         left: [54],     expr: 1.00, artic: 0.76, tip: '¡Do6!' },
+      { dir: 'close', beats: 1.5, right: [73, 80],     left: [46, 54], expr: 1.00, artic: 0.84, tip: '¡Do#5+Lab5! (Cumbre)' },
+      { dir: 'close', beats: 1.5, right: [80, 75],     left: [44, 51], expr: 1.00, artic: 0.84, tip: 'Mib5+Lab5 (Abm)' },
+      { dir: 'close', beats: 1,   right: [75, 68],     left: [44, 56], expr: 0.96, artic: 0.80, tip: 'Lab4+Mib5' },
+
+      // Vuelta 2 de Sección A (Bars 21–27, aún más intensa!)
+      { dir: 'open',  beats: 1,   right: [80, 77],     left: [44, 49], expr: 1.00, artic: 0.78, tip: 'Abriendo (Vuelta 2!) · Fa5+Lab5' },
+      { dir: 'open',  beats: 1,   right: [78, 73],     left: [42, 49], expr: 1.00, artic: 0.78, tip: 'Do#5+Fa#5 (F#)' },
+      { dir: 'open',  beats: 1,   right: [77, 73],     left: [42, 49], expr: 0.98, artic: 0.76, tip: 'Do#5+Fa5' },
+      { dir: 'open',  beats: 1,   right: [78, 73],     left: [42],     expr: 1.00, artic: 0.78, tip: 'Do#5+Fa#5' },
+      { dir: 'open',  beats: 1,   right: [78, 76],     left: [40, 47], expr: 1.00, artic: 0.76, tip: 'Fa#5→Mi5 (E)' },
+      { dir: 'open',  beats: 1,   right: [76, 64],     left: [40],     expr: 0.98, artic: 0.78, tip: 'Mi4+Mi5' },
+
+      { dir: 'close', beats: 0.5, right: [80],         left: [40],     expr: 0.98, artic: 0.74, tip: 'Cerrando · Lab5' },
+      { dir: 'close', beats: 0.5, right: [81],         left: [],       expr: 0.98, artic: 0.74, tip: 'La5' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [47],     expr: 1.00, artic: 0.74, tip: 'Lab5' },
+      { dir: 'close', beats: 0.5, right: [81],         left: [],       expr: 1.00, artic: 0.74, tip: 'La5' },
+      { dir: 'close', beats: 0.5, right: [82],         left: [47],     expr: 1.00, artic: 0.74, tip: 'Sib5' },
+      { dir: 'close', beats: 0.5, right: [83],         left: [],       expr: 1.00, artic: 0.76, tip: 'Si5' },
+      { dir: 'close', beats: 1.5, right: [83, 71],     left: [47, 54], expr: 1.00, artic: 0.84, tip: '¡Si4+Si5!' },
+      { dir: 'close', beats: 1.5, right: [78, 73],     left: [42, 49], expr: 1.00, artic: 0.84, tip: 'Do#5+Fa#5' },
+
+      { dir: 'open',  beats: 0.5, right: [70],         left: [42],     expr: 0.98, artic: 0.74, tip: 'Abriendo · Sib4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.98, artic: 0.74, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [49],     expr: 0.98, artic: 0.74, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.98, artic: 0.74, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [49],     expr: 1.00, artic: 0.74, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [73],         left: [],       expr: 1.00, artic: 0.76, tip: 'Do#5' },
+      { dir: 'open',  beats: 1,   right: [82, 73],     left: [49, 42], expr: 1.00, artic: 0.80, tip: 'Do#5+Sib5' },
+      { dir: 'open',  beats: 1.5, right: [80, 75],     left: [44, 56], expr: 1.00, artic: 0.84, tip: '¡Mib5+Lab5! (Ab)' },
+
+      // ============================================================
+      // SECCIÓN B: CONTRAPUNTO VELOZ EN Lab / Fa# / Fa (Bars 28–38)
+      // ============================================================
+      // Bars 28–31: Corrida brillante Ab -> C5 -> C#5 -> D5 -> Eb5 -> Ab5 -> C6!
+      { dir: 'close', beats: 0.5, right: [68],         left: [44],     expr: 0.96, artic: 0.74, tip: 'Fase B (Contrapunto Ab!) · Lab4' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.74, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [44],     expr: 0.98, artic: 0.74, tip: 'Do#5' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [],       expr: 1.00, artic: 0.74, tip: 'Lab5' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [51],     expr: 0.98, artic: 0.74, tip: 'Do#5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.74, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [75],         left: [51],     expr: 1.00, artic: 0.74, tip: 'Mib5' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [],       expr: 1.00, artic: 0.76, tip: 'Lab5' },
+      { dir: 'close', beats: 1,   right: [84, 75],     left: [44, 56], expr: 1.00, artic: 0.80, tip: '¡Mib5+Do6!' },
+      { dir: 'close', beats: 1,   right: [72, 75],     left: [44],     expr: 0.98, artic: 0.78, tip: 'Do5+Mib5' },
+
+      // Bars 32–38: Golpes heroicos F# -> F -> Ab (x2)
+      { dir: 'open',  beats: 0.5, right: [78],         left: [42],     expr: 1.00, artic: 0.76, tip: 'Abriendo (F#→F→Ab) · Fa#5 + Fa#2' },
+      { dir: 'open',  beats: 0.5, right: [73],         left: [],       expr: 0.98, artic: 0.74, tip: 'Do#5' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [42],     expr: 1.00, artic: 0.76, tip: 'Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [80],         left: [],       expr: 1.00, artic: 0.76, tip: 'Lab5' },
+      { dir: 'open',  beats: 1,   right: [77, 80],     left: [41, 49], expr: 1.00, artic: 0.78, tip: 'Fa5+Lab5 (F)' },
+      { dir: 'open',  beats: 1,   right: [73, 77],     left: [41],     expr: 0.98, artic: 0.78, tip: 'Do#5+Fa5' },
+      { dir: 'open',  beats: 1,   right: [80, 77],     left: [41],     expr: 1.00, artic: 0.80, tip: 'Fa5+Lab5' },
+      { dir: 'open',  beats: 1,   right: [80, 68],     left: [44],     expr: 1.00, artic: 0.80, tip: 'Lab4+Lab5 (Ab)' },
+      { dir: 'open',  beats: 1,   right: [82, 80],     left: [44],     expr: 1.00, artic: 0.82, tip: 'Lab5→Sib5' },
+
+      { dir: 'close', beats: 0.5, right: [78],         left: [42],     expr: 1.00, artic: 0.76, tip: 'Cerrando · Fa#5' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [],       expr: 0.98, artic: 0.74, tip: 'Do#5' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [42],     expr: 1.00, artic: 0.76, tip: 'Fa#5' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [],       expr: 1.00, artic: 0.76, tip: 'Lab5' },
+      { dir: 'close', beats: 1,   right: [77, 80],     left: [41, 49], expr: 1.00, artic: 0.78, tip: 'Fa5+Lab5' },
+      { dir: 'close', beats: 1,   right: [77, 73],     left: [41],     expr: 1.00, artic: 0.80, tip: 'Do#5+Fa5' },
+      { dir: 'close', beats: 1,   right: [80, 78],     left: [44, 47], expr: 1.00, artic: 0.82, tip: '¡Fa#5+Lab5! → ¡Al Puente Frenético!' },
+
+      // ============================================================
+      // SECCIÓN C: PUENTE FRENÉTICO SINCOPADO DE CYNTHIA (Bars 39–60)
+      // ============================================================
+      // Motivo 1: B4-C5-B4-C#5-F5-D5 / B4-C5-Bb4-C5-B4-F#5-F5-D5 (Bars 39–42)
+      { dir: 'open',  beats: 0.5, right: [71],         left: [47],     expr: 0.98, artic: 0.72, tip: 'Puente Frenético · Si4 + Si2' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.72, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [42],     expr: 0.98, artic: 0.72, tip: 'Si4 + Fa#2' },
+      { dir: 'open',  beats: 0.5, right: [73],         left: [],       expr: 1.00, artic: 0.72, tip: 'Do#5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [38],     expr: 1.00, artic: 0.74, tip: 'Fa5 + Re2' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.74, tip: 'Re5' },
+
+      { dir: 'open',  beats: 0.5, right: [71],         left: [48],     expr: 0.98, artic: 0.72, tip: 'Si4 + Do3' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.72, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [48],     expr: 0.98, artic: 0.72, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.72, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [42],     expr: 1.00, artic: 0.72, tip: 'Si4 + Fa#2' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 1.00, artic: 0.74, tip: 'Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [38],     expr: 1.00, artic: 0.74, tip: 'Fa5 + Re2' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.74, tip: 'Re5' },
+
+      // Motivo 2: B4-D5-Eb5-D5-B4-C#5-Eb5-D5 -> F#5-E5-F#5-D5 (Bars 41–46)
+      { dir: 'close', beats: 0.5, right: [71],         left: [38],     expr: 0.98, artic: 0.72, tip: 'Cerrando · Si4 + Re2' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.72, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [75],         left: [38],     expr: 1.00, artic: 0.72, tip: 'Mib5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.72, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [42],     expr: 0.98, artic: 0.72, tip: 'Si4 + Fa#2' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [],       expr: 1.00, artic: 0.72, tip: 'Do#5' },
+      { dir: 'close', beats: 0.5, right: [75],         left: [38],     expr: 1.00, artic: 0.74, tip: 'Mib5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.74, tip: 'Re5' },
+
+      { dir: 'close', beats: 0.5, right: [78],         left: [40],     expr: 1.00, artic: 0.74, tip: 'Fa#5 + Mi2' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [],       expr: 0.98, artic: 0.74, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [38],     expr: 1.00, artic: 0.74, tip: 'Fa#5 + Re2' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.74, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [42],     expr: 1.00, artic: 0.74, tip: 'Si4 + Fa#2' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [],       expr: 1.00, artic: 0.74, tip: 'Fa#5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [38],     expr: 1.00, artic: 0.74, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.74, tip: 'Re5' },
+
+      // Motivo 3: Escalada cromática del bajo F2->Eb2->B2->Bb2->G2->F2->F#2->A2 (Bars 47–54)
+      { dir: 'open',  beats: 0.5, right: [78],         left: [41],     expr: 1.00, artic: 0.74, tip: 'Abriendo (Subida Cromática!) · Fa#5 + Fa2' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.98, artic: 0.74, tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [81],         left: [39],     expr: 1.00, artic: 0.74, tip: '¡La5! + Mib2' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.74, tip: 'Re5' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [47],     expr: 1.00, artic: 0.74, tip: 'Si4 + Si2' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [46],     expr: 1.00, artic: 0.74, tip: 'Fa#5 + Sib2' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [43],     expr: 1.00, artic: 0.74, tip: 'Fa5 + Sol2' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [41],     expr: 0.98, artic: 0.74, tip: 'Re5 + Fa2' },
+
+      { dir: 'open',  beats: 0.5, right: [71],         left: [39],     expr: 1.00, artic: 0.74, tip: 'Si4 + Mib2' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [42],     expr: 1.00, artic: 0.74, tip: 'Sol5 + Fa#2' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [45],     expr: 1.00, artic: 0.74, tip: 'Sib4 + La2' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 1.00, artic: 0.74, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [42],     expr: 1.00, artic: 0.74, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 1.00, artic: 0.74, tip: 'Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [53],     expr: 1.00, artic: 0.74, tip: 'Fa5 + Fa3' },
+      { dir: 'open',  beats: 0.5, right: [73],         left: [],       expr: 1.00, artic: 0.74, tip: 'Do#5' },
+
+      // ============================================================
+      // CLÍMAX FINAL AGUDO Y RETORNO AL LOOP (Bars 55–66)
+      // ============================================================
+      { dir: 'close', beats: 0.5, right: [78],         left: [42],     expr: 1.00, artic: 0.76, tip: '¡CLÍMAX AGUDO CYNTHIA! · Fa#5' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [],       expr: 1.00, artic: 0.76, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [81],         left: [48],     expr: 1.00, artic: 0.76, tip: '¡La5!' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.76, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [83],         left: [51],     expr: 1.00, artic: 0.76, tip: '¡Si5! + Mib3' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [],       expr: 1.00, artic: 0.76, tip: 'Fa#5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [41],     expr: 1.00, artic: 0.76, tip: 'Fa5 + Fa2' },
+      { dir: 'close', beats: 0.5, right: [83],         left: [],       expr: 1.00, artic: 0.78, tip: 'Si5' },
+
+      { dir: 'open',  beats: 0.5, right: [84],         left: [51],     expr: 1.00, artic: 0.78, tip: 'Abriendo · ¡Do6!' },
+      { dir: 'open',  beats: 0.5, right: [80],         left: [],       expr: 1.00, artic: 0.76, tip: 'Lab5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [38],     expr: 1.00, artic: 0.76, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.76, tip: 'Re5' },
+      { dir: 'open',  beats: 0.5, right: [83],         left: [47],     expr: 1.00, artic: 0.78, tip: 'Si5' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 1.00, artic: 0.76, tip: 'Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [41],     expr: 1.00, artic: 0.76, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [83],         left: [],       expr: 1.00, artic: 0.78, tip: 'Si5' },
+
+      // Remate de vértigo D5-C5-D5-F#5-F5 sobre Mib3 -> relanza al Loop!
+      { dir: 'close', beats: 0.5, right: [74],         left: [51],     expr: 1.00, artic: 0.76, tip: 'Cerrando (Remate Final!) · Re5 + Mib3' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.74, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [51],     expr: 1.00, artic: 0.76, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.74, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [51],     expr: 1.00, artic: 0.76, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [],       expr: 1.00, artic: 0.78, tip: 'Fa#5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [41],     expr: 1.00, artic: 0.78, tip: 'Fa5 + Fa2' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.76, tip: 'Re5' },
+
+      { dir: 'close', beats: 1,   right: [73, 78],     left: [51, 42], expr: 1.00, artic: 0.80, tip: '¡Do#5+Fa#5!' },
+      { dir: 'close', beats: 1,   right: [77, 82],     left: [41, 46], expr: 1.00, artic: 0.82, tip: '¡Fa5+Sib5!' },
+      { dir: 'open',  beats: 2,   right: [75, 80, 82], left: [39, 51], expr: 1.00, swell: 0.78, artic: 0.90, tip: '¡CAMPEONA CYNTHIA! (Acorde Mib/Abm · Reinicia Loop)' },
     ],
   },
 

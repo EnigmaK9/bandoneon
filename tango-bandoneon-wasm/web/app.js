@@ -10,7 +10,7 @@ import {
   midiToName,
   midiToPitchClass,
 } from './layout.js';
-import { TUTORIAL_SCORES, parseMidiToScore, renderScoreSVG } from './tutorial.js?v=7';
+import { TUTORIAL_SCORES, parseMidiToScore, renderScoreSVG } from './tutorial.js?v=8';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -50,7 +50,7 @@ const state = {
   },
   // Interactive Sheet Music Tutorial state
   tutorial: {
-    scoreKey: 'banjo_gruntilda_final',
+    scoreKey: 'pokemon_cynthia',
     mode: 'idle', // 'idle' | 'play' | 'practice'
     loop: false,
     stepIndex: 0,
