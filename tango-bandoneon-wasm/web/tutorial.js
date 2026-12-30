@@ -1481,7 +1481,9 @@ export const TUTORIAL_SCORES = {
       { dir: 'close', beats: 1,   right: [73, 70],     left: [45, 55], expr: 1.00, artic: 0.78, tip: 'Cerrando · Sib4+Do#5 (A7b9)' },
       { dir: 'close', beats: 1,   right: [62, 69, 74], left: [38, 50], expr: 1.00, artic: 0.86, tip: '¡Re menor! (Reinicia Mewtwo)' },
     ],
-    pokemon_bw_world_final: {
+  },
+
+  pokemon_bw_world_final: {
     title: 'Pokémon Black & White - World Champion Final Music (HQ)',
     subtitle: 'Transcripción MIDI exacta nota por nota (173 BPM) de youtu.be/zrVw5rnwdrE · Intro + Arpegios + Tema + Himno + Clímax (Loop sin intro)',
     bpm: 173,
@@ -2064,7 +2066,6 @@ export const TUTORIAL_SCORES = {
       { dir: 'open',  beats: 0.25, right: [63, 67], left: [], expr: 0.94, artic: 0.72 },
     ],
   },
- },
 
   zelda_kotake_koume: {
     title: "Kotake & Koume's Theme - The Legend of Zelda: Ocarina of Time [V1.0]",
