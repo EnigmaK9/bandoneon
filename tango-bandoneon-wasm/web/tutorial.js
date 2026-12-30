@@ -694,6 +694,172 @@ export const TUTORIAL_SCORES = {
       { dir: 'close', beats: 1.5, right: [62, 69, 74], left: [38, 50], expr: 1.00, artic: 0.85, tip: '¡GOLPE FINAL Dm! (Vuelve al loop)' },
     ],
   },
+
+  // ============================================================
+  // JEFES FINALES ICÓNICOS PARA BANDONEÓN DOBLE A
+  // ============================================================
+  pokemon_champion: {
+    title: '15. Pokémon · Champion Red / Lance (World Champion)',
+    subtitle: 'Junichi Masuda · Ostinato frenético de Campeón Mundial en Mi menor (Loop)',
+    bpm: 154,
+    timeSig: '4/4',
+    steps: [
+      // Intro ostinato clásico del Campeón (Em -> D -> C -> B7)
+      { dir: 'open',  beats: 0.5, right: [64],         left: [40, 52], expr: 0.94, artic: 0.72, tip: 'Intro Campeón · Mi4 + Mi2/Mi3' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.92, artic: 0.72, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [40],     expr: 0.94, artic: 0.72, tip: 'Mi4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.96, artic: 0.72, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [40],     expr: 0.94, artic: 0.72, tip: 'Mi4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.92, artic: 0.72, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [47],     expr: 0.94, artic: 0.72, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [],       expr: 0.92, artic: 0.72, tip: 'Sol4' },
+
+      // Melodía principal de batalla contra Red / Lance
+      { dir: 'close', beats: 1.5, right: [76, 64],     left: [40, 52], expr: 1.00, artic: 0.88, tip: 'Cerrando · ¡Octava Mi4+Mi5! (Tema principal)' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.92, artic: 0.82, tip: 'Re5' },
+      { dir: 'close', beats: 1,   right: [76],         left: [55],     expr: 0.96, artic: 0.85, tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [79],         left: [43, 55], expr: 0.98, artic: 0.88, tip: 'Sol5 sobre Sol mayor' },
+
+      { dir: 'open',  beats: 1.5, right: [78],         left: [50, 57], expr: 0.98, artic: 0.88, tip: 'Abriendo · Fa#5 sobre Re mayor' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.92, artic: 0.82, tip: 'Mi5' },
+      { dir: 'open',  beats: 1,   right: [74],         left: [54],     expr: 0.94, artic: 0.85, tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [71],         left: [47, 59], expr: 0.96, artic: 0.88, tip: 'Si4 sobre B' },
+
+      // Subida épica (C -> D -> Em)
+      { dir: 'close', beats: 0.5, right: [72],         left: [48, 55], expr: 0.94, artic: 0.80, tip: 'Cerrando · Do5 sobre C' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.96, artic: 0.80, tip: 'Re5' },
+      { dir: 'close', beats: 1,   right: [76],         left: [52],     expr: 0.98, artic: 0.84, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [50, 57], expr: 0.96, artic: 0.80, tip: 'Re5 sobre D' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [],       expr: 0.98, artic: 0.80, tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [78],         left: [54],     expr: 1.00, artic: 0.84, tip: 'Fa#5' },
+
+      { dir: 'open',  beats: 1,   right: [79, 67],     left: [40, 52], expr: 1.00, artic: 0.85, tip: 'Abriendo · ¡Sol5+Sol4 sobre Em!' },
+      { dir: 'open',  beats: 1,   right: [78, 66],     left: [47, 54], expr: 0.98, artic: 0.85, tip: 'Fa#5+Fa#4 (B7)' },
+      { dir: 'close', beats: 1,   right: [75, 71],     left: [47, 54], expr: 1.00, artic: 0.78, tip: 'Cerrando · Si4+Mib5 (B7 staccato)' },
+      { dir: 'close', beats: 1,   right: [76, 64],     left: [40, 52], expr: 1.00, artic: 0.86, tip: '¡Mi4+Mi5! (Cierra el loop del Campeón)' },
+    ],
+  },
+
+  pokemon_cynthia: {
+    title: '16. Pokémon · Champion Cynthia (Batalla Final)',
+    subtitle: 'Arpegios veloces en Mi menor / Fa# menor + golpe de batalla (Loop)',
+    bpm: 156,
+    timeSig: '4/4',
+    steps: [
+      // Intro de piano/órgano de Cynthia antes del combate
+      { dir: 'open',  beats: 0.5, right: [64],         left: [40],     expr: 0.86, artic: 0.74, tip: 'Intro Cynthia · Mi4' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [],       expr: 0.88, artic: 0.74, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [52],     expr: 0.92, artic: 0.74, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.96, artic: 0.74, tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [75],         left: [47],     expr: 0.96, artic: 0.74, tip: 'Mib5 (tensión)' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.92, artic: 0.74, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [54],     expr: 0.90, artic: 0.74, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5, right: [66],         left: [],       expr: 0.88, artic: 0.74, tip: 'Fa#4' },
+
+      // Ataque principal de batalla (F#m -> Em -> B7)
+      { dir: 'close', beats: 1,   right: [78, 66],     left: [42, 54], expr: 1.00, artic: 0.76, tip: 'Cerrando · ¡Estallido Cynthia! Fa#4+Fa#5' },
+      { dir: 'close', beats: 0.5, right: [81],         left: [57],     expr: 0.96, artic: 0.76, tip: 'La5' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [],       expr: 0.94, artic: 0.76, tip: 'Sol#5' },
+      { dir: 'close', beats: 1,   right: [78],         left: [42, 54], expr: 0.96, artic: 0.82, tip: 'Fa#5' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [52],     expr: 0.92, artic: 0.76, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [],       expr: 0.94, artic: 0.76, tip: 'Do#5' },
+
+      { dir: 'open',  beats: 1,   right: [74, 62],     left: [50, 57], expr: 0.96, artic: 0.82, tip: 'Abriendo · Re4+Re5 (D)' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [52],     expr: 0.94, artic: 0.76, tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 0.98, artic: 0.76, tip: 'Fa#5' },
+      { dir: 'open',  beats: 1,   right: [79],         left: [40, 55], expr: 1.00, artic: 0.84, tip: 'Sol5 sobre Em' },
+      { dir: 'open',  beats: 1,   right: [78],         left: [47, 54], expr: 0.96, artic: 0.82, tip: 'Fa#5 sobre B7' },
+      { dir: 'close', beats: 2,   right: [76, 71, 64], left: [40, 52], expr: 1.00, artic: 0.88, tip: '¡Acorde Mi menor! (Vuelve al loop)' },
+    ],
+  },
+
+  ff7_sephiroth: {
+    title: '17. Final Fantasy VII · One-Winged Angel (Sephiroth)',
+    subtitle: 'Nobuo Uematsu · Ostinato brutal en Mi menor + Estribillo Coral (Loop)',
+    bpm: 144,
+    timeSig: '4/4',
+    steps: [
+      // Ostinato implacable de cuerdas/órgano de Sephiroth
+      { dir: 'close', beats: 0.5, right: [64, 71],     left: [40, 52], expr: 1.00, artic: 0.66, tip: 'Sephiroth! · Golpe Em' },
+      { dir: 'close', beats: 0.5, right: [65, 72],     left: [41, 53], expr: 1.00, artic: 0.66, tip: 'Disonancia semitono F sobre E!' },
+      { dir: 'close', beats: 0.5, right: [64, 71],     left: [40, 52], expr: 0.96, artic: 0.66, tip: 'Em' },
+      { dir: 'close', beats: 0.5, right: [67, 74],     left: [43, 55], expr: 0.98, artic: 0.66, tip: 'G' },
+      { dir: 'close', beats: 0.5, right: [64, 71],     left: [40, 52], expr: 0.96, artic: 0.66, tip: 'Em' },
+      { dir: 'close', beats: 0.5, right: [65, 72],     left: [41, 53], expr: 1.00, artic: 0.66, tip: 'Choque F!' },
+      { dir: 'close', beats: 1,   right: [68, 74],     left: [40, 56], expr: 1.00, artic: 0.78, tip: 'Tritono E7!' },
+
+      // Coro: "Es-tu-ans in-te-ri-us..."
+      { dir: 'open',  beats: 1,   right: [76],         left: [40, 52], expr: 0.94, artic: 0.88, tip: 'Abriendo (Coro) · Mi5' },
+      { dir: 'open',  beats: 1,   right: [77],         left: [41, 53], expr: 0.96, artic: 0.88, tip: 'Fa5' },
+      { dir: 'open',  beats: 1,   right: [76],         left: [40, 52], expr: 0.94, artic: 0.88, tip: 'Mi5' },
+      { dir: 'open',  beats: 1,   right: [74],         left: [50, 57], expr: 0.92, artic: 0.88, tip: 'Re5' },
+
+      { dir: 'close', beats: 1,   right: [72],         left: [48, 55], expr: 0.94, artic: 0.88, tip: 'Cerrando · Do5' },
+      { dir: 'close', beats: 1,   right: [74],         left: [50, 57], expr: 0.96, artic: 0.88, tip: 'Re5' },
+      { dir: 'close', beats: 2,   right: [71, 64],     left: [47, 52], expr: 1.00, swell: 0.72, artic: 0.92, tip: 'Si4+Mi4' },
+
+      // "¡SEPHIROTH!" (4 golpes monumentales)
+      { dir: 'open',  beats: 1,   right: [76, 83],     left: [40, 52], expr: 1.00, artic: 0.72, tip: '¡SE-!' },
+      { dir: 'open',  beats: 1,   right: [77, 84],     left: [41, 53], expr: 1.00, artic: 0.72, tip: '¡-PHI-!' },
+      { dir: 'close', beats: 2,   right: [76, 79, 83], left: [40, 52], expr: 1.00, swell: 0.68, artic: 0.92, tip: '¡-ROTH! (Acorde Em final)' },
+    ],
+  },
+
+  undertale_megalovania: {
+    title: '18. Undertale · Megalovania (Sans)',
+    subtitle: 'Toby Fox · Riff en Re menor + descenso cromático en Bandoneón (Loop)',
+    bpm: 120,
+    timeSig: '4/4',
+    steps: [
+      // Riff 1 (Dm)
+      { dir: 'open',  beats: 0.25, right: [62],     left: [38], expr: 0.92, artic: 0.70, tip: 'Re4 + Re2' },
+      { dir: 'open',  beats: 0.25, right: [62],     left: [],   expr: 0.90, artic: 0.70, tip: 'Re4' },
+      { dir: 'open',  beats: 0.5,  right: [74],     left: [50], expr: 0.96, artic: 0.75, tip: 'Re5' },
+      { dir: 'open',  beats: 0.5,  right: [69],     left: [],   expr: 0.94, artic: 0.78, tip: 'La4' },
+      { dir: 'open',  beats: 0.5,  right: [68],     left: [],   expr: 0.95, artic: 0.78, tip: 'Lab4 (blue note!)' },
+      { dir: 'open',  beats: 0.5,  right: [67],     left: [],   expr: 0.92, artic: 0.78, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5,  right: [65],     left: [],   expr: 0.90, artic: 0.78, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.25, right: [62],     left: [],   expr: 0.90, artic: 0.74, tip: 'Re4' },
+      { dir: 'open',  beats: 0.25, right: [65],     left: [],   expr: 0.90, artic: 0.74, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5,  right: [67],     left: [],   expr: 0.94, artic: 0.78, tip: 'Sol4' },
+
+      // Riff 2 (C)
+      { dir: 'close', beats: 0.25, right: [60],     left: [48], expr: 0.92, artic: 0.70, tip: 'Cerrando · Do4 + Do3' },
+      { dir: 'close', beats: 0.25, right: [60],     left: [],   expr: 0.90, artic: 0.70, tip: 'Do4' },
+      { dir: 'close', beats: 0.5,  right: [74],     left: [55], expr: 0.96, artic: 0.75, tip: 'Re5' },
+      { dir: 'close', beats: 0.5,  right: [69],     left: [],   expr: 0.94, artic: 0.78, tip: 'La4' },
+      { dir: 'close', beats: 0.5,  right: [68],     left: [],   expr: 0.95, artic: 0.78, tip: 'Lab4' },
+      { dir: 'close', beats: 0.5,  right: [67],     left: [],   expr: 0.92, artic: 0.78, tip: 'Sol4' },
+      { dir: 'close', beats: 0.5,  right: [65],     left: [],   expr: 0.90, artic: 0.78, tip: 'Fa4' },
+      { dir: 'close', beats: 0.25, right: [62],     left: [],   expr: 0.90, artic: 0.74, tip: 'Re4' },
+      { dir: 'close', beats: 0.25, right: [65],     left: [],   expr: 0.90, artic: 0.74, tip: 'Fa4' },
+      { dir: 'close', beats: 0.5,  right: [67],     left: [],   expr: 0.94, artic: 0.78, tip: 'Sol4' },
+
+      // Riff 3 (B)
+      { dir: 'open',  beats: 0.25, right: [59],     left: [47], expr: 0.92, artic: 0.70, tip: 'Abriendo · Si3 + Si2' },
+      { dir: 'open',  beats: 0.25, right: [59],     left: [],   expr: 0.90, artic: 0.70, tip: 'Si3' },
+      { dir: 'open',  beats: 0.5,  right: [74],     left: [54], expr: 0.96, artic: 0.75, tip: 'Re5' },
+      { dir: 'open',  beats: 0.5,  right: [69],     left: [],   expr: 0.94, artic: 0.78, tip: 'La4' },
+      { dir: 'open',  beats: 0.5,  right: [68],     left: [],   expr: 0.95, artic: 0.78, tip: 'Lab4' },
+      { dir: 'open',  beats: 0.5,  right: [67],     left: [],   expr: 0.92, artic: 0.78, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5,  right: [65],     left: [],   expr: 0.90, artic: 0.78, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.25, right: [62],     left: [],   expr: 0.90, artic: 0.74, tip: 'Re4' },
+      { dir: 'open',  beats: 0.25, right: [65],     left: [],   expr: 0.90, artic: 0.74, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5,  right: [67],     left: [],   expr: 0.94, artic: 0.78, tip: 'Sol4' },
+
+      // Riff 4 (Bb -> A7)
+      { dir: 'close', beats: 0.25, right: [58],     left: [46], expr: 0.94, artic: 0.70, tip: 'Cerrando · Sib3 + Sib2' },
+      { dir: 'close', beats: 0.25, right: [58],     left: [],   expr: 0.92, artic: 0.70, tip: 'Sib3' },
+      { dir: 'close', beats: 0.5,  right: [74],     left: [58], expr: 0.98, artic: 0.75, tip: 'Re5' },
+      { dir: 'close', beats: 0.5,  right: [69],     left: [45], expr: 0.96, artic: 0.78, tip: 'La4 + La2' },
+      { dir: 'close', beats: 0.5,  right: [68],     left: [],   expr: 0.96, artic: 0.78, tip: 'Lab4' },
+      { dir: 'close', beats: 0.5,  right: [67],     left: [],   expr: 0.94, artic: 0.78, tip: 'Sol4' },
+      { dir: 'close', beats: 0.5,  right: [65],     left: [],   expr: 0.92, artic: 0.78, tip: 'Fa4' },
+      { dir: 'close', beats: 0.25, right: [62],     left: [],   expr: 0.92, artic: 0.74, tip: 'Re4' },
+      { dir: 'close', beats: 0.25, right: [65],     left: [],   expr: 0.92, artic: 0.74, tip: 'Fa4' },
+      { dir: 'close', beats: 0.5,  right: [67],     left: [45], expr: 0.96, artic: 0.78, tip: 'Sol4 (reinicia loop!)' },
+    ],
+  },
 };
 
 /**

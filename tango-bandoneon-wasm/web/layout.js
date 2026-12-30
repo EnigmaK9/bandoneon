@@ -159,7 +159,9 @@ export const RAZER_EASY_MAP = {
   BracketLeft:  { ch: 1, note: 84, label: '[' }, // Do6
   BracketRight: { ch: 1, note: 63, label: ']' }, // Mib4 (Eb4)
   Backslash:    { ch: 1, note: 86, label: '\\' }, // Re6 (D6)
-  // Mano Derecha — Fila 4: Alteraciones y cromáticos clave (F#4, Bb4, C#5, Eb5, F#5)
+  // Mano Derecha — Fila 4: Alteraciones y cromáticos clave (Sib3, Si3, F#4, Bb4, C#5, Eb5, F#5)
+  F5:     { ch: 1, note: 58, label: 'F5' }, // Sib3 (Bb3)
+  F6:     { ch: 1, note: 59, label: 'F6' }, // Si3  (B3)
   KeyN:   { ch: 1, note: 66, label: 'N' }, // Fa#4
   KeyM:   { ch: 1, note: 70, label: 'M' }, // Sib4
   Comma:  { ch: 1, note: 73, label: ',' }, // Do#5
