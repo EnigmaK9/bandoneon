@@ -860,6 +860,103 @@ export const TUTORIAL_SCORES = {
       { dir: 'close', beats: 0.5,  right: [67],     left: [45], expr: 0.96, artic: 0.78, tip: 'Sol4 (reinicia loop!)' },
     ],
   },
+
+  pokemon_wcs2022: {
+    title: '19. Pokémon · World Championships 2022 (Claim Your Glory)',
+    subtitle: 'Londres 2022 · Himno épico en Re menor (Dm -> Bb -> C -> A7) para Doble A',
+    bpm: 102,
+    timeSig: '4/4',
+    steps: [
+      // Intro épica de estadio en Re menor
+      { dir: 'open',  beats: 1,   right: [62, 74],     left: [38, 50], expr: 0.78, artic: 0.92, tip: 'WCS 2022 · Re4+Re5 sobre Re2+Re3 (Dm)' },
+      { dir: 'open',  beats: 0.5, right: [65],         left: [],       expr: 0.80, artic: 0.88, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [],       expr: 0.84, artic: 0.88, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [74],         left: [46, 58], expr: 0.90, artic: 0.92, tip: 'Re5 sobre Sib2 (Bb)' },
+      { dir: 'open',  beats: 1,   right: [72],         left: [48, 55], expr: 0.88, artic: 0.92, tip: 'Do5 sobre Do3 (C)' },
+
+      // Estribillo heroico "Claim Your Glory"
+      { dir: 'close', beats: 1.5, right: [77, 69],     left: [38, 50], expr: 0.96, swell: 0.84, artic: 0.94, tip: 'Cerrando · ¡Fa5+La4! (Dm)' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [],       expr: 0.90, artic: 0.86, tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [74],         left: [57],     expr: 0.92, artic: 0.88, tip: 'Re5' },
+      { dir: 'close', beats: 1,   right: [72],         left: [46, 58], expr: 0.94, artic: 0.90, tip: 'Do5 sobre Bb' },
+
+      { dir: 'open',  beats: 1.5, right: [74, 65],     left: [48, 55], expr: 0.94, swell: 0.80, artic: 0.94, tip: 'Abriendo · Re5+Fa4 sobre C' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.88, artic: 0.86, tip: 'Do5' },
+      { dir: 'open',  beats: 1,   right: [69],         left: [45, 57], expr: 0.90, artic: 0.88, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [76],         left: [45, 55], expr: 0.96, artic: 0.90, tip: 'Mi5 sobre A7' },
+
+      // Clímax de Campeón Mundial
+      { dir: 'close', beats: 1,   right: [77, 81],     left: [46, 58], expr: 1.00, artic: 0.90, tip: 'Cerrando · ¡Fa5+La5! (BbMaj7)' },
+      { dir: 'close', beats: 1,   right: [76, 79],     left: [48, 55], expr: 0.98, artic: 0.90, tip: 'Mi5+Sol5 (C)' },
+      { dir: 'close', beats: 1,   right: [73, 76],     left: [45, 55], expr: 1.00, artic: 0.88, tip: 'Do#5+Mi5 (A7)' },
+      { dir: 'close', beats: 1,   right: [74, 81],     left: [38, 50], expr: 1.00, swell: 0.65, artic: 0.94, tip: '¡Re5+La5! (Final WCS 2022)' },
+    ],
+  },
+
+  pokemon_pwt_finals: {
+    title: '20. Pokémon · World Tournament Finals (PWT B2W2)',
+    subtitle: 'Go Ichinose · Bajo slap frenético y metales agresivos (i - VI - III - V · Loop)',
+    bpm: 162,
+    timeSig: '4/4',
+    steps: [
+      // Bajo slap + ostinato PWT Finals (Am - F - C - E7)
+      { dir: 'open',  beats: 0.5, right: [69, 76],     left: [45],     expr: 0.96, artic: 0.64, tip: 'PWT Finals · La4+Mi5 + La2' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [57],     expr: 0.90, artic: 0.64, tip: 'Octava slap La3' },
+      { dir: 'open',  beats: 0.5, right: [72, 79],     left: [45],     expr: 0.98, artic: 0.68, tip: 'Do5+Sol5' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [52],     expr: 0.92, artic: 0.68, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [41],     expr: 0.96, artic: 0.68, tip: 'La4 + Fa2 (F)' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [53],     expr: 0.94, artic: 0.68, tip: 'Do5 + Fa3' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [48],     expr: 0.98, artic: 0.68, tip: 'Mi5 + Do3 (C)' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [55],     expr: 1.00, artic: 0.68, tip: 'Sol5' },
+
+      // Respuesta de metales agresiva (Cerrando -> E7)
+      { dir: 'close', beats: 1,   right: [81, 69],     left: [45, 52], expr: 1.00, artic: 0.78, tip: 'Cerrando · ¡Octava La4+La5!' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [56],     expr: 0.96, artic: 0.72, tip: 'Sol#5 (tensión)' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [],       expr: 0.94, artic: 0.72, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [41, 53], expr: 0.96, artic: 0.72, tip: 'Fa5 sobre F' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [],       expr: 0.92, artic: 0.72, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [50],     expr: 0.94, artic: 0.72, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [48],     expr: 0.92, artic: 0.72, tip: 'Do5' },
+
+      // Remate de torneo mundial
+      { dir: 'open',  beats: 0.5, right: [71, 74],     left: [40, 56], expr: 0.98, artic: 0.70, tip: 'Abriendo · Si4+Re5 (E7)' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.96, artic: 0.70, tip: 'Mi5' },
+      { dir: 'open',  beats: 1,   right: [80, 68],     left: [40, 56], expr: 1.00, artic: 0.78, tip: '¡Sol#4+Sol#5! (E7)' },
+      { dir: 'close', beats: 2,   right: [69, 76, 81], left: [45, 52], expr: 1.00, artic: 0.86, tip: '¡Am Campeón Mundial! (Loop)' },
+    ],
+  },
+
+  pokemon_mewtwo: {
+    title: '21. Pokémon · Mewtwo Battle Theme (Psíquico / Jefe)',
+    subtitle: 'Cueva Celeste / Stadium · Motivo psíquico cromático en Dm (Loop)',
+    bpm: 146,
+    timeSig: '4/4',
+    steps: [
+      // Intro psíquica inquietante (cromatismo rápido en Re menor)
+      { dir: 'open',  beats: 0.5, right: [62],         left: [38],     expr: 0.84, artic: 0.72, tip: 'Aura Psíquica · Re4 + Re2' },
+      { dir: 'open',  beats: 0.5, right: [63],         left: [39],     expr: 0.88, artic: 0.72, tip: 'Mib4 + Mib2 (choque!)' },
+      { dir: 'open',  beats: 0.5, right: [62],         left: [38],     expr: 0.86, artic: 0.72, tip: 'Re4 + Re2' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [44],     expr: 0.94, artic: 0.72, tip: 'Lab4 + Lab2 (tritono psíquico!)' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [43],     expr: 0.90, artic: 0.72, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5, right: [65],         left: [41],     expr: 0.88, artic: 0.72, tip: 'Fa4' },
+      { dir: 'open',  beats: 1,   right: [61, 73],     left: [45, 49], expr: 0.98, artic: 0.80, tip: 'Do#4+Do#5 (A7)' },
+
+      // Melodía feroz de Mewtwo (Cerrando)
+      { dir: 'close', beats: 1,   right: [74, 62],     left: [38, 50], expr: 1.00, artic: 0.82, tip: 'Cerrando · ¡Mewtwo ataca! Re4+Re5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [53],     expr: 0.96, artic: 0.76, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [],       expr: 0.94, artic: 0.76, tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [75, 63],     left: [51, 58], expr: 1.00, artic: 0.82, tip: 'Mib4+Mib5 sobre Mib3+Sib3' },
+      { dir: 'close', beats: 1,   right: [74, 69],     left: [45, 57], expr: 0.96, artic: 0.82, tip: 'La4+Re5' },
+
+      // Descenso psíquico hacia el bucle
+      { dir: 'open',  beats: 0.5, right: [79],         left: [43, 55], expr: 0.98, artic: 0.74, tip: 'Abriendo · Sol5 (Gm)' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 0.96, artic: 0.74, tip: 'Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [53],     expr: 0.96, artic: 0.74, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.94, artic: 0.74, tip: 'Mi5' },
+      { dir: 'close', beats: 1,   right: [73, 70],     left: [45, 55], expr: 1.00, artic: 0.78, tip: 'Cerrando · Sib4+Do#5 (A7b9)' },
+      { dir: 'close', beats: 1,   right: [62, 69, 74], left: [38, 50], expr: 1.00, artic: 0.86, tip: '¡Re menor! (Reinicia Mewtwo)' },
+    ],
+  },
 };
 
 /**
