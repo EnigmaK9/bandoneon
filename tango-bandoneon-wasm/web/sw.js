@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doble-a-wasm-v2';
+const CACHE_NAME = 'doble-a-wasm-v3';
 const ASSETS = [
   './tablet.html',
   './index.html',
@@ -38,11 +38,16 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || event.request.url.includes('/api/')) return;
-  const url = event.request.url;
-  const isCodeOrHtml = url.endsWith('.js') || url.endsWith('.html') || url.endsWith('.css') || url.endsWith('/');
+  const parsedUrl = new URL(event.request.url);
+  const pathname = parsedUrl.pathname;
+  const isCodeOrHtml =
+    pathname.endsWith('.js') ||
+    pathname.endsWith('.html') ||
+    pathname.endsWith('.css') ||
+    pathname.endsWith('/');
 
   if (isCodeOrHtml) {
-    // Network-first for code/HTML so new songs & UI updates always appear immediately
+    // Network-first for code/HTML (even with ?v=... query strings!) so new songs appear immediately
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
@@ -52,13 +57,13 @@ self.addEventListener('fetch', (event) => {
           }
           return resp;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }
 
   // Cache-first for heavy WASM & audio banks
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || fetch(event.request))
   );
 });

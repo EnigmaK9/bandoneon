@@ -209,7 +209,7 @@
           <option value="2">Mi Bandoneón 55</option>
           <option value="3">BandoPM V5 Puro</option>
         </select>
-        <select id="tab-score-sel" class="tbtn" style="max-width:170px;text-overflow:ellipsis;" aria-label="Elegir canción"></select>
+        <select id="tab-score-sel" class="tbtn" style="max-width:290px;text-overflow:ellipsis;" aria-label="Elegir canción"></select>
         <button type="button" id="btn-tab-play" class="tbtn primary" title="Escuchar canción">▶</button>
         <button type="button" id="btn-tab-loop" class="tbtn" title="Bucle infinito">🔁</button>
         <button type="button" id="btn-tab-practice" class="tbtn" title="Practicar paso a paso">🎯</button>
@@ -247,8 +247,8 @@
   </div>
 
   <script type="module">
-    import { BASS_BUTTONS, TREBLE_BUTTONS, TROILO_WAV_ZONES, midiToName } from './layout.js';
-    import { TUTORIAL_SCORES } from './tutorial.js';
+    import { BASS_BUTTONS, TREBLE_BUTTONS, TROILO_WAV_ZONES, midiToName } from './layout.js?v=5';
+    import { TUTORIAL_SCORES } from './tutorial.js?v=5';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -288,7 +288,7 @@
       // Local tutorial / song playback directly on the tablet!
       tutMode: 'idle', // 'idle' | 'play' | 'practice'
       tutLoop: false,
-      tutScoreKey: 'zelda_ganon_organ',
+      tutScoreKey: 'pokemon_bw_world_final',
       tutStepIdx: 0,
       tutTimers: [],
       targetNotes: new Set(),
@@ -835,7 +835,7 @@
 
     // Register Service Worker so the Huawei MatePad caches the whole Rust WASM + sounds offline!
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=3').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);

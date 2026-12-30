@@ -959,46 +959,103 @@ export const TUTORIAL_SCORES = {
   },
 
   pokemon_bw_world_final: {
-    title: '22. Pokémon B&W · World Champion Final (VGC)',
-    subtitle: 'World Champion Final Music (zrVw5rnwdrE) · Fanfarria + Riff Rápido en Mi menor (Loop)',
-    bpm: 168,
+    title: 'Pokémon Black & White - World Champion Final Music (HQ)',
+    subtitle: 'Arreglo Doble A de youtu.be/zrVw5rnwdrE · 173 BPM · Intro Bb→C + Fanfarria + Riff C→B→Bb→G→F#→G (Loop)',
+    bpm: 173,
     timeSig: '4/4',
     steps: [
-      // === INTRO ELECTRIZANTE DE ESTADIO MUNDIAL (B&W WCS Final) ===
-      { dir: 'open',  beats: 0.5, right: [64],         left: [40, 52], expr: 0.96, artic: 0.65, tip: 'Intro Mundial B&W · Mi4 + Mi2/Mi3' },
-      { dir: 'open',  beats: 0.5, right: [67],         left: [],       expr: 0.92, artic: 0.65, tip: 'Sol4' },
-      { dir: 'open',  beats: 0.5, right: [71],         left: [40],     expr: 0.96, artic: 0.65, tip: 'Si4' },
-      { dir: 'open',  beats: 0.5, right: [76],         left: [52],     expr: 1.00, artic: 0.70, tip: 'Mi5' },
-      { dir: 'open',  beats: 0.5, right: [75],         left: [47],     expr: 0.98, artic: 0.68, tip: 'Mib5 (B7)' },
-      { dir: 'open',  beats: 0.5, right: [76],         left: [],       expr: 0.98, artic: 0.68, tip: 'Mi5' },
-      { dir: 'open',  beats: 1,   right: [79, 67],     left: [40, 52], expr: 1.00, artic: 0.78, tip: '¡Sol4+Sol5! (Estallido)' },
+      // === INTRO VAMP (Bars 1-2: Bb5 · 173 BPM) ===
+      { dir: 'open',  beats: 1,   right: [65, 70],     left: [46, 53], expr: 0.94, artic: 0.72, tip: 'Intro Mundial (Bb5) · Fa4+Sib4 + Sib2/Fa3' },
+      { dir: 'open',  beats: 1,   right: [70, 77],     left: [46],     expr: 0.96, artic: 0.72, tip: 'Sib4+Fa5' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [53],     expr: 0.90, artic: 0.70, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.94, artic: 0.70, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [46],     expr: 0.98, artic: 0.72, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.92, artic: 0.70, tip: 'Do5' },
+      { dir: 'open',  beats: 1,   right: [70, 77],     left: [46, 53], expr: 0.96, artic: 0.74, tip: 'Sib4+Fa5' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.92, artic: 0.70, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [46],     expr: 0.92, artic: 0.70, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [],       expr: 0.90, artic: 0.70, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [53],     expr: 0.95, artic: 0.72, tip: 'Do5' },
+      { dir: 'open',  beats: 1,   right: [70, 65],     left: [46],     expr: 0.94, artic: 0.72, tip: 'Fa4+Sib4' },
 
-      // === TEMA DE CAMPEÓN (Kanto / World Champion Final) ===
-      { dir: 'close', beats: 1.5, right: [76, 64],     left: [40, 52], expr: 1.00, artic: 0.85, tip: 'Cerrando · ¡Mi4+Mi5! (Tema Campeón)' },
-      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.94, artic: 0.75, tip: 'Re5' },
-      { dir: 'close', beats: 0.5, right: [72],         left: [48],     expr: 0.96, artic: 0.75, tip: 'Do5 + Do3' },
-      { dir: 'close', beats: 0.5, right: [71],         left: [],       expr: 0.94, artic: 0.75, tip: 'Si4' },
-      { dir: 'close', beats: 1,   right: [69, 76],     left: [45, 52], expr: 0.98, artic: 0.82, tip: 'La4+Mi5 (Am)' },
+      // === INTRO VAMP (Bars 3-4: C5 · Cerrando) ===
+      { dir: 'close', beats: 1,   right: [67, 72],     left: [48, 55], expr: 0.96, artic: 0.72, tip: 'Cerrando (C5) · Sol4+Do5 + Do3/Sol3' },
+      { dir: 'close', beats: 1,   right: [72, 79],     left: [48],     expr: 0.98, artic: 0.72, tip: 'Do5+Sol5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [55],     expr: 0.94, artic: 0.70, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [],       expr: 0.94, artic: 0.70, tip: 'Si4' },
+      { dir: 'close', beats: 0.5, right: [79],         left: [48],     expr: 1.00, artic: 0.72, tip: 'Sol5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.94, artic: 0.70, tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [67, 72],     left: [48, 55], expr: 0.98, artic: 0.74, tip: 'Sol4+Do5' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [],       expr: 0.94, artic: 0.70, tip: 'Si4' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [48],     expr: 0.96, artic: 0.70, tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [74, 79],     left: [55],     expr: 1.00, artic: 0.76, tip: 'Re5+Sol5' },
+      { dir: 'close', beats: 1,   right: [72, 79],     left: [48],     expr: 1.00, artic: 0.76, tip: 'Do5+Sol5 (subida!)' },
 
-      { dir: 'open',  beats: 1.5, right: [74, 62],     left: [50, 57], expr: 0.98, artic: 0.85, tip: 'Abriendo · Re4+Re5 (D)' },
-      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.92, artic: 0.75, tip: 'Do5' },
-      { dir: 'open',  beats: 0.5, right: [71],         left: [47],     expr: 0.94, artic: 0.75, tip: 'Si4' },
-      { dir: 'open',  beats: 0.5, right: [69],         left: [],       expr: 0.92, artic: 0.75, tip: 'La4' },
-      { dir: 'open',  beats: 1,   right: [67, 74],     left: [43, 55], expr: 0.98, artic: 0.82, tip: 'Sol4+Re5 (G)' },
+      // === FANFARRIA ASCENDENTE (Bars 5-8: Db -> Eb -> F -> G x2) ===
+      { dir: 'open',  beats: 1.5, right: [73, 80],     left: [49, 56], expr: 1.00, artic: 0.78, tip: 'Abriendo · ¡Golpe Db5! Do#5+Lab5' },
+      { dir: 'open',  beats: 1.5, right: [75, 82],     left: [51, 58], expr: 1.00, artic: 0.78, tip: '¡Golpe Eb5! Mib5+Sib5' },
+      { dir: 'open',  beats: 1.5, right: [77, 84],     left: [53, 60], expr: 1.00, artic: 0.80, tip: '¡Golpe F5! Fa5+Do6' },
+      { dir: 'open',  beats: 1.5, right: [74, 79],     left: [43, 55], expr: 1.00, artic: 0.80, tip: '¡Golpe G5! Re5+Sol5' },
 
-      // === PUENTE CROMÁTICO DE ALTA TENSIÓN (C -> D -> B7 -> Em) ===
-      { dir: 'close', beats: 0.5, right: [72],         left: [48, 55], expr: 0.96, artic: 0.72, tip: 'Cerrando · Do5 (C)' },
-      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.98, artic: 0.72, tip: 'Re5' },
-      { dir: 'close', beats: 0.5, right: [76],         left: [52],     expr: 1.00, artic: 0.72, tip: 'Mi5' },
-      { dir: 'close', beats: 0.5, right: [78],         left: [54],     expr: 1.00, artic: 0.72, tip: 'Fa#5 (D)' },
-      { dir: 'close', beats: 1,   right: [79, 83],     left: [40, 55], expr: 1.00, artic: 0.82, tip: '¡Sol5+Si5! (Em)' },
-      { dir: 'close', beats: 1,   right: [78, 81],     left: [47, 54], expr: 1.00, artic: 0.82, tip: 'Fa#5+La5 (B7)' },
+      { dir: 'close', beats: 1.5, right: [73, 80],     left: [49, 56], expr: 1.00, artic: 0.78, tip: 'Cerrando · ¡Db5 otra vez!' },
+      { dir: 'close', beats: 1.5, right: [75, 82],     left: [51, 58], expr: 1.00, artic: 0.78, tip: '¡Eb5!' },
+      { dir: 'close', beats: 1.5, right: [77, 84],     left: [53, 60], expr: 1.00, artic: 0.80, tip: '¡F5!' },
+      { dir: 'close', beats: 1.5, right: [74, 79],     left: [43, 55], expr: 1.00, artic: 0.80, tip: '¡G5!' },
 
-      { dir: 'open',  beats: 0.5, right: [79],         left: [40],     expr: 0.98, artic: 0.70, tip: 'Abriendo · Sol5' },
-      { dir: 'open',  beats: 0.5, right: [78],         left: [47],     expr: 0.96, artic: 0.70, tip: 'Fa#5' },
-      { dir: 'open',  beats: 0.5, right: [75],         left: [54],     expr: 0.98, artic: 0.70, tip: 'Mib5 (sensible B7)' },
-      { dir: 'open',  beats: 0.5, right: [78],         left: [47],     expr: 0.98, artic: 0.70, tip: 'Fa#5' },
-      { dir: 'close', beats: 2,   right: [76, 71, 64], left: [40, 52], expr: 1.00, artic: 0.86, tip: '¡Mi menor! (Reinicia el Mundial)' },
+      // === SUBIDA ÉPICA (Bars 9-12: Ab -> Bb -> C -> G -> Ab -> Bb -> C -> F#) ===
+      { dir: 'open',  beats: 1.5, right: [68, 75],     left: [44, 56], expr: 0.98, artic: 0.80, tip: 'Abriendo · Lab4+Mib5 (Ab)' },
+      { dir: 'open',  beats: 1.5, right: [70, 77],     left: [46, 58], expr: 0.98, artic: 0.80, tip: 'Sib4+Fa5 (Bb)' },
+      { dir: 'open',  beats: 1.5, right: [72, 79],     left: [48, 55], expr: 1.00, artic: 0.80, tip: 'Do5+Sol5 (C)' },
+      { dir: 'open',  beats: 1.5, right: [74, 79],     left: [43, 55], expr: 0.98, artic: 0.80, tip: 'Re5+Sol5 (G)' },
+
+      { dir: 'close', beats: 1.5, right: [68, 75],     left: [44, 56], expr: 0.98, artic: 0.80, tip: 'Cerrando · Ab' },
+      { dir: 'close', beats: 1.5, right: [70, 77],     left: [46, 58], expr: 0.98, artic: 0.80, tip: 'Bb' },
+      { dir: 'close', beats: 1.5, right: [72, 79],     left: [48, 55], expr: 1.00, artic: 0.80, tip: 'C' },
+      { dir: 'close', beats: 1.5, right: [73, 78],     left: [42, 54], expr: 1.00, artic: 0.84, tip: '¡Pivote F#5! Do#5+Fa#5' },
+
+      // === PRE-ESTRIBILLO DESCENDENTE (Bars 13-21: F# -> F -> Eb -> Db -> Bb -> C Major!) ===
+      { dir: 'open',  beats: 1,   right: [73, 78],     left: [42, 54], expr: 0.98, artic: 0.82, tip: 'Abriendo (Pre-Coro) · F#5' },
+      { dir: 'open',  beats: 1,   right: [80, 73],     left: [54],     expr: 1.00, artic: 0.82, tip: 'Do#5+Lab5' },
+      { dir: 'open',  beats: 2,   right: [72, 77],     left: [41, 53], expr: 0.98, artic: 0.84, tip: 'F5 · Do5+Fa5' },
+      { dir: 'open',  beats: 2,   right: [70, 75],     left: [51, 58], expr: 0.98, artic: 0.84, tip: 'Eb5 · Sib4+Mib5' },
+
+      { dir: 'close', beats: 1,   right: [68, 73],     left: [49, 56], expr: 0.98, artic: 0.82, tip: 'Cerrando · Db5 (Lab4+Do#5)' },
+      { dir: 'close', beats: 1,   right: [70, 77],     left: [46, 53], expr: 0.98, artic: 0.82, tip: 'Bb5 (Sib4+Fa5)' },
+      { dir: 'close', beats: 1,   right: [68, 73],     left: [49, 56], expr: 0.98, artic: 0.82, tip: 'Db5' },
+      { dir: 'close', beats: 1,   right: [72, 79],     left: [48, 55], expr: 1.00, artic: 0.86, tip: 'C5 (Do5+Sol5)' },
+      { dir: 'close', beats: 2,   right: [72, 76, 79], left: [48, 55], expr: 1.00, swell: 0.85, artic: 0.90, tip: '¡Explosión C Mayor! Do5+Mi5+Sol5' },
+
+      // === TEMA PRINCIPAL WORLD CHAMPION FINAL (Bars 22-25: C -> B -> Bb -> G -> F# -> G) ===
+      { dir: 'open',  beats: 1.5, right: [72, 79],     left: [48, 55], expr: 1.00, artic: 0.78, tip: '¡TEMA FINAL! · C5 (Do5+Sol5)' },
+      { dir: 'open',  beats: 1.5, right: [71, 78],     left: [47, 54], expr: 1.00, artic: 0.78, tip: '¡B5! Si4+Fa#5 (bajada cromática)' },
+      { dir: 'open',  beats: 1.5, right: [70, 77],     left: [46, 53], expr: 1.00, artic: 0.78, tip: '¡Bb5! Sib4+Fa5' },
+      { dir: 'open',  beats: 1.5, right: [67, 74, 79], left: [43, 50], expr: 1.00, artic: 0.80, tip: '¡G5! Sol4+Re5+Sol5' },
+      { dir: 'open',  beats: 1,   right: [66, 73],     left: [42, 54], expr: 1.00, artic: 0.76, tip: '¡Corte F#5! Fa#4+Do#5' },
+      { dir: 'open',  beats: 1.5, right: [67, 74, 79], left: [43, 50], expr: 1.00, artic: 0.82, tip: '¡Rebote G5!' },
+
+      // Riff veloz de enlace (Bar 25: G4 - A4 - Bb4 - C5 - D5 - G4)
+      { dir: 'close', beats: 0.5, right: [67],         left: [50],     expr: 0.94, artic: 0.72, tip: 'Cerrando · Riff Sol4' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [],       expr: 0.94, artic: 0.72, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [70],         left: [46],     expr: 0.96, artic: 0.72, tip: 'Sib4' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.96, artic: 0.72, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [50],     expr: 0.98, artic: 0.72, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [67],         left: [],       expr: 0.96, artic: 0.72, tip: 'Sol4' },
+
+      // === TEMA PRINCIPAL REPETICIÓN + CLÍMAX FINAL (Bars 26-31) ===
+      { dir: 'close', beats: 1.5, right: [72, 79],     left: [48, 55], expr: 1.00, artic: 0.78, tip: '¡C5 otra vez!' },
+      { dir: 'close', beats: 1.5, right: [71, 78],     left: [47, 54], expr: 1.00, artic: 0.78, tip: '¡B5!' },
+      { dir: 'close', beats: 1.5, right: [70, 77],     left: [46, 53], expr: 1.00, artic: 0.78, tip: '¡Bb5!' },
+      { dir: 'close', beats: 1.5, right: [67, 74, 79], left: [43, 50], expr: 1.00, artic: 0.80, tip: '¡G5!' },
+      { dir: 'close', beats: 1,   right: [66, 73],     left: [42, 54], expr: 1.00, artic: 0.76, tip: '¡F#5!' },
+      { dir: 'close', beats: 1.5, right: [67, 74, 79], left: [43, 50], expr: 1.00, artic: 0.82, tip: '¡G5!' },
+
+      // Remate B -> C -> Bb -> Db -> Bb -> C (reinicia el loop perfecto!)
+      { dir: 'open',  beats: 1,   right: [71, 78],     left: [47, 54], expr: 1.00, artic: 0.78, tip: 'Abriendo · B5' },
+      { dir: 'open',  beats: 1.5, right: [72, 79],     left: [48, 55], expr: 1.00, artic: 0.82, tip: '¡C5!' },
+      { dir: 'open',  beats: 1,   right: [70, 77],     left: [46, 53], expr: 0.98, artic: 0.78, tip: 'Bb5' },
+      { dir: 'open',  beats: 1,   right: [73, 80],     left: [49, 56], expr: 1.00, artic: 0.78, tip: 'Db5' },
+      { dir: 'open',  beats: 1,   right: [70, 77],     left: [46, 53], expr: 0.98, artic: 0.78, tip: 'Bb5' },
+      { dir: 'close', beats: 2,   right: [72, 76, 79], left: [48, 55], expr: 1.00, artic: 0.88, tip: '¡C Mayor Final Mundial! (Loop)' },
     ],
   },
 };
