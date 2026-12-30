@@ -640,6 +640,60 @@ export const TUTORIAL_SCORES = {
       { dir: 'close', beats: 1,   right: [69, 73],     left: [45, 55], expr: 1.00, artic: 0.90, tip: 'Cadencia al órgano — ¡repite sin pausa!' },
     ],
   },
+
+  banjo_gruntilda_final: {
+    title: '14. Banjo-Kazooie · Final Battle (Gruntilda)',
+    subtitle: 'Grant Kirkhope · Oompah frenético, tritonos y escala menor armónica en Dm (Loop)',
+    bpm: 164,
+    timeSig: '4/4',
+    steps: [
+      // === FANFARRIA DE JEFE FINAL (Dm -> A7) ===
+      { dir: 'open',  beats: 1,   right: [62, 74],     left: [38, 50], expr: 0.96, artic: 0.72, tip: 'Fanfarria Gruntilda · Octava Re4+Re5 marcato' },
+      { dir: 'open',  beats: 0.5, right: [65],         left: [57],     expr: 0.88, artic: 0.70, tip: 'Fa4' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [],       expr: 0.92, artic: 0.70, tip: 'La4' },
+      { dir: 'open',  beats: 1,   right: [70, 76],     left: [46, 58], expr: 0.98, artic: 0.76, tip: 'Tritono villano Sib4+Mi5 sobre Sib2' },
+      { dir: 'open',  beats: 1,   right: [73, 69],     left: [45, 55], expr: 0.98, artic: 0.80, tip: 'La4+Do#5 (A7)' },
+
+      // === RITMO "OOMPAH" FRENÉTICO DE KIRKHOPE (Dm - Bb - A7) ===
+      { dir: 'close', beats: 0.5, right: [62],         left: [38],     expr: 0.90, artic: 0.65, tip: 'Cerrando (Oompah!) · Re4 + Re2' },
+      { dir: 'close', beats: 0.5, right: [65, 69],     left: [57],     expr: 0.86, artic: 0.60, tip: 'Acorde Dm staccato' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [45],     expr: 0.92, artic: 0.65, tip: 'Re5 + La2' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [57],     expr: 0.90, artic: 0.65, tip: 'Do#5 (menor armónica)' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [38],     expr: 0.94, artic: 0.65, tip: 'Re5 + Re2' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [53],     expr: 0.94, artic: 0.65, tip: 'Fa5 + Fa3' },
+      { dir: 'close', beats: 0.5, right: [76],         left: [45],     expr: 0.90, artic: 0.65, tip: 'Mi5' },
+      { dir: 'close', beats: 0.5, right: [73],         left: [55],     expr: 0.92, artic: 0.65, tip: 'Do#5' },
+
+      { dir: 'open',  beats: 0.5, right: [74],         left: [46],     expr: 0.92, artic: 0.65, tip: 'Abriendo · Re5 + Sib2 (Bb)' },
+      { dir: 'open',  beats: 0.5, right: [70, 74],     left: [58],     expr: 0.88, artic: 0.60, tip: 'Acorde Bb staccato' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [53],     expr: 0.95, artic: 0.65, tip: 'Sol5' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 0.94, artic: 0.65, tip: 'Fa#5 (cromatismo Kirkhope!)' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [43],     expr: 0.96, artic: 0.65, tip: 'Sol5 + Sol2 (Gm)' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [52],     expr: 0.92, artic: 0.65, tip: 'Mi5' },
+      { dir: 'open',  beats: 0.5, right: [73],         left: [45],     expr: 0.94, artic: 0.65, tip: 'Do#5 + La2 (A7)' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [55],     expr: 0.90, artic: 0.65, tip: 'La4' },
+
+      // === SECCIÓN B: MODULACIÓN DRAMÁTICA A FA MENOR / LAB (Estilo Torre) ===
+      { dir: 'close', beats: 0.5, right: [77],         left: [41],     expr: 0.94, artic: 0.68, tip: 'Cerrando (Modulación Fm!) · Fa5 + Fa2' },
+      { dir: 'close', beats: 0.5, right: [72, 75],     left: [53],     expr: 0.88, artic: 0.60, tip: 'Do5+Mib5 (Fm)' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [48],     expr: 0.96, artic: 0.68, tip: 'Lab5 + Do3' },
+      { dir: 'close', beats: 0.5, right: [79],         left: [],       expr: 0.94, artic: 0.68, tip: 'Sol5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [44],     expr: 0.95, artic: 0.68, tip: 'Fa5 + Lab2 (Ab)' },
+      { dir: 'close', beats: 0.5, right: [75],         left: [56],     expr: 0.92, artic: 0.68, tip: 'Mib5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [43],     expr: 0.96, artic: 0.68, tip: 'Re5 + Sol2 (G7)' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [55],     expr: 0.94, artic: 0.68, tip: 'Si4' },
+
+      // === CLÍMAX CROMÁTICO DE REGRESO A Dm (A7b9 -> Dm) ===
+      { dir: 'open',  beats: 0.5, right: [72],         left: [48],     expr: 0.90, artic: 0.72, tip: 'Abriendo · Escalada cromática: Do5' },
+      { dir: 'open',  beats: 0.5, right: [73],         left: [49],     expr: 0.92, artic: 0.72, tip: 'Do#5 + Do#3' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [50],     expr: 0.94, artic: 0.72, tip: 'Re5 + Re3' },
+      { dir: 'open',  beats: 0.5, right: [75],         left: [51],     expr: 0.96, artic: 0.72, tip: 'Mib5 + Mib3' },
+      { dir: 'open',  beats: 0.5, right: [76],         left: [52],     expr: 0.98, artic: 0.72, tip: 'Mi5 + Mi3' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [53],     expr: 0.98, artic: 0.72, tip: 'Fa5 + Fa3' },
+      { dir: 'close', beats: 1,   right: [73, 79, 82], left: [45, 55], expr: 1.00, artic: 0.75, tip: 'Cerrando · ¡BOMBA A7b9! (Do#5+Sol5+Sib5)' },
+      { dir: 'close', beats: 1.5, right: [62, 69, 74], left: [38, 50], expr: 1.00, artic: 0.85, tip: '¡GOLPE FINAL Dm! (Vuelve al loop)' },
+    ],
+  },
 };
 
 /**
