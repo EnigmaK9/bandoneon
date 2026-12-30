@@ -17,7 +17,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=10';
+} from './tutorial.js?v=11';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -29,12 +29,12 @@ const state = {
   initializing: false,
   closing: false, // false = Abriendo, true = Cerrando
   autoBellows: true,
-  bellowsPressure: 0.76,
-  bellowsVisual: 0.76,
+  bellowsPressure: DEFAULT_AUDIO_PRESET.pressure,
+  bellowsVisual: DEFAULT_AUDIO_PRESET.pressure,
   airValve: false,
   latinNotation: true,
   highlightChord: '',
-  engineMode: 0,
+  engineMode: DEFAULT_AUDIO_PRESET.engineMode,
   // Active pressed buttons: buttonId -> { midiNote, channel }
   pressedButtons: new Map(),
   // Active external/demo MIDI notes: `${ch}:${note}` -> count
@@ -1512,7 +1512,7 @@ function connectTabletBridge() {
 
 // Register Service Worker so PC (:8090) and Tablet share the exact same network-first code & WASM cache
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js?v=8').then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=9').then((reg) => reg.update()).catch(() => {});
 }
 
 buildBandoneonSVG();

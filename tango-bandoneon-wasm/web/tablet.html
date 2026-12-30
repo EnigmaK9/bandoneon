@@ -277,14 +277,44 @@
         <input type="file" id="tab-midi-file" accept=".mid,.midi" hidden>
       </label>
       <div class="studio-group">
+        <span class="studio-label">Física</span>
+        <input type="range" id="tab-blend" min="0" max="100" value="24">
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">Zapat.</span>
+        <input type="range" id="tab-mech" min="0" max="100" value="55">
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">Aire</span>
+        <input type="range" id="tab-air" min="0" max="100" value="45">
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">La4</span>
+        <input type="range" id="tab-tuning" min="438" max="446" step="1" value="442">
+        <output id="tab-tuning-out" style="color:var(--brass-bright);min-width:42px;">442Hz</output>
+      </div>
+      <div class="studio-group">
         <span class="studio-label">Reverb</span>
         <input type="range" id="tab-reverb" min="0" max="100" value="24">
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">Sala</span>
+        <input type="range" id="tab-rev-size" min="0" max="100" value="48">
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">Estéreo</span>
+        <input type="range" id="tab-stereo" min="0" max="100" value="78">
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">Comp</span>
+        <input type="range" id="tab-comp" min="0" max="100" value="35">
       </div>
       <div class="studio-group">
         <span class="studio-label">Vol</span>
         <input type="range" id="tab-gain" min="20" max="150" value="108">
       </div>
-      <button type="button" id="btn-tab-mirror" class="tbtn" title="Enviar toques manuales también al navegador de la PC">📡 Espejo PC: OFF</button>
+      <button type="button" id="btn-tab-midi" class="tbtn">🎹 Web MIDI</button>
+      <button type="button" id="btn-tab-mirror" class="tbtn" title="Sincronizar toques y controles también al navegador de la PC">📡 Espejo PC: OFF</button>
       <a href="3d.html" class="tbtn">🧊 3D</a>
       <a href="index.html" class="tbtn">🖥️ Vista PC</a>
     </section>
@@ -329,7 +359,7 @@
       TROILO_WAV_ZONES,
       midiToName,
       midiToPitchClass,
-    } from './layout.js?v=10';
+    } from './layout.js?v=11';
     import {
       DEFAULT_AUDIO_PRESET,
       DEFAULT_SCORE_KEY,
@@ -337,7 +367,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=10';
+    } from './tutorial.js?v=11';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -369,8 +399,17 @@
     const tabChordSel = document.getElementById('tab-chord-sel');
     const btnTabNotation = document.getElementById('btn-tab-notation');
     const tabMidiFile = document.getElementById('tab-midi-file');
+    const tabBlend = document.getElementById('tab-blend');
+    const tabMech = document.getElementById('tab-mech');
+    const tabAir = document.getElementById('tab-air');
+    const tabTuning = document.getElementById('tab-tuning');
+    const tabTuningOut = document.getElementById('tab-tuning-out');
     const tabReverb = document.getElementById('tab-reverb');
+    const tabRevSize = document.getElementById('tab-rev-size');
+    const tabStereo = document.getElementById('tab-stereo');
+    const tabComp = document.getElementById('tab-comp');
     const tabGain = document.getElementById('tab-gain');
+    const btnTabMidi = document.getElementById('btn-tab-midi');
     const btnTabMirror = document.getElementById('btn-tab-mirror');
 
     const state = {
@@ -383,7 +422,14 @@
       pressure: DEFAULT_AUDIO_PRESET.pressure,
       latin: true,
       engineMode: DEFAULT_AUDIO_PRESET.engineMode,
+      pmBlend: DEFAULT_AUDIO_PRESET.pmBlend,
+      mechanicsLevel: DEFAULT_AUDIO_PRESET.mechanicsLevel,
+      airLevel: DEFAULT_AUDIO_PRESET.airLevel,
+      referenceHz: DEFAULT_AUDIO_PRESET.referenceHz,
+      stereoWidth: DEFAULT_AUDIO_PRESET.stereoWidth,
+      comp: DEFAULT_AUDIO_PRESET.comp,
       reverbMix: DEFAULT_AUDIO_PRESET.reverbMix,
+      reverbSize: DEFAULT_AUDIO_PRESET.reverbSize,
       masterGain: DEFAULT_AUDIO_PRESET.masterGain,
       highlightChord: '',
       mirrorToPc: false,
@@ -491,18 +537,18 @@
       postWasm({ type: 'engine-mode', mode: state.engineMode });
       postWasm({ type: 'bellows-direction', closing: state.closing });
       postWasm({ type: 'bellows-pressure', pressure: state.pressure });
-      postWasm({ type: 'pm-blend', blend: DEFAULT_AUDIO_PRESET.pmBlend });
-      postWasm({ type: 'mechanics-level', level: DEFAULT_AUDIO_PRESET.mechanicsLevel });
-      postWasm({ type: 'air-level', level: DEFAULT_AUDIO_PRESET.airLevel });
-      postWasm({ type: 'reference-hz', hz: DEFAULT_AUDIO_PRESET.referenceHz });
-      postWasm({ type: 'stereo-width', width: DEFAULT_AUDIO_PRESET.stereoWidth });
+      postWasm({ type: 'pm-blend', blend: state.pmBlend });
+      postWasm({ type: 'mechanics-level', level: state.mechanicsLevel });
+      postWasm({ type: 'air-level', level: state.airLevel });
+      postWasm({ type: 'reference-hz', hz: state.referenceHz });
+      postWasm({ type: 'stereo-width', width: state.stereoWidth });
       postWasm({ type: 'master-gain', gain: state.masterGain });
       postWasm({
         type: 'post-params',
         enabled: true,
-        comp: DEFAULT_AUDIO_PRESET.comp,
+        comp: state.comp,
         reverbMix: state.reverbMix,
-        reverbSize: DEFAULT_AUDIO_PRESET.reverbSize,
+        reverbSize: state.reverbSize,
         spatial: DEFAULT_AUDIO_PRESET.spatial,
       });
     }
@@ -892,21 +938,25 @@
       state.tutScoreKey = tabScoreSel.value;
       stopLocalTutorial();
       refreshStaff(-1);
+      if (state.mirrorToPc) sendRemoteQuiet({ type: 'tut_select', key: state.tutScoreKey });
     });
 
     btnTabPlay.addEventListener('click', () => {
       if (state.tutMode === 'play') stopLocalTutorial();
       else startLocalPlay();
+      if (state.mirrorToPc) sendRemoteQuiet({ type: 'tut_play', key: state.tutScoreKey });
     });
 
     btnTabLoop.addEventListener('click', () => {
       state.tutLoop = !state.tutLoop;
       btnTabLoop.classList.toggle('active', state.tutLoop);
+      if (state.mirrorToPc) sendRemoteQuiet({ type: 'tut_loop', loop: state.tutLoop });
     });
 
     btnTabPractice.addEventListener('click', () => {
       if (state.tutMode === 'practice') stopLocalTutorial();
       else startLocalPractice();
+      if (state.mirrorToPc) sendRemoteQuiet({ type: 'tut_practice', key: state.tutScoreKey });
     });
 
     btnTabStaff.addEventListener('click', () => {
@@ -957,14 +1007,73 @@
       }
     });
 
+    tabBlend.addEventListener('input', () => {
+      state.pmBlend = Number(tabBlend.value) / 100;
+      postWasm({ type: 'pm-blend', blend: state.pmBlend });
+    });
+
+    tabMech.addEventListener('input', () => {
+      state.mechanicsLevel = Number(tabMech.value) / 100;
+      postWasm({ type: 'mechanics-level', level: state.mechanicsLevel });
+    });
+
+    tabAir.addEventListener('input', () => {
+      state.airLevel = Number(tabAir.value) / 100;
+      postWasm({ type: 'air-level', level: state.airLevel });
+    });
+
+    tabTuning.addEventListener('input', () => {
+      state.referenceHz = Number(tabTuning.value);
+      tabTuningOut.textContent = `${state.referenceHz}Hz`;
+      postWasm({ type: 'reference-hz', hz: state.referenceHz });
+    });
+
     tabReverb.addEventListener('input', () => {
       state.reverbMix = Number(tabReverb.value) / 100;
+      syncEngineParams();
+    });
+
+    tabRevSize.addEventListener('input', () => {
+      state.reverbSize = Number(tabRevSize.value) / 100;
+      syncEngineParams();
+    });
+
+    tabStereo.addEventListener('input', () => {
+      state.stereoWidth = Number(tabStereo.value) / 100;
+      postWasm({ type: 'stereo-width', width: state.stereoWidth });
+    });
+
+    tabComp.addEventListener('input', () => {
+      state.comp = Number(tabComp.value) / 100;
       syncEngineParams();
     });
 
     tabGain.addEventListener('input', () => {
       state.masterGain = Number(tabGain.value) / 100;
       postWasm({ type: 'master-gain', gain: state.masterGain });
+    });
+
+    btnTabMidi.addEventListener('click', async () => {
+      await ensureAudio();
+      if (!navigator.requestMIDIAccess) {
+        coachText.textContent = 'Web MIDI no disponible en este navegador';
+        return;
+      }
+      try {
+        const access = await navigator.requestMIDIAccess();
+        let n = 0;
+        for (const input of access.inputs.values()) {
+          input.onmidimessage = (ev) => {
+            const [st, d1 = 0, d2 = 0] = ev.data;
+            sendMidi(st, d1, d2, true);
+          };
+          n++;
+        }
+        btnTabMidi.classList.toggle('active', n > 0);
+        coachText.textContent = n > 0 ? `Web MIDI conectado (${n} entradas)` : 'Web MIDI activo (sin dispositivos)';
+      } catch (err) {
+        coachText.textContent = `Error Web MIDI: ${err.message}`;
+      }
     });
 
     btnTabMirror.addEventListener('click', () => {
@@ -1054,9 +1163,9 @@
       refreshAllButtons();
     });
 
-    // Shared Service Worker (v7 network-first code + offline WASM/soundbanks)
+    // Shared Service Worker (v9 network-first code + offline WASM/soundbanks)
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=8').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=9').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);
