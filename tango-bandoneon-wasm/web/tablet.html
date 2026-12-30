@@ -230,7 +230,7 @@
     <div style="font-size:2.4rem;">🪗</div>
     <strong style="font-size:1.3rem;color:var(--brass-bright);">Bandoneón Argentino Doble A · Rust WebAssembly</strong>
     <span style="color:var(--muted);max-width:540px;font-size:0.95rem;">
-      App homologada con tu PC (:8090) · 4 motores acústicos, 23 partituras completas, cargador .mid, partitura SVG en vivo y modo práctica paso a paso.
+      App homologada con tu PC (:8090) · 4 motores acústicos, 24 partituras completas, cargador .mid, partitura SVG en vivo y modo práctica paso a paso.
     </span>
     <button type="button" id="btn-unlock-audio" class="unlock-btn">🔊 Toca aquí para Encender el Bandoneón</button>
   </div>
@@ -329,7 +329,7 @@
       TROILO_WAV_ZONES,
       midiToName,
       midiToPitchClass,
-    } from './layout.js?v=9';
+    } from './layout.js?v=10';
     import {
       DEFAULT_AUDIO_PRESET,
       DEFAULT_SCORE_KEY,
@@ -337,7 +337,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=9';
+    } from './tutorial.js?v=10';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -1056,7 +1056,7 @@
 
     // Shared Service Worker (v7 network-first code + offline WASM/soundbanks)
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=7').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=8').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);

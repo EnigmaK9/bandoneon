@@ -34,7 +34,7 @@ function midiToStaffInfo(midi) {
   return { absStep, acc: info.acc };
 }
 
-export const DEFAULT_SCORE_KEY = 'zelda_kotake_koume';
+export const DEFAULT_SCORE_KEY = 'mgs_main_theme';
 export const DEFAULT_TEMPO_PCT = 100;
 export const DEFAULT_AUDIO_PRESET = {
   engineMode: 0,
@@ -1870,6 +1870,188 @@ export const TUTORIAL_SCORES = {
       { dir: 'close', beats: 1,   right: [76, 64],     left: [50],     expr: 0.98, artic: 0.80, tip: 'Mi4+Mi5' },
       { dir: 'close', beats: 0.5, right: [81],         left: [52],     expr: 1.00, artic: 0.78, tip: 'La5' },
       { dir: 'close', beats: 1.5, right: [84, 72],     left: [52],     expr: 1.00, swell: 0.82, artic: 0.88, tip: '¡Do5+Do6! (Reinicia Kotake & Koume en Loop)' },
+    ],
+  },
+
+  mgs_main_theme: {
+    title: 'Metal Gear Solid',
+    subtitle: 'Tappy Iwase · Tema Principal Completo (90 compases · 136 BPM) de youtu.be/o7slVN3z6g8 · Sol menor (Intro + Tema + Espionaje + Gran Final)',
+    bpm: 136,
+    timeSig: '4/4',
+    steps: [
+      // ============================================================
+      // INTRO PULSO TÁCTICO EN SOL MENOR (Bars 1–10 · G2 pedal)
+      // ============================================================
+      { dir: 'open',  beats: 1,   right: [74, 62],     left: [43],     expr: 0.84, artic: 0.82, tip: 'Intro Metal Gear Solid · Re4+Re5 + Sol2 (Gm)' },
+      { dir: 'open',  beats: 1,   right: [81, 74],     left: [55],     expr: 0.90, artic: 0.84, tip: 'Re5+La5' },
+      { dir: 'open',  beats: 1,   right: [75, 70],     left: [43],     expr: 0.88, artic: 0.82, tip: 'Sib4+Mib5' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [48],     expr: 0.84, artic: 0.78, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.86, artic: 0.78, tip: 'Do5' },
+
+      { dir: 'open',  beats: 1,   right: [67, 74],     left: [43, 55], expr: 0.90, artic: 0.82, tip: 'Sol4+Re5 (Gm)' },
+      { dir: 'open',  beats: 1,   right: [69, 66],     left: [42],     expr: 0.88, artic: 0.80, tip: 'Fa#4+La4 + Fa#2 (D7/F#)' },
+      { dir: 'open',  beats: 1,   right: [67, 70],     left: [43],     expr: 0.86, artic: 0.78, tip: 'Sol4+Sib4 (Gm)' },
+      { dir: 'open',  beats: 1,   right: [68, 62],     left: [43],     expr: 0.88, artic: 0.78, tip: 'Re4+Lab4 (tensión espionaje)' },
+
+      { dir: 'close', beats: 1,   right: [74, 81],     left: [43],     expr: 0.92, artic: 0.82, tip: 'Cerrando · Re5+La5' },
+      { dir: 'close', beats: 0.5, right: [75],         left: [43],     expr: 0.90, artic: 0.78, tip: 'Mib5' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 0.88, artic: 0.78, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [43],     expr: 0.88, artic: 0.78, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [70],         left: [],       expr: 0.86, artic: 0.78, tip: 'Sib4' },
+      { dir: 'close', beats: 0.5, right: [70],         left: [44],     expr: 0.90, artic: 0.80, tip: 'Anacrusa · Sib4' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.94, artic: 0.80, tip: 'Do5 → ¡Tema Principal!' },
+
+      // ============================================================
+      // SECCIÓN A1: EL TEMA ICÓNICO DE METAL GEAR SOLID (Bars 11–18 · Gm)
+      // ============================================================
+      { dir: 'open',  beats: 2,   right: [74, 62],     left: [43, 50], expr: 0.98, swell: 0.84, artic: 0.90, tip: '¡TEMA MGS! · Re4+Re5 sobre Sol menor' },
+      { dir: 'open',  beats: 1,   right: [79, 74],     left: [43, 55], expr: 1.00, artic: 0.86, tip: 'Re5+Sol5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [50],     expr: 0.96, artic: 0.80, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 0.94, artic: 0.80, tip: 'Re5' },
+
+      { dir: 'open',  beats: 1,   right: [70, 82],     left: [43, 55], expr: 0.96, artic: 0.84, tip: 'Sib4+Sib5' },
+      { dir: 'open',  beats: 1,   right: [72, 79],     left: [48, 55], expr: 0.96, artic: 0.84, tip: 'Do5+Sol5' },
+      { dir: 'open',  beats: 1,   right: [74, 79],     left: [43, 50], expr: 0.98, artic: 0.86, tip: 'Re5+Sol5' },
+      { dir: 'open',  beats: 1,   right: [70, 74],     left: [43],     expr: 0.94, artic: 0.84, tip: 'Sib4+Re5' },
+
+      { dir: 'close', beats: 1.5, right: [70, 74],     left: [46, 51], expr: 0.96, artic: 0.86, tip: 'Cerrando · Sib4+Re5 (Eb/Bb)' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [],       expr: 0.92, artic: 0.80, tip: 'La4' },
+      { dir: 'close', beats: 0.5, right: [70],         left: [43],     expr: 0.94, artic: 0.80, tip: 'Sib4' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.96, artic: 0.80, tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [70, 79],     left: [43, 55], expr: 0.98, artic: 0.86, tip: 'Sib4+Sol5' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [44],     expr: 0.96, artic: 0.80, tip: 'Fa5' },
+      { dir: 'close', beats: 0.5, right: [79],         left: [],       expr: 0.98, artic: 0.80, tip: 'Sol5' },
+
+      { dir: 'open',  beats: 1.5, right: [69, 74],     left: [50, 54], expr: 0.98, artic: 0.86, tip: 'Abriendo (D7) · La4+Re5' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.96, artic: 0.80, tip: 'Sib4' },
+      { dir: 'open',  beats: 1,   right: [69, 74],     left: [50],     expr: 0.96, artic: 0.84, tip: 'La4+Re5' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [43],     expr: 0.92, artic: 0.80, tip: 'Sol4' },
+      { dir: 'open',  beats: 0.5, right: [65],         left: [],       expr: 0.92, artic: 0.80, tip: 'Fa4' },
+      { dir: 'open',  beats: 2,   right: [67, 79],     left: [43, 55], expr: 1.00, swell: 0.78, artic: 0.92, tip: '¡Octava Sol4+Sol5! (Gm)' },
+
+      // ============================================================
+      // SECCIÓN A2: ORQUESTA COMPLETA CON BAJO MÓVIL (Bars 19–27 · Eb→F→D→C)
+      // ============================================================
+      { dir: 'close', beats: 1,   right: [70, 77],     left: [51, 55], expr: 0.96, artic: 0.84, tip: 'Cerrando (Orquesta!) · Sib4+Fa5 + Mib3' },
+      { dir: 'close', beats: 1,   right: [75, 70],     left: [51],     expr: 0.96, artic: 0.84, tip: 'Sib4+Mib5' },
+      { dir: 'close', beats: 1.5, right: [74, 79],     left: [46, 51], expr: 1.00, artic: 0.88, tip: '¡Re5+Sol5! (EbMaj7)' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [53],     expr: 0.98, artic: 0.82, tip: 'Fa5' },
+      { dir: 'close', beats: 1,   right: [74, 70],     left: [51],     expr: 0.98, artic: 0.86, tip: 'Sib4+Re5' },
+      { dir: 'close', beats: 1,   right: [79, 72],     left: [51],     expr: 1.00, artic: 0.86, tip: 'Do5+Sol5' },
+
+      { dir: 'open',  beats: 1.5, right: [70, 74],     left: [39, 43], expr: 0.98, artic: 0.86, tip: 'Abriendo · Sib4+Re5 sobre Mib2' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [41],     expr: 0.94, artic: 0.80, tip: 'La4 + Fa2' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.96, artic: 0.80, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [41],     expr: 0.98, artic: 0.80, tip: 'Do5' },
+      { dir: 'open',  beats: 1,   right: [70, 79],     left: [51],     expr: 1.00, artic: 0.86, tip: 'Sib4+Sol5 (Eb)' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [51],     expr: 0.98, artic: 0.82, tip: 'Fa5' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [],       expr: 1.00, artic: 0.82, tip: 'Sol5' },
+
+      { dir: 'close', beats: 1.5, right: [69, 74],     left: [50, 54], expr: 1.00, artic: 0.86, tip: 'Cerrando · La4+Re5 (D)' },
+      { dir: 'close', beats: 0.5, right: [70],         left: [],       expr: 0.98, artic: 0.82, tip: 'Sib4' },
+      { dir: 'close', beats: 1,   right: [69, 77],     left: [50],     expr: 0.98, artic: 0.84, tip: 'La4+Fa5' },
+      { dir: 'close', beats: 1,   right: [67, 79],     left: [48, 55], expr: 1.00, artic: 0.88, tip: 'Sol4+Sol5 sobre C' },
+      { dir: 'close', beats: 2,   right: [76, 79, 84], left: [48, 55], expr: 1.00, swell: 0.86, artic: 0.92, tip: '¡Florecimiento C Mayor! (Mi5+Sol5+Do6)' },
+
+      // ============================================================
+      // SECCIÓN B: PUENTE HEROICO C → D → G → F#m → Eb → C (Bars 28–39)
+      // ============================================================
+      { dir: 'open',  beats: 1,   right: [76, 84],     left: [48, 55], expr: 1.00, artic: 0.84, tip: 'Sección B (Puente Heroico) · Mi5+Do6 (C)' },
+      { dir: 'open',  beats: 1,   right: [72, 79],     left: [45, 48], expr: 0.98, artic: 0.84, tip: 'Do5+Sol5' },
+      { dir: 'open',  beats: 1,   right: [74, 81],     left: [50],     expr: 1.00, artic: 0.84, tip: 'Re5+La5 (D)' },
+      { dir: 'open',  beats: 1,   right: [74, 79],     left: [43, 55], expr: 1.00, artic: 0.86, tip: 'Re5+Sol5 (G)' },
+
+      { dir: 'open',  beats: 1,   right: [79, 74],     left: [55],     expr: 0.98, artic: 0.82, tip: 'Sol5 (G)' },
+      { dir: 'open',  beats: 1,   right: [81, 74],     left: [50],     expr: 1.00, artic: 0.82, tip: 'La5 (D)' },
+      { dir: 'open',  beats: 0.5, right: [82],         left: [50],     expr: 1.00, artic: 0.78, tip: 'Sib5' },
+      { dir: 'open',  beats: 0.5, right: [81],         left: [],       expr: 0.98, artic: 0.78, tip: 'La5' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [54],     expr: 0.98, artic: 0.78, tip: 'Sol5' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 1.00, artic: 0.80, tip: 'Fa#5 (F#m)' },
+
+      { dir: 'close', beats: 1,   right: [81, 74],     left: [54, 50], expr: 1.00, artic: 0.84, tip: 'Cerrando · Re5+La5' },
+      { dir: 'close', beats: 1,   right: [79, 74],     left: [43, 55], expr: 1.00, artic: 0.84, tip: 'Re5+Sol5' },
+      { dir: 'close', beats: 1,   right: [74, 82],     left: [51],     expr: 1.00, artic: 0.84, tip: 'Re5+Sib5 (Eb)' },
+      { dir: 'close', beats: 1,   right: [72, 84],     left: [48],     expr: 1.00, artic: 0.84, tip: 'Do5+Do6 (C)' },
+      { dir: 'close', beats: 1,   right: [76, 79],     left: [48],     expr: 0.98, artic: 0.84, tip: 'Mi5+Sol5' },
+      { dir: 'close', beats: 1,   right: [72, 79],     left: [48, 55], expr: 0.96, artic: 0.86, tip: 'Do5+Sol5' },
+
+      // ============================================================
+      // SECCIÓN C: INTERLUDIO TÁCTICO / ESPIONAJE (Bars 42–57)
+      // Riff agudo Bb5-C6-G5-C6 / F4-Bb4-D5-F#5-A5 / Bb5-A5-F5-G5
+      // ============================================================
+      { dir: 'open',  beats: 0.5, right: [82],         left: [43],     expr: 0.94, artic: 0.72, tip: 'Sección C (Espionaje!) · Sib5 + Sol2' },
+      { dir: 'open',  beats: 1,   right: [84],         left: [50],     expr: 0.98, artic: 0.74, tip: 'Do6 + Re3' },
+      { dir: 'open',  beats: 0.5, right: [79],         left: [42],     expr: 0.96, artic: 0.72, tip: 'Sol5 + Fa#2' },
+      { dir: 'open',  beats: 1,   right: [84, 80],     left: [43],     expr: 0.98, artic: 0.74, tip: 'Lab5+Do6' },
+      { dir: 'open',  beats: 1,   right: [82, 75],     left: [39, 51], expr: 0.96, artic: 0.74, tip: 'Mib5+Sib5 (Eb)' },
+      { dir: 'open',  beats: 1,   right: [84, 82],     left: [50],     expr: 0.98, artic: 0.76, tip: 'Sib5→Do6' },
+
+      // Arpegio ascendente de espionaje F4-Bb4-D5-F#5-A5 -> Bb5-A5-F5-G5
+      { dir: 'open',  beats: 0.5, right: [65],         left: [40],     expr: 0.92, artic: 0.74, tip: 'Arpegio táctico · Fa4' },
+      { dir: 'open',  beats: 0.5, right: [70],         left: [],       expr: 0.94, artic: 0.74, tip: 'Sib4' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [43],     expr: 0.96, artic: 0.74, tip: 'Re5' },
+      { dir: 'open',  beats: 0.5, right: [78],         left: [],       expr: 0.98, artic: 0.74, tip: 'Fa#5' },
+      { dir: 'open',  beats: 1,   right: [81, 79],     left: [43],     expr: 1.00, artic: 0.78, tip: 'Sol5+La5' },
+      { dir: 'open',  beats: 0.5, right: [82],         left: [50],     expr: 1.00, artic: 0.74, tip: 'Sib5' },
+      { dir: 'open',  beats: 0.5, right: [81],         left: [],       expr: 0.98, artic: 0.74, tip: 'La5' },
+      { dir: 'open',  beats: 0.5, right: [77],         left: [51],     expr: 0.96, artic: 0.74, tip: 'Fa5' },
+      { dir: 'open',  beats: 1.5, right: [79, 74],     left: [43, 51], expr: 0.98, artic: 0.84, tip: 'Re5+Sol5' },
+
+      // Motivo tenso C#5-D5-Bb4-C5-G5 -> A5 sostenido (Bars 52–60)
+      { dir: 'close', beats: 0.5, right: [73],         left: [46],     expr: 0.96, artic: 0.74, tip: 'Cerrando · Do#5' },
+      { dir: 'close', beats: 1,   right: [74, 70],     left: [49],     expr: 0.98, artic: 0.76, tip: 'Sib4+Re5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [43],     expr: 0.96, artic: 0.74, tip: 'Do5' },
+      { dir: 'close', beats: 1,   right: [79, 82],     left: [45],     expr: 1.00, artic: 0.78, tip: 'Sol5+Sib5' },
+      { dir: 'close', beats: 1,   right: [77, 81],     left: [51],     expr: 1.00, artic: 0.80, tip: 'Fa5+La5' },
+      { dir: 'close', beats: 2,   right: [81, 74],     left: [54, 50], expr: 1.00, swell: 0.85, artic: 0.90, tip: '¡Pedal dramático La5+Re5! (D/F#)' },
+
+      // ============================================================
+      // SECCIÓN D: TENSIÓN DRAMÁTICA D → F# → D (Bars 59–67)
+      // ============================================================
+      { dir: 'open',  beats: 1,   right: [79, 81],     left: [50, 42], expr: 1.00, artic: 0.84, tip: 'Abriendo (Tensión D/F#) · Sol5→La5' },
+      { dir: 'open',  beats: 1,   right: [78, 74],     left: [50],     expr: 1.00, artic: 0.84, tip: 'Re5+Fa#5' },
+      { dir: 'open',  beats: 1,   right: [74, 67],     left: [43, 55], expr: 0.98, artic: 0.84, tip: 'Sol4+Re5 (Gm)' },
+      { dir: 'open',  beats: 1,   right: [72, 70],     left: [50],     expr: 0.96, artic: 0.84, tip: 'Sib4+Do5' },
+      { dir: 'open',  beats: 1,   right: [78, 84],     left: [50],     expr: 1.00, artic: 0.86, tip: 'Fa#5+Do6 (D7)' },
+      { dir: 'open',  beats: 1.5, right: [74, 81],     left: [50, 46], expr: 1.00, artic: 0.88, tip: 'Re5+La5' },
+      { dir: 'open',  beats: 1.5, right: [73, 78],     left: [42, 54], expr: 1.00, artic: 0.88, tip: 'Do#5+Fa#5 (F#m)' },
+      { dir: 'open',  beats: 2,   right: [74, 81],     left: [50],     expr: 1.00, swell: 0.88, artic: 0.90, tip: '¡Re5+La5! → ¡GRAN FINAL ORQUESTAL!' },
+
+      // ============================================================
+      // GRAN FINAL ORQUESTAL ÉPICO (Bars 68–89 · Bajada G → F → E → Eb → D → Gm!)
+      // ============================================================
+      // Subida gloriosa G -> D -> B -> E -> D (Bars 76–80)
+      { dir: 'close', beats: 1,   right: [78, 81],     left: [47],     expr: 1.00, artic: 0.84, tip: '¡GRAN FINAL MGS! · Fa#5+La5 + Si2' },
+      { dir: 'close', beats: 1,   right: [74, 81],     left: [47, 51], expr: 1.00, artic: 0.84, tip: 'Re5+La5' },
+      { dir: 'close', beats: 1,   right: [79, 71],     left: [48],     expr: 1.00, artic: 0.84, tip: 'Si4+Sol5 (C)' },
+      { dir: 'close', beats: 1,   right: [76, 81],     left: [50],     expr: 1.00, artic: 0.84, tip: 'Mi5+La5 (D)' },
+      { dir: 'close', beats: 1.5, right: [74, 79],     left: [40],     expr: 1.00, artic: 0.86, tip: 'Re5+Sol5 + Mi2 (Em7)' },
+      { dir: 'close', beats: 0.5, right: [78],         left: [40],     expr: 1.00, artic: 0.82, tip: 'Fa#5' },
+      { dir: 'close', beats: 1,   right: [74, 83],     left: [49],     expr: 1.00, artic: 0.84, tip: 'Re5+Si5' },
+      { dir: 'close', beats: 1,   right: [78, 74],     left: [50],     expr: 1.00, artic: 0.86, tip: 'Re5+Fa#5 (D)' },
+
+      // ¡LA BAJADA ÉPICA DEL BAJO: G2 -> F2 -> E2 -> Eb3 -> D2! (Bars 81–89)
+      { dir: 'open',  beats: 1,   right: [74, 79],     left: [43, 55], expr: 1.00, artic: 0.86, tip: '¡Bajada Épica! Re5+Sol5 sobre Sol2' },
+      { dir: 'open',  beats: 1,   right: [78, 74],     left: [43],     expr: 1.00, artic: 0.84, tip: 'Re5+Fa#5' },
+      { dir: 'open',  beats: 1,   right: [74, 81],     left: [43],     expr: 1.00, artic: 0.86, tip: 'Re5+La5' },
+
+      { dir: 'open',  beats: 1,   right: [74, 79],     left: [41, 53], expr: 1.00, artic: 0.86, tip: 'Re5+Sol5 sobre Fa2' },
+      { dir: 'open',  beats: 1,   right: [79, 74],     left: [41],     expr: 1.00, artic: 0.84, tip: 'Re5+Sol5' },
+      { dir: 'open',  beats: 1,   right: [74, 81],     left: [53],     expr: 1.00, artic: 0.86, tip: 'Re5+La5' },
+
+      { dir: 'close', beats: 1,   right: [72, 84],     left: [40, 52], expr: 1.00, artic: 0.86, tip: 'Cerrando · ¡Do5+Do6 sobre Mi2!' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [40],     expr: 0.98, artic: 0.82, tip: 'Si4' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [],       expr: 0.98, artic: 0.82, tip: 'La4' },
+      { dir: 'close', beats: 1,   right: [79, 67],     left: [40, 52], expr: 1.00, artic: 0.86, tip: 'Sol4+Sol5' },
+
+      { dir: 'close', beats: 1,   right: [79, 74],     left: [51],     expr: 1.00, artic: 0.86, tip: 'Re5+Sol5 sobre Mib3' },
+      { dir: 'close', beats: 1,   right: [77, 79],     left: [51],     expr: 1.00, artic: 0.86, tip: 'Fa5→Sol5' },
+      { dir: 'close', beats: 1,   right: [74, 79],     left: [51],     expr: 1.00, artic: 0.86, tip: 'Re5+Sol5' },
+
+      { dir: 'open',  beats: 1,   right: [74, 78],     left: [38, 50], expr: 1.00, artic: 0.86, tip: 'Abriendo (Cadencia D→Gm!) · Re5+Fa#5 + Re2' },
+      { dir: 'open',  beats: 1,   right: [81, 79],     left: [50],     expr: 1.00, artic: 0.86, tip: 'Sol5+La5' },
+      { dir: 'open',  beats: 1,   right: [74, 72],     left: [38],     expr: 1.00, artic: 0.86, tip: 'Re5→Do5' },
+      { dir: 'open',  beats: 3,   right: [67, 70, 74], left: [43, 50], expr: 1.00, swell: 0.55, artic: 0.95, tip: '¡METAL GEAR SOLID! (Acorde Sol menor final · Loop)' },
     ],
   },
 };

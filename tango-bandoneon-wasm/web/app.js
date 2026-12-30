@@ -17,7 +17,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=9';
+} from './tutorial.js?v=10';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1512,7 +1512,7 @@ function connectTabletBridge() {
 
 // Register Service Worker so PC (:8090) and Tablet share the exact same network-first code & WASM cache
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js?v=7').then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=8').then((reg) => reg.update()).catch(() => {});
 }
 
 buildBandoneonSVG();
