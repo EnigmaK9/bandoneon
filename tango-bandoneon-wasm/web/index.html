@@ -23,7 +23,7 @@
       </div>
       <button type="button" id="btn-power" class="btn btn-primary">Encender Audio</button>
       <button type="button" id="btn-razer-mode" class="btn" aria-pressed="false" title="Activa el mapeo para tu teclado Razer BlackWidow V4 + rueda de volumen como fuelle (se apaga automático al cambiar de ventana o pulsar ESC)">🎹 Modo Razer: OFF</button>
-      <span id="tablet-pill" class="status-pill" title="Conecta tu Huawei MatePad por USB en http://127.0.0.1:8090/tablet.html">📱 Tablet: esperando</span>
+      <a id="tablet-pill" href="tablet.html" class="status-pill" style="text-decoration:none;color:inherit;" title="Abrir vista Táctil / Tablet homologada (o conectar Huawei MatePad en http://127.0.0.1:8090/tablet.html)">📱 Modo Tablet</a>
       <a href="3d.html" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">Modelo 3D</a>
       <button type="button" id="btn-midi" class="btn">Web MIDI</button>
       <button type="button" id="btn-help" class="btn">Teclado / Guía</button>
@@ -219,8 +219,8 @@
             <input type="file" id="input-tut-midi" accept=".mid,.midi" hidden>
           </label>
           <label class="perf-label" for="slider-tut-tempo">Tempo</label>
-          <input type="range" id="slider-tut-tempo" min="40" max="125" value="85" style="width:88px;">
-          <output id="out-tut-tempo" style="font-size:0.78rem;color:var(--brass-bright);min-width:36px;">85%</output>
+          <input type="range" id="slider-tut-tempo" min="40" max="130" value="100" style="width:88px;">
+          <output id="out-tut-tempo" style="font-size:0.78rem;color:var(--brass-bright);min-width:36px;">100%</output>
         </div>
       </div>
 
@@ -351,6 +351,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>

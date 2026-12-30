@@ -10,7 +10,14 @@ import {
   midiToName,
   midiToPitchClass,
 } from './layout.js';
-import { TUTORIAL_SCORES, parseMidiToScore, renderScoreSVG } from './tutorial.js?v=8';
+import {
+  DEFAULT_AUDIO_PRESET,
+  DEFAULT_SCORE_KEY,
+  DEFAULT_TEMPO_PCT,
+  TUTORIAL_SCORES,
+  parseMidiToScore,
+  renderScoreSVG,
+} from './tutorial.js?v=9';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -48,14 +55,14 @@ const state = {
     eventSource: null,
     heldEasyKeys: new Map(), // code -> { ch, note }
   },
-  // Interactive Sheet Music Tutorial state
+  // Interactive Sheet Music Tutorial state (homologated with tablet.html via tutorial.js)
   tutorial: {
-    scoreKey: 'pokemon_cynthia',
+    scoreKey: DEFAULT_SCORE_KEY,
     mode: 'idle', // 'idle' | 'play' | 'practice'
     loop: false,
     stepIndex: 0,
     completedCount: 0,
-    tempoPct: 85,
+    tempoPct: DEFAULT_TEMPO_PCT,
     timers: [],
     targetNotes: new Set(), // `${ch}:${midi}` expected in current step
     hitNotes: new Set(),    // `${ch}:${midi}` pressed during current practice step
@@ -1439,7 +1446,7 @@ function connectTabletBridge() {
               tabletPill.style.color = '#8dffb5';
               pushStateToTablet();
             } else {
-              tabletPill.textContent = '📱 Tablet: esperando';
+              tabletPill.textContent = '📱 Modo Tablet';
               tabletPill.style.borderColor = '';
               tabletPill.style.color = '';
             }
@@ -1501,6 +1508,11 @@ function connectTabletBridge() {
       } catch {}
     };
   } catch {}
+}
+
+// Register Service Worker so PC (:8090) and Tablet share the exact same network-first code & WASM cache
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js?v=7').then((reg) => reg.update()).catch(() => {});
 }
 
 buildBandoneonSVG();

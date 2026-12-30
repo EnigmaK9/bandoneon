@@ -34,6 +34,23 @@ function midiToStaffInfo(midi) {
   return { absStep, acc: info.acc };
 }
 
+export const DEFAULT_SCORE_KEY = 'zelda_kotake_koume';
+export const DEFAULT_TEMPO_PCT = 100;
+export const DEFAULT_AUDIO_PRESET = {
+  engineMode: 0,
+  pressure: 0.78,
+  pmBlend: 0.24,
+  mechanicsLevel: 0.55,
+  airLevel: 0.45,
+  referenceHz: 442,
+  stereoWidth: 0.78,
+  masterGain: 1.08,
+  comp: 0.35,
+  reverbMix: 0.24,
+  reverbSize: 0.48,
+  spatial: 0.65,
+};
+
 /**
  * Curated beginner Argentine Tango & Doble A tutorial scores.
  * Each step: { dir: 'open'|'close', beats: number, right: number[], left: number[], tip?: string }
@@ -1696,6 +1713,163 @@ export const TUTORIAL_SCORES = {
       { dir: 'close', beats: 1,   right: [73, 78],     left: [42, 54], expr: 1.00, artic: 0.76, tip: '¡Corte F#5!' },
       { dir: 'close', beats: 1,   right: [72, 79, 84], left: [48, 55], expr: 1.00, artic: 0.82, tip: '¡Do5+Sol5+Do6!' },
       { dir: 'close', beats: 2,   right: [72, 76, 79], left: [48, 55], expr: 1.00, swell: 0.78, artic: 0.92, tip: '¡CAMPEÓN MUNDIAL! (Acorde C Mayor · Reinicia Loop)' },
+    ],
+  },
+
+  zelda_kotake_koume: {
+    title: "Kotake & Koume's Theme - The Legend of Zelda: Ocarina of Time [V1.0]",
+    subtitle: 'Koji Kondo · Completa (22 compases · 105 BPM) de youtu.be/we59_q-Q6Ek · Frigio Dominante E7b9 / Am (Loop)',
+    bpm: 105,
+    timeSig: '4/4',
+    steps: [
+      // ============================================================
+      // INTRO MISTERIOSO DE LAS BRUJAS GEMELAS (Bars 1–2 · E3 pedal)
+      // ============================================================
+      { dir: 'open',  beats: 0.5, right: [70],         left: [52],     expr: 0.76, artic: 0.82, tip: 'Intro Kotake & Koume · Sib4 + Mi3' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [],       expr: 0.78, artic: 0.82, tip: 'Lab4' },
+      { dir: 'open',  beats: 1,   right: [68, 80],     left: [52],     expr: 0.84, artic: 0.85, tip: 'Octava Lab4+Lab5 (misterio)' },
+      { dir: 'open',  beats: 1,   right: [73, 68],     left: [52],     expr: 0.88, artic: 0.82, tip: 'Lab4+Do#5' },
+      { dir: 'open',  beats: 1,   right: [68, 76],     left: [52],     expr: 0.86, artic: 0.84, tip: 'Lab4+Mi5' },
+
+      { dir: 'close', beats: 0.5, right: [69],         left: [53],     expr: 0.84, artic: 0.80, tip: 'Cerrando · La4 + Fa3' },
+      { dir: 'close', beats: 0.5, right: [81],         left: [],       expr: 0.88, artic: 0.80, tip: 'La5' },
+      { dir: 'close', beats: 1,   right: [69, 81],     left: [53],     expr: 0.90, artic: 0.82, tip: 'Octava La4+La5' },
+      { dir: 'close', beats: 1,   right: [66, 78],     left: [53],     expr: 0.86, artic: 0.80, tip: 'Fa#4+Fa#5' },
+      { dir: 'close', beats: 1,   right: [64, 76],     left: [45],     expr: 0.84, artic: 0.80, tip: 'Mi4+Mi5 + La2' },
+
+      // ============================================================
+      // GROOVE DEL BAJO CAMINANTE (Bars 3–6 · A2 -> B2 -> C3 -> D3 x2)
+      // ============================================================
+      { dir: 'open',  beats: 1,   right: [72, 64],     left: [45],     expr: 0.86, artic: 0.65, tip: 'Groove Brujas · Mi4+Do5 + La2' },
+      { dir: 'open',  beats: 1,   right: [66, 71],     left: [47],     expr: 0.86, artic: 0.65, tip: 'Fa#4+Si4 + Si2' },
+      { dir: 'open',  beats: 1,   right: [67, 72],     left: [48],     expr: 0.88, artic: 0.65, tip: 'Sol4+Do5 + Do3' },
+      { dir: 'open',  beats: 1,   right: [69, 74],     left: [50],     expr: 0.90, artic: 0.68, tip: 'La4+Re5 + Re3' },
+      { dir: 'open',  beats: 1,   right: [65, 74],     left: [38],     expr: 0.88, artic: 0.68, tip: 'Fa4+Re5 + Re2' },
+      { dir: 'open',  beats: 1,   right: [64, 72],     left: [45],     expr: 0.86, artic: 0.68, tip: 'Mi4+Do5 + La2' },
+
+      { dir: 'close', beats: 1,   right: [69, 72],     left: [45],     expr: 0.88, artic: 0.65, tip: 'Cerrando · La4+Do5 + La2' },
+      { dir: 'close', beats: 1,   right: [66, 71],     left: [47],     expr: 0.88, artic: 0.65, tip: 'Fa#4+Si4 + Si2' },
+      { dir: 'close', beats: 1,   right: [67, 72],     left: [48],     expr: 0.90, artic: 0.65, tip: 'Sol4+Do5 + Do3' },
+      { dir: 'close', beats: 1,   right: [69, 74],     left: [50],     expr: 0.92, artic: 0.68, tip: 'La4+Re5 + Re3' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [38],     expr: 0.90, artic: 0.70, tip: 'Anacrusa · La4' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [52],     expr: 0.96, artic: 0.75, tip: 'Do5 → ¡Tema Principal!' },
+
+      // ============================================================
+      // SECCIÓN A: TEMA INCONFUNDIBLE DE KOTAKE & KOUME (Bars 7–10)
+      // Melodía Frigia Dominante: B4-B4-Ab4-B4 -> B4-D5-C5-C5-D5-C5-B4-F4-C5 (x2)
+      // ============================================================
+      // Vuelta 1 (Bars 7–8)
+      { dir: 'open',  beats: 1,   right: [71, 83],     left: [52],     expr: 0.98, artic: 0.76, tip: '¡Tema Kotake & Koume! Si4+Si5 + Mi3' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [47],     expr: 0.94, artic: 0.72, tip: 'Lab4 + Si2 (sabor frigio!)' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.96, artic: 0.72, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [47],     expr: 0.88, artic: 0.70, tip: 'Mi4' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [],       expr: 0.90, artic: 0.70, tip: 'Lab4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [48],     expr: 0.98, artic: 0.74, tip: 'Si4 + Do3' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 1.00, artic: 0.74, tip: 'Re5' },
+
+      { dir: 'close', beats: 1,   right: [72, 84],     left: [48],     expr: 1.00, artic: 0.76, tip: 'Cerrando · Do5+Do6 + Do3' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [50],     expr: 0.98, artic: 0.72, tip: 'Re5 + Re3' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.96, artic: 0.72, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [50],     expr: 0.96, artic: 0.74, tip: 'Si4' },
+      { dir: 'close', beats: 1,   right: [65, 77],     left: [50],     expr: 0.98, artic: 0.78, tip: '¡Fa4+Fa5! (2da aumentada)' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [52],     expr: 0.98, artic: 0.74, tip: 'Do5 + Mi3' },
+
+      // Vuelta 2 (Bars 9–10)
+      { dir: 'open',  beats: 1,   right: [71, 83],     left: [52],     expr: 0.98, artic: 0.76, tip: 'Abriendo (Vuelta 2) · Si4+Si5' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [47],     expr: 0.94, artic: 0.72, tip: 'Lab4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.96, artic: 0.72, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [47],     expr: 0.88, artic: 0.70, tip: 'Mi4' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [],       expr: 0.90, artic: 0.70, tip: 'Lab4' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [48],     expr: 0.98, artic: 0.74, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 1.00, artic: 0.74, tip: 'Re5' },
+
+      { dir: 'close', beats: 1,   right: [72, 84],     left: [48],     expr: 1.00, artic: 0.76, tip: 'Cerrando · Do5+Do6' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [50],     expr: 0.98, artic: 0.72, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [],       expr: 0.96, artic: 0.72, tip: 'Do5' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [50],     expr: 0.96, artic: 0.74, tip: 'Si4' },
+      { dir: 'close', beats: 1,   right: [65, 77],     left: [50],     expr: 0.98, artic: 0.78, tip: 'Fa4+Fa5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [52],     expr: 0.98, artic: 0.74, tip: 'Do5' },
+
+      // ============================================================
+      // SECCIÓN B: MELODÍA JUGUETONA DE LAS BRUJAS (Bars 11–14)
+      // B4-A4-A4-B4-D5-B4-B4-D5 -> D5-B4-A4... (A2->B2->C3->D3->E3)
+      // ============================================================
+      { dir: 'open',  beats: 0.5, right: [71],         left: [45],     expr: 0.96, artic: 0.74, tip: 'Sección B (Brujas juguetonas) · Si4 + La2' },
+      { dir: 'open',  beats: 1,   right: [69, 81],     left: [47],     expr: 0.98, artic: 0.76, tip: 'La4+La5 + Si2' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.96, artic: 0.72, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [47],     expr: 1.00, artic: 0.74, tip: 'Re5' },
+      { dir: 'open',  beats: 1,   right: [71, 83],     left: [48],     expr: 0.98, artic: 0.76, tip: 'Si4+Si5 + Do3' },
+      { dir: 'open',  beats: 0.5, right: [74],         left: [],       expr: 1.00, artic: 0.74, tip: 'Re5' },
+
+      { dir: 'open',  beats: 0.5, right: [74],         left: [48],     expr: 0.98, artic: 0.74, tip: 'Re5 + Do3' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [50],     expr: 0.96, artic: 0.74, tip: 'Si4 + Re3' },
+      { dir: 'open',  beats: 2,   right: [69, 81],     left: [38, 50], expr: 0.98, swell: 0.76, artic: 0.88, tip: 'La4+La5 (suspenso)' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [52],     expr: 0.94, artic: 0.74, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.98, artic: 0.74, tip: 'Do5' },
+
+      { dir: 'close', beats: 0.5, right: [71],         left: [45],     expr: 0.96, artic: 0.74, tip: 'Cerrando · Si4 + La2' },
+      { dir: 'close', beats: 1,   right: [69, 81],     left: [47],     expr: 0.98, artic: 0.76, tip: 'La4+La5 + Si2' },
+      { dir: 'close', beats: 0.5, right: [71],         left: [],       expr: 0.96, artic: 0.72, tip: 'Si4' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [47],     expr: 1.00, artic: 0.74, tip: 'Re5' },
+      { dir: 'close', beats: 1,   right: [71, 83],     left: [48],     expr: 0.98, artic: 0.76, tip: 'Si4+Si5 + Do3' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [],       expr: 1.00, artic: 0.74, tip: 'Re5' },
+
+      { dir: 'close', beats: 0.5, right: [74],         left: [48],     expr: 1.00, artic: 0.74, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [72],         left: [50],     expr: 0.98, artic: 0.74, tip: 'Do5 + Re3' },
+      { dir: 'close', beats: 2,   right: [71, 83],     left: [38, 52], expr: 1.00, swell: 0.80, artic: 0.88, tip: '¡Si4+Si5! (resolución tensa)' },
+      { dir: 'close', beats: 0.5, right: [64],         left: [52],     expr: 0.90, artic: 0.72, tip: 'Mi4' },
+      { dir: 'close', beats: 0.5, right: [60],         left: [],       expr: 0.88, artic: 0.72, tip: 'Do4' },
+
+      // ============================================================
+      // SECCIÓN C: DESCENSO MÍSTICO ÁRABE / FLAMENCO (Bars 15–18)
+      // D5-B4-Ab4-E4-C5-B4-Ab4-E4-C4-A3 -> Subida Ab4-A4-C5-E5-Ab5-B5
+      // ============================================================
+      { dir: 'open',  beats: 1.5, right: [74, 68],     left: [52],     expr: 1.00, artic: 0.80, tip: 'Sección C (Descenso Flamenco!) · Lab4+Re5 (E7)' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [47],     expr: 0.96, artic: 0.74, tip: 'Si4' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [47],     expr: 0.94, artic: 0.74, tip: 'Lab4' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [],       expr: 0.92, artic: 0.74, tip: 'Mi4' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [48],     expr: 0.98, artic: 0.74, tip: 'Do5 + Do3' },
+      { dir: 'open',  beats: 0.5, right: [71],         left: [],       expr: 0.96, artic: 0.74, tip: 'Si4' },
+
+      { dir: 'open',  beats: 0.5, right: [68],         left: [48],     expr: 0.94, artic: 0.74, tip: 'Lab4' },
+      { dir: 'open',  beats: 1,   right: [64],         left: [50],     expr: 0.92, artic: 0.76, tip: 'Mi4 + Re3' },
+      { dir: 'open',  beats: 0.5, right: [72],         left: [],       expr: 0.94, artic: 0.74, tip: 'Do5' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [50],     expr: 0.92, artic: 0.74, tip: 'La4' },
+      { dir: 'open',  beats: 0.5, right: [68],         left: [],       expr: 0.92, artic: 0.74, tip: 'Lab4' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [52],     expr: 0.90, artic: 0.74, tip: 'Mi4 + Mi3' },
+      { dir: 'open',  beats: 0.5, right: [69],         left: [],       expr: 0.92, artic: 0.74, tip: 'La4' },
+
+      // Subida mística Ab4-A4-C5 -> E5 -> Ab5-B5 (Bars 17–18)
+      { dir: 'close', beats: 0.5, right: [68],         left: [52],     expr: 0.92, artic: 0.76, tip: 'Cerrando (Subida Mística!) · Lab4' },
+      { dir: 'close', beats: 0.5, right: [69],         left: [47],     expr: 0.94, artic: 0.76, tip: 'La4' },
+      { dir: 'close', beats: 2,   right: [72, 69],     left: [47, 48], expr: 0.96, swell: 0.80, artic: 0.88, tip: 'La4+Do5' },
+      { dir: 'close', beats: 1,   right: [76, 72],     left: [48],     expr: 0.98, artic: 0.84, tip: 'Do5+Mi5' },
+      { dir: 'close', beats: 1.5, right: [76, 68],     left: [50],     expr: 1.00, artic: 0.86, tip: 'Lab4+Mi5' },
+      { dir: 'close', beats: 0.5, right: [80],         left: [50],     expr: 1.00, artic: 0.78, tip: 'Lab5' },
+      { dir: 'close', beats: 1,   right: [83, 71],     left: [52],     expr: 1.00, artic: 0.84, tip: '¡Si4+Si5! → ¡Clímax Twinrova!' },
+
+      // ============================================================
+      // SECCIÓN D: CLÍMAX FINAL DE LAS HERMANAS TWINROVA (Bars 19–22)
+      // E3 -> B2 -> G3 -> D3 -> E3 (vuelve exacto al Tema Principal!)
+      // ============================================================
+      { dir: 'open',  beats: 1,   right: [83, 71],     left: [52],     expr: 1.00, artic: 0.78, tip: '¡Clímax Twinrova! Si4+Si5 + Mi3' },
+      { dir: 'open',  beats: 1,   right: [80, 68],     left: [47],     expr: 0.98, artic: 0.78, tip: 'Lab4+Lab5 + Si2' },
+      { dir: 'open',  beats: 1,   right: [76, 64],     left: [55],     expr: 0.98, artic: 0.78, tip: 'Mi4+Mi5 + Sol3' },
+      { dir: 'open',  beats: 1,   right: [83, 71],     left: [55],     expr: 1.00, artic: 0.80, tip: 'Si4+Si5' },
+
+      { dir: 'open',  beats: 1,   right: [80, 68],     left: [50],     expr: 0.98, artic: 0.78, tip: 'Lab4+Lab5 + Re3' },
+      { dir: 'open',  beats: 0.5, right: [83],         left: [50],     expr: 1.00, artic: 0.76, tip: 'Si5' },
+      { dir: 'open',  beats: 0.5, right: [84],         left: [],       expr: 1.00, artic: 0.76, tip: '¡Do6!' },
+      { dir: 'open',  beats: 2,   right: [76, 64],     left: [52],     expr: 1.00, swell: 0.82, artic: 0.88, tip: 'Mi4+Mi5 + Mi3' },
+
+      { dir: 'close', beats: 1,   right: [76, 80],     left: [47],     expr: 1.00, artic: 0.78, tip: 'Cerrando · Mi5+Lab5 + Si2' },
+      { dir: 'close', beats: 0.5, right: [83],         left: [55],     expr: 1.00, artic: 0.76, tip: 'Si5 + Sol3' },
+      { dir: 'close', beats: 0.5, right: [77],         left: [],       expr: 0.98, artic: 0.76, tip: 'Fa5 (frigio!)' },
+      { dir: 'close', beats: 1,   right: [83, 71],     left: [55],     expr: 1.00, artic: 0.78, tip: 'Si4+Si5' },
+      { dir: 'close', beats: 1,   right: [80, 68],     left: [50],     expr: 1.00, artic: 0.78, tip: 'Lab4+Lab5 + Re3' },
+      { dir: 'close', beats: 1,   right: [76, 64],     left: [50],     expr: 0.98, artic: 0.80, tip: 'Mi4+Mi5' },
+      { dir: 'close', beats: 0.5, right: [81],         left: [52],     expr: 1.00, artic: 0.78, tip: 'La5' },
+      { dir: 'close', beats: 1.5, right: [84, 72],     left: [52],     expr: 1.00, swell: 0.82, artic: 0.88, tip: '¡Do5+Do6! (Reinicia Kotake & Koume en Loop)' },
     ],
   },
 };

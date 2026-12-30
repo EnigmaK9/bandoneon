@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Doble A · Bandoneón Argentino (App Táctil Rust WASM)</title>
+  <title>Doble A · Bandoneón Argentino (App Táctil Homologada Rust WASM)</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#140d0a">
   <style>
@@ -30,7 +30,7 @@
       display: flex; flex-direction: column; width: 100%; height: 100%;
     }
     .top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
       padding: 6px 10px;
       background: rgba(16, 11, 9, 0.96);
       border-bottom: 1px solid var(--border);
@@ -44,17 +44,18 @@
     }
     .dot.ok { background: #4cd97b; box-shadow: 0 0 9px #4cd97b; }
     .coach-text {
-      font-size: 0.8rem; color: var(--brass-bright); font-weight: 600;
+      font-size: 0.78rem; color: var(--brass-bright); font-weight: 600;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .controls {
-      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+      display: flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: nowrap;
     }
     .tbtn {
       appearance: none; border: 1px solid var(--border);
       background: #281d17; color: var(--text);
-      padding: 6px 9px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
-      cursor: pointer; touch-action: manipulation;
+      padding: 5px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+      cursor: pointer; touch-action: manipulation; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px;
     }
     .tbtn.primary {
       background: linear-gradient(180deg, #c79447, #9c6d28);
@@ -65,10 +66,44 @@
     }
     .tbtn.danger { border-color: rgba(224, 82, 82, 0.6); color: #ffb3b3; }
 
+    /* Collapsible Homologated Studio Sub-Bar (Tempo, Acorde, MIDI, Notación, Reverb, Volumen, 3D, PC) */
+    .studio-bar {
+      display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 6px 10px;
+      background: rgba(24, 16, 12, 0.96);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+    }
+    .studio-bar.open { display: flex; }
+    .studio-group {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .studio-label {
+      color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    }
+    .studio-bar input[type="range"] {
+      width: 78px; accent-color: var(--brass); touch-action: auto;
+    }
+
+    /* Collapsible Interactive Grand Staff Drawer (same SVG engine as PC index.html!) */
+    .score-drawer {
+      display: none;
+      background: rgba(14, 10, 8, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 10px;
+      overflow-x: auto; overflow-y: hidden;
+      max-height: 175px;
+      touch-action: pan-x;
+    }
+    .score-drawer.open { display: block; }
+    .score-drawer svg {
+      height: 158px; display: block;
+    }
+
     /* Main Play Surface */
     .surface {
       flex: 1; display: grid;
-      grid-template-columns: 1fr 154px 1fr;
+      grid-template-columns: 1fr 150px 1fr;
       gap: 6px; padding: 6px 8px;
       min-height: 0;
     }
@@ -96,13 +131,13 @@
       padding: 6px 4px;
     }
     .dir-pad {
-      flex: 0 0 88px;
+      flex: 0 0 84px;
       border-radius: 14px;
       border: 2px solid var(--brass);
       background: linear-gradient(180deg, rgba(245, 185, 66, 0.26), rgba(145, 98, 28, 0.18));
       color: var(--brass-bright);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      font-weight: 800; font-size: 0.9rem; letter-spacing: 0.06em;
+      font-weight: 800; font-size: 0.88rem; letter-spacing: 0.06em;
       text-align: center; cursor: pointer;
     }
     .dir-pad.closing {
@@ -110,7 +145,7 @@
       background: linear-gradient(180deg, rgba(224, 82, 82, 0.34), rgba(128, 28, 28, 0.22));
       color: #ffc2c2;
     }
-    .dir-sub { font-size: 0.66rem; font-weight: 600; opacity: 0.85; }
+    .dir-sub { font-size: 0.65rem; font-weight: 600; opacity: 0.85; }
 
     .pressure-slider {
       flex: 1; position: relative;
@@ -126,13 +161,13 @@
       opacity: 0.44; pointer-events: none;
     }
     .pressure-label {
-      position: relative; z-index: 2; font-size: 0.78rem; font-weight: 800;
+      position: relative; z-index: 2; font-size: 0.76rem; font-weight: 800;
       color: var(--brass-bright); text-align: center; pointer-events: none;
       text-shadow: 0 1px 4px #000;
     }
 
     .air-pad {
-      flex: 0 0 56px;
+      flex: 0 0 54px;
       border-radius: 14px;
       border: 1.5px solid rgba(100, 210, 255, 0.45);
       background: rgba(34, 60, 74, 0.32);
@@ -148,6 +183,10 @@
 
     /* Pearl Button States */
     .pbtn .outer { transition: stroke 0.06s; }
+    .pbtn.chord .outer {
+      stroke: #f5d28b; stroke-width: 3.4;
+      filter: drop-shadow(0 0 6px rgba(245, 210, 139, 0.7));
+    }
     .pbtn.target .outer {
       stroke: var(--emerald); stroke-width: 4.2;
       filter: drop-shadow(0 0 10px rgba(76, 242, 161, 0.95));
@@ -168,7 +207,7 @@
       text-anchor: middle; dominant-baseline: central; pointer-events: none;
     }
 
-    /* Big One-Tap Audio Unlock Banner (only until first tap!) */
+    /* Big One-Tap Audio Unlock Banner */
     .audio-unlock {
       position: fixed; inset: 0; z-index: 80;
       background: rgba(12, 8, 7, 0.84);
@@ -190,8 +229,8 @@
   <div id="audio-unlock" class="audio-unlock">
     <div style="font-size:2.4rem;">🪗</div>
     <strong style="font-size:1.3rem;color:var(--brass-bright);">Bandoneón Argentino Doble A · Rust WebAssembly</strong>
-    <span style="color:var(--muted);max-width:520px;font-size:0.95rem;">
-      Motor acústico completo corriendo directamente en tu tablet (muestras reales Troilo + ELA 1930 + física BandoPM V5).
+    <span style="color:var(--muted);max-width:540px;font-size:0.95rem;">
+      App homologada con tu PC (:8090) · 4 motores acústicos, 23 partituras completas, cargador .mid, partitura SVG en vivo y modo práctica paso a paso.
     </span>
     <button type="button" id="btn-unlock-audio" class="unlock-btn">🔊 Toca aquí para Encender el Bandoneón</button>
   </div>
@@ -210,14 +249,50 @@
           <option value="3">BandoPM V5 Puro</option>
         </select>
         <select id="tab-score-sel" class="tbtn" style="max-width:290px;text-overflow:ellipsis;" aria-label="Elegir canción"></select>
-        <button type="button" id="btn-tab-play" class="tbtn primary" title="Escuchar canción">▶</button>
+        <button type="button" id="btn-tab-play" class="tbtn primary" title="Escuchar y Ver">▶</button>
         <button type="button" id="btn-tab-loop" class="tbtn" title="Bucle infinito">🔁</button>
         <button type="button" id="btn-tab-practice" class="tbtn" title="Practicar paso a paso">🎯</button>
+        <button type="button" id="btn-tab-staff" class="tbtn" title="Mostrar / ocultar partitura SVG">🎼</button>
+        <button type="button" id="btn-tab-studio" class="tbtn" title="Tempo, Acordes, MIDI, Reverb y Vista PC">⚙️</button>
         <button type="button" id="btn-hold-mode" class="tbtn">Fuelle: Tocar</button>
         <button type="button" id="btn-full" class="tbtn" title="Pantalla completa">⛶</button>
-        <button type="button" id="btn-panic" class="tbtn danger">■</button>
+        <button type="button" id="btn-panic" class="tbtn danger" title="Detener y silenciar">■</button>
       </div>
     </header>
+
+    <!-- Barra Homologada con PC (Tempo, Acorde, Notación, .mid, Reverb, Volumen, 3D, Vista PC) -->
+    <section id="studio-bar" class="studio-bar" aria-label="Controles avanzados homologados con PC">
+      <div class="studio-group">
+        <span class="studio-label">Tempo</span>
+        <input type="range" id="tab-tempo" min="40" max="130" value="100">
+        <output id="tab-tempo-out" style="color:var(--brass-bright);min-width:34px;">100%</output>
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">Acorde</span>
+        <select id="tab-chord-sel" class="tbtn"></select>
+      </div>
+      <button type="button" id="btn-tab-notation" class="tbtn">Do·Re·Mi</button>
+      <label class="tbtn" style="cursor:pointer;">
+        📂 .mid
+        <input type="file" id="tab-midi-file" accept=".mid,.midi" hidden>
+      </label>
+      <div class="studio-group">
+        <span class="studio-label">Reverb</span>
+        <input type="range" id="tab-reverb" min="0" max="100" value="24">
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">Vol</span>
+        <input type="range" id="tab-gain" min="20" max="150" value="108">
+      </div>
+      <button type="button" id="btn-tab-mirror" class="tbtn" title="Enviar toques manuales también al navegador de la PC">📡 Espejo PC: OFF</button>
+      <a href="3d.html" class="tbtn">🧊 3D</a>
+      <a href="index.html" class="tbtn">🖥️ Vista PC</a>
+    </section>
+
+    <!-- Partitura Interactiva SVG (misma que en PC :8090) -->
+    <section id="score-drawer" class="score-drawer" aria-label="Partitura interactiva Doble A">
+      <svg id="tab-score-svg"></svg>
+    </section>
 
     <main class="surface">
       <section class="hand-panel" aria-label="Mano Izquierda 33 Bajos">
@@ -233,7 +308,7 @@
 
         <div id="pressure-pad" class="pressure-slider" aria-label="Desliza para presión del fuelle">
           <div id="pressure-fill" class="pressure-fill"></div>
-          <div id="pressure-label" class="pressure-label">FUELLE<br>80%<br><span style="font-size:0.65rem;opacity:0.75;">Desliza ↕</span></div>
+          <div id="pressure-label" class="pressure-label">FUELLE<br>78%<br><span style="font-size:0.65rem;opacity:0.75;">Desliza ↕</span></div>
         </div>
 
         <div id="air-pad" class="air-pad" role="button" aria-label="Botón de aire">AIRE</div>
@@ -247,8 +322,22 @@
   </div>
 
   <script type="module">
-    import { BASS_BUTTONS, TREBLE_BUTTONS, TROILO_WAV_ZONES, midiToName } from './layout.js?v=8';
-    import { TUTORIAL_SCORES } from './tutorial.js?v=8';
+    import {
+      BASS_BUTTONS,
+      TANGO_CHORDS,
+      TREBLE_BUTTONS,
+      TROILO_WAV_ZONES,
+      midiToName,
+      midiToPitchClass,
+    } from './layout.js?v=9';
+    import {
+      DEFAULT_AUDIO_PRESET,
+      DEFAULT_SCORE_KEY,
+      DEFAULT_TEMPO_PCT,
+      TUTORIAL_SCORES,
+      parseMidiToScore,
+      renderScoreSVG,
+    } from './tutorial.js?v=9';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -270,6 +359,19 @@
     const btnTabPlay = document.getElementById('btn-tab-play');
     const btnTabLoop = document.getElementById('btn-tab-loop');
     const btnTabPractice = document.getElementById('btn-tab-practice');
+    const btnTabStaff = document.getElementById('btn-tab-staff');
+    const btnTabStudio = document.getElementById('btn-tab-studio');
+    const studioBar = document.getElementById('studio-bar');
+    const scoreDrawer = document.getElementById('score-drawer');
+    const tabScoreSvg = document.getElementById('tab-score-svg');
+    const tabTempo = document.getElementById('tab-tempo');
+    const tabTempoOut = document.getElementById('tab-tempo-out');
+    const tabChordSel = document.getElementById('tab-chord-sel');
+    const btnTabNotation = document.getElementById('btn-tab-notation');
+    const tabMidiFile = document.getElementById('tab-midi-file');
+    const tabReverb = document.getElementById('tab-reverb');
+    const tabGain = document.getElementById('tab-gain');
+    const btnTabMirror = document.getElementById('btn-tab-mirror');
 
     const state = {
       audioCtx: null,
@@ -278,17 +380,23 @@
       initializing: false,
       closing: false,
       holdToClose: false,
-      pressure: 0.80,
+      pressure: DEFAULT_AUDIO_PRESET.pressure,
       latin: true,
-      engineMode: 0,
-      // Multi-touch pointer tracking: pointerId -> { btn, note, ch }
+      engineMode: DEFAULT_AUDIO_PRESET.engineMode,
+      reverbMix: DEFAULT_AUDIO_PRESET.reverbMix,
+      masterGain: DEFAULT_AUDIO_PRESET.masterGain,
+      highlightChord: '',
+      mirrorToPc: false,
+      staffOpen: false,
+      // Multi-touch pointer tracking
       pointers: new Map(),
       pressedById: new Map(),
-      playingNotes: new Map(), // `${ch}:${note}` -> count (for auto-play visual lighting)
-      // Local tutorial / song playback directly on the tablet!
-      tutMode: 'idle', // 'idle' | 'play' | 'practice'
+      playingNotes: new Map(),
+      // Homologated tutorial / song playback
+      tutMode: 'idle',
       tutLoop: false,
-      tutScoreKey: 'pokemon_cynthia',
+      tutScoreKey: DEFAULT_SCORE_KEY,
+      tutTempoPct: DEFAULT_TEMPO_PCT,
       tutStepIdx: 0,
       tutTimers: [],
       targetNotes: new Set(),
@@ -298,7 +406,7 @@
     const btnNodes = new Map();
 
     // ==========================================
-    // 1. Native Rust WebAssembly Audio Engine (DIRECTLY ON TABLET!)
+    // 1. Native Rust WebAssembly Audio Engine (100% Homologated with PC!)
     // ==========================================
     async function ensureAudio() {
       if (state.audioReady) {
@@ -309,7 +417,7 @@
       }
       if (state.initializing) return;
       state.initializing = true;
-      coachText.textContent = 'Cargando motor Rust WebAssembly en la tablet…';
+      coachText.textContent = 'Cargando motor Rust WebAssembly…';
 
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -332,7 +440,7 @@
             state.initializing = false;
             audioDot.classList.add('ok');
             unlockOverlay.classList.add('hidden');
-            coachText.textContent = `Bandoneón activo en tablet (${msg.sampleRate} Hz) · Cargando muestras…`;
+            coachText.textContent = `Doble A activo (${msg.sampleRate} Hz) · Cargando bancos…`;
             syncEngineParams();
             loadSoundBanks();
           } else if (msg.type === 'error') {
@@ -359,9 +467,9 @@
       }
     }
 
-    function sendMidi(status, d1, d2) {
+    function sendMidi(status, d1, d2, allowMirror = false) {
       postWasm({ type: 'midi', status, data1: d1, data2: d2 });
-      // Also mirror to PC if connected!
+      if (!allowMirror || !state.mirrorToPc) return;
       const cmd = status & 0xF0;
       const ch = status & 0x0F;
       if (cmd === 0x90 && d2 > 0) {
@@ -372,7 +480,6 @@
     }
 
     function sendRemoteQuiet(payload) {
-      // Non-blocking optional mirror to PC
       fetch('/api/remote-event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -384,17 +491,23 @@
       postWasm({ type: 'engine-mode', mode: state.engineMode });
       postWasm({ type: 'bellows-direction', closing: state.closing });
       postWasm({ type: 'bellows-pressure', pressure: state.pressure });
-      postWasm({ type: 'pm-blend', blend: 0.24 });
-      postWasm({ type: 'mechanics-level', level: 0.55 });
-      postWasm({ type: 'air-level', level: 0.45 });
-      postWasm({ type: 'reference-hz', hz: 442 });
-      postWasm({ type: 'stereo-width', width: 0.78 });
-      postWasm({ type: 'master-gain', gain: 1.25 });
-      postWasm({ type: 'post-params', enabled: true, comp: 0.35, reverbMix: 0.26, reverbSize: 0.52, spatial: 0.65 });
+      postWasm({ type: 'pm-blend', blend: DEFAULT_AUDIO_PRESET.pmBlend });
+      postWasm({ type: 'mechanics-level', level: DEFAULT_AUDIO_PRESET.mechanicsLevel });
+      postWasm({ type: 'air-level', level: DEFAULT_AUDIO_PRESET.airLevel });
+      postWasm({ type: 'reference-hz', hz: DEFAULT_AUDIO_PRESET.referenceHz });
+      postWasm({ type: 'stereo-width', width: DEFAULT_AUDIO_PRESET.stereoWidth });
+      postWasm({ type: 'master-gain', gain: state.masterGain });
+      postWasm({
+        type: 'post-params',
+        enabled: true,
+        comp: DEFAULT_AUDIO_PRESET.comp,
+        reverbMix: state.reverbMix,
+        reverbSize: DEFAULT_AUDIO_PRESET.reverbSize,
+        spatial: DEFAULT_AUDIO_PRESET.spatial,
+      });
     }
 
     async function loadSoundBanks() {
-      // 1. Load Troilo WAVs (Bank 0)
       let okCount = 0;
       for (const z of TROILO_WAV_ZONES) {
         try {
@@ -412,7 +525,6 @@
           okCount++;
         } catch {}
       }
-      // 2. Load ELA 1930 SF2 (Bank 1)
       try {
         const r = await fetch('sounds/bandoneon_v2.sf2');
         if (r.ok) {
@@ -420,7 +532,6 @@
           postWasm({ type: 'load-sf2', bankId: 1, name: 'ELA 1930', buffer: buf }, [buf]);
         }
       } catch {}
-      // 3. Load Mi Bandoneon 55 SF2 (Bank 2)
       try {
         const r = await fetch('sounds/Bandoneon.sf2');
         if (r.ok) {
@@ -429,7 +540,7 @@
         }
       } catch {}
 
-      coachText.textContent = `¡Bandoneón listo en la tablet! (${okCount} muestras Troilo + SF2 + BandoPM) · Toca con las dos manos`;
+      coachText.textContent = `¡Doble A listo! (${okCount} Troilo + SF2 + BandoPM · ${Object.keys(TUTORIAL_SCORES).length} canciones)`;
     }
 
     // ==========================================
@@ -506,15 +617,18 @@
     }
 
     function refreshAllButtons() {
+      const chordPcs = state.highlightChord ? (TANGO_CHORDS[state.highlightChord]?.pcs || []) : [];
       for (const { g, txt, btn } of btnNodes.values()) {
         const note = getNote(btn);
         txt.textContent = midiToName(note, state.latin);
         const key = `${btn.channel}:${note}`;
         const pressed = state.pressedById.has(btn.id) || (state.playingNotes.get(key) || 0) > 0;
         const isTarget = state.targetNotes.has(key);
+        const isChord = chordPcs.includes(midiToPitchClass(note));
         g.classList.toggle('pressed-open', pressed && !state.closing);
         g.classList.toggle('pressed-close', pressed && state.closing);
         g.classList.toggle('target', isTarget && !pressed);
+        g.classList.toggle('chord', isChord && !isTarget && !pressed);
       }
     }
 
@@ -524,7 +638,7 @@
       const note = getNote(btn);
       state.pointers.set(pointerId, { btn, note, ch: btn.channel });
       state.pressedById.set(btn.id, (state.pressedById.get(btn.id) || 0) + 1);
-      sendMidi(0x90 | btn.channel, note, 114);
+      sendMidi(0x90 | btn.channel, note, 114, true);
       onPracticeNoteHit(btn.channel, note);
       refreshAllButtons();
     }
@@ -536,7 +650,7 @@
       const cnt = (state.pressedById.get(info.btn.id) || 1) - 1;
       if (cnt <= 0) state.pressedById.delete(info.btn.id);
       else state.pressedById.set(info.btn.id, cnt);
-      sendMidi(0x80 | info.ch, info.note, 64);
+      sendMidi(0x80 | info.ch, info.note, 64, true);
       refreshAllButtons();
     }
 
@@ -544,10 +658,11 @@
       if (state.closing === closing) return;
       const held = [...state.pointers.entries()];
       for (const [, info] of held) {
-        sendMidi(0x80 | info.ch, info.note, 50);
+        sendMidi(0x80 | info.ch, info.note, 50, true);
       }
       state.closing = closing;
       postWasm({ type: 'bellows-direction', closing });
+      if (state.mirrorToPc) sendRemoteQuiet({ type: 'dir', closing });
       dirPad.classList.toggle('closing', closing);
       dirTitle.textContent = closing ? 'CERRANDO →' : '← ABRIENDO';
       dirSub.textContent = state.holdToClose
@@ -558,7 +673,7 @@
         const newNote = getNote(info.btn);
         info.note = newNote;
         state.pointers.set(pid, info);
-        sendMidi(0x90 | info.ch, newNote, 102);
+        sendMidi(0x90 | info.ch, newNote, 102, true);
       }
       refreshAllButtons();
     }
@@ -572,15 +687,36 @@
     }
 
     // ==========================================
-    // 3. Local Tutorial & Song Sequencer (Play / Infinite Loop / Step Practice)
+    // 3. Homologated Tutorial & SVG Grand Staff Sequencer
     // ==========================================
+    function getCurrentScore() {
+      return TUTORIAL_SCORES[state.tutScoreKey] || TUTORIAL_SCORES[DEFAULT_SCORE_KEY];
+    }
+
+    function refreshStaff(activeIdx = -1) {
+      if (!state.staffOpen) return;
+      const sc = getCurrentScore();
+      renderScoreSVG(tabScoreSvg, sc, {
+        activeIndex: activeIdx,
+        completedCount: state.tutMode === 'practice' ? Math.max(0, activeIdx) : 0,
+        latin: state.latin,
+      });
+      if (activeIdx >= 0) {
+        const activeCol = tabScoreSvg.querySelector(`[data-step="${activeIdx}"]`);
+        if (activeCol) {
+          const x = Number(activeCol.dataset.x || 0);
+          scoreDrawer.scrollTo({ left: Math.max(0, x - scoreDrawer.clientWidth * 0.35), behavior: 'smooth' });
+        }
+      }
+    }
+
     function stopLocalTutorial() {
       for (const t of state.tutTimers) clearTimeout(t);
       state.tutTimers = [];
       for (const [k, c] of state.playingNotes.entries()) {
         if (c > 0) {
           const [ch, note] = k.split(':').map(Number);
-          sendMidi(0x80 | ch, note, 64);
+          sendMidi(0x80 | ch, note, 64, false);
         }
       }
       state.playingNotes.clear();
@@ -590,23 +726,25 @@
       btnTabPlay.classList.remove('active');
       btnTabPractice.classList.remove('active');
       refreshAllButtons();
+      refreshStaff(-1);
     }
 
     async function startLocalPlay() {
       await ensureAudio();
       stopLocalTutorial();
-      const sc = TUTORIAL_SCORES[state.tutScoreKey] || TUTORIAL_SCORES.zelda_ganon_organ;
+      const sc = getCurrentScore();
       state.tutMode = 'play';
       btnTabPlay.classList.add('active');
 
       const schedulePass = () => {
         if (state.tutMode !== 'play') return;
-        const secPerBeat = 60 / sc.bpm;
+        const effectiveBpm = sc.bpm * (state.tutTempoPct / 100);
+        const secPerBeat = 60 / effectiveBpm;
         let ms = 0;
 
         sc.steps.forEach((step, idx) => {
           const durMs = Math.round(step.beats * secPerBeat * 1000);
-          const offMs = Math.max(90, Math.round(durMs * (step.artic ?? 0.88)));
+          const offMs = Math.max(85, Math.round(durMs * (step.artic ?? 0.88)));
           const expr = step.expr ?? 0.84;
 
           const tOn = setTimeout(() => {
@@ -616,15 +754,16 @@
             const vL = Math.round(80 + expr * 40);
             const vR = Math.round(86 + expr * 40);
             for (const n of step.left) {
-              sendMidi(0x90, n, vL);
+              sendMidi(0x90, n, vL, false);
               state.playingNotes.set(`0:${n}`, (state.playingNotes.get(`0:${n}`) || 0) + 1);
             }
             for (const n of step.right) {
-              sendMidi(0x91, n, vR);
+              sendMidi(0x91, n, vR, false);
               state.playingNotes.set(`1:${n}`, (state.playingNotes.get(`1:${n}`) || 0) + 1);
             }
             coachText.textContent = `${state.tutLoop ? '[🔁] ' : ''}${step.tip || sc.title} (${idx + 1}/${sc.steps.length})`;
             refreshAllButtons();
+            refreshStaff(idx);
           }, ms);
 
           if (step.swell !== undefined && durMs >= 320) {
@@ -636,11 +775,11 @@
           const tOff = setTimeout(() => {
             if (state.tutMode !== 'play') return;
             for (const n of step.left) {
-              sendMidi(0x80, n, 64);
+              sendMidi(0x80, n, 64, false);
               state.playingNotes.delete(`0:${n}`);
             }
             for (const n of step.right) {
-              sendMidi(0x81, n, 64);
+              sendMidi(0x81, n, 64, false);
               state.playingNotes.delete(`1:${n}`);
             }
             refreshAllButtons();
@@ -675,7 +814,7 @@
     }
 
     function showPracticeStep(idx) {
-      const sc = TUTORIAL_SCORES[state.tutScoreKey] || TUTORIAL_SCORES.zelda_ganon_organ;
+      const sc = getCurrentScore();
       if (idx >= sc.steps.length) {
         if (state.tutLoop) {
           showPracticeStep(0);
@@ -694,6 +833,7 @@
       setDirection(step.dir === 'close');
       coachText.textContent = `Paso ${idx + 1}/${sc.steps.length}: Toca botones verdes · ${step.tip || ''}`;
       refreshAllButtons();
+      refreshStaff(idx);
     }
 
     function onPracticeNoteHit(ch, note) {
@@ -710,16 +850,32 @@
       }
     }
 
-    // ==========================================
-    // 4. Wire Events + Service Worker (Offline Ready!)
-    // ==========================================
-    for (const [k, sc] of Object.entries(TUTORIAL_SCORES)) {
-      const opt = document.createElement('option');
-      opt.value = k;
-      opt.textContent = sc.title;
-      if (k === state.tutScoreKey) opt.selected = true;
-      tabScoreSel.appendChild(opt);
+    function populateScores() {
+      tabScoreSel.innerHTML = '';
+      for (const [k, sc] of Object.entries(TUTORIAL_SCORES)) {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = sc.title;
+        if (k === state.tutScoreKey) opt.selected = true;
+        tabScoreSel.appendChild(opt);
+      }
     }
+
+    function populateChords() {
+      tabChordSel.innerHTML = '';
+      for (const [k, ch] of Object.entries(TANGO_CHORDS)) {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = ch.label;
+        tabChordSel.appendChild(opt);
+      }
+    }
+
+    // ==========================================
+    // 4. Wire Events + Service Worker (Homologated with PC)
+    // ==========================================
+    populateScores();
+    populateChords();
 
     btnUnlock.addEventListener('click', async () => {
       await ensureAudio();
@@ -735,6 +891,7 @@
     tabScoreSel.addEventListener('change', () => {
       state.tutScoreKey = tabScoreSel.value;
       stopLocalTutorial();
+      refreshStaff(-1);
     });
 
     btnTabPlay.addEventListener('click', () => {
@@ -750,6 +907,70 @@
     btnTabPractice.addEventListener('click', () => {
       if (state.tutMode === 'practice') stopLocalTutorial();
       else startLocalPractice();
+    });
+
+    btnTabStaff.addEventListener('click', () => {
+      state.staffOpen = !state.staffOpen;
+      scoreDrawer.classList.toggle('open', state.staffOpen);
+      btnTabStaff.classList.toggle('active', state.staffOpen);
+      refreshStaff(state.tutMode === 'practice' ? state.tutStepIdx : -1);
+    });
+
+    btnTabStudio.addEventListener('click', () => {
+      const open = studioBar.classList.toggle('open');
+      btnTabStudio.classList.toggle('active', open);
+    });
+
+    tabTempo.addEventListener('input', () => {
+      state.tutTempoPct = Number(tabTempo.value);
+      tabTempoOut.textContent = `${state.tutTempoPct}%`;
+    });
+
+    tabChordSel.addEventListener('change', () => {
+      state.highlightChord = tabChordSel.value;
+      refreshAllButtons();
+    });
+
+    btnTabNotation.addEventListener('click', () => {
+      state.latin = !state.latin;
+      btnTabNotation.textContent = state.latin ? 'Do·Re·Mi' : 'C·D·E';
+      refreshAllButtons();
+      refreshStaff(state.tutMode === 'practice' ? state.tutStepIdx : -1);
+    });
+
+    tabMidiFile.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const parsed = parseMidiToScore(buf, `MIDI · ${file.name.replace(/\.(mid|midi)$/i, '')}`);
+        const customKey = `custom_midi_${Date.now()}`;
+        TUTORIAL_SCORES[customKey] = parsed;
+        state.tutScoreKey = customKey;
+        populateScores();
+        stopLocalTutorial();
+        coachText.textContent = `✓ MIDI cargado: ${parsed.title} (${parsed.steps.length} pasos)`;
+      } catch (err) {
+        coachText.textContent = `Error MIDI: ${err.message}`;
+      } finally {
+        tabMidiFile.value = '';
+      }
+    });
+
+    tabReverb.addEventListener('input', () => {
+      state.reverbMix = Number(tabReverb.value) / 100;
+      syncEngineParams();
+    });
+
+    tabGain.addEventListener('input', () => {
+      state.masterGain = Number(tabGain.value) / 100;
+      postWasm({ type: 'master-gain', gain: state.masterGain });
+    });
+
+    btnTabMirror.addEventListener('click', () => {
+      state.mirrorToPc = !state.mirrorToPc;
+      btnTabMirror.classList.toggle('active', state.mirrorToPc);
+      btnTabMirror.textContent = state.mirrorToPc ? '📡 Espejo PC: ON' : '📡 Espejo PC: OFF';
     });
 
     for (const svg of [svgLeft, svgRight]) {
@@ -827,21 +1048,21 @@
       stopLocalTutorial();
       state.pointers.clear();
       state.pressedById.clear();
-      sendMidi(0xB0, 123, 0);
-      sendMidi(0xB1, 123, 0);
+      sendMidi(0xB0, 123, 0, true);
+      sendMidi(0xB1, 123, 0, true);
       releaseAir();
       refreshAllButtons();
     });
 
-    // Register Service Worker so the Huawei MatePad caches the whole Rust WASM + sounds offline!
+    // Shared Service Worker (v7 network-first code + offline WASM/soundbanks)
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=6').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=7').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);
     buildHand(svgRight, TREBLE_BUTTONS);
     refreshAllButtons();
-    setPressure(0.80);
+    setPressure(DEFAULT_AUDIO_PRESET.pressure);
   </script>
 </body>
 </html>
