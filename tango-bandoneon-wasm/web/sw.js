@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doble-a-wasm-v1';
+const CACHE_NAME = 'doble-a-wasm-v2';
 const ASSETS = [
   './tablet.html',
   './index.html',
@@ -38,6 +38,26 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || event.request.url.includes('/api/')) return;
+  const url = event.request.url;
+  const isCodeOrHtml = url.endsWith('.js') || url.endsWith('.html') || url.endsWith('.css') || url.endsWith('/');
+
+  if (isCodeOrHtml) {
+    // Network-first for code/HTML so new songs & UI updates always appear immediately
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for heavy WASM & audio banks
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
