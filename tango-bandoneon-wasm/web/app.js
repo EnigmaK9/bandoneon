@@ -17,7 +17,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=12';
+} from './tutorial.js?v=13';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1200,7 +1200,7 @@ async function startTutorialPlay() {
     score.steps.forEach((step, idx) => {
       const durMs = Math.round(step.beats * secPerBeat * 1000);
       const articRatio = step.artic ?? 0.88;
-      const noteOffMs = Math.max(95, Math.round(durMs * articRatio));
+      const noteOffMs = Math.max(42, Math.round(durMs * articRatio));
       const baseExpr = step.expr ?? (step.beats >= 1.5 ? 0.88 : 0.78);
 
       const tStart = setTimeout(() => {
@@ -1512,7 +1512,7 @@ function connectTabletBridge() {
 
 // Register Service Worker so PC (:8090) and Tablet share the exact same network-first code & WASM cache
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js?v=10').then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=11').then((reg) => reg.update()).catch(() => {});
 }
 
 buildBandoneonSVG();
