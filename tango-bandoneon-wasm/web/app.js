@@ -17,7 +17,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=13';
+} from './tutorial.js?v=14';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1192,12 +1192,13 @@ async function startTutorialPlay() {
   state.tutorial.mode = 'play';
   btnTutPlay.classList.add('btn-active');
 
-  const schedulePass = () => {
+  const schedulePass = (startIdx = 0) => {
     if (state.tutorial.mode !== 'play') return;
     const secPerBeat = (60 / score.bpm) * (100 / state.tutorial.tempoPct);
     let cursorMs = 0;
 
-    score.steps.forEach((step, idx) => {
+    for (let idx = startIdx; idx < score.steps.length; idx++) {
+      const step = score.steps[idx];
       const durMs = Math.round(step.beats * secPerBeat * 1000);
       const articRatio = step.artic ?? 0.88;
       const noteOffMs = Math.max(42, Math.round(durMs * articRatio));
@@ -1262,14 +1263,14 @@ async function startTutorialPlay() {
 
       state.tutorial.timers.push(tStart, tEnd);
       cursorMs += durMs;
-    });
+    }
 
     const tDone = setTimeout(() => {
       if (state.tutorial.mode !== 'play') return;
       if (state.tutorial.loop) {
-        // Seamless infinite loop! Clear old timer refs and schedule next pass immediately.
+        // Seamless infinite loop! Jumps straight to score.loopStartStep (skipping intro!) with 0ms gap.
         state.tutorial.timers = [];
-        schedulePass();
+        schedulePass(score.loopStartStep || 0);
         return;
       }
       state.tutorial.completedCount = score.steps.length;
@@ -1280,11 +1281,11 @@ async function startTutorialPlay() {
       tutorialCoachProgress.textContent = `✓ ${score.steps.length} / ${score.steps.length}`;
       refreshTutorialScore();
       updateVisualButtonStates();
-    }, cursorMs + (state.tutorial.loop ? 10 : 250));
+    }, cursorMs + (state.tutorial.loop ? 0 : 250));
     state.tutorial.timers.push(tDone);
   };
 
-  schedulePass();
+  schedulePass(0);
 }
 
 async function startTutorialPractice() {
@@ -1512,7 +1513,7 @@ function connectTabletBridge() {
 
 // Register Service Worker so PC (:8090) and Tablet share the exact same network-first code & WASM cache
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js?v=11').then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=12').then((reg) => reg.update()).catch(() => {});
 }
 
 buildBandoneonSVG();

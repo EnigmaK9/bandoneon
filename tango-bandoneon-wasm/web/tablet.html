@@ -359,7 +359,7 @@
       TROILO_WAV_ZONES,
       midiToName,
       midiToPitchClass,
-    } from './layout.js?v=13';
+    } from './layout.js?v=14';
     import {
       DEFAULT_AUDIO_PRESET,
       DEFAULT_SCORE_KEY,
@@ -367,7 +367,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=13';
+    } from './tutorial.js?v=14';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -782,13 +782,14 @@
       state.tutMode = 'play';
       btnTabPlay.classList.add('active');
 
-      const schedulePass = () => {
+      const schedulePass = (startIdx = 0) => {
         if (state.tutMode !== 'play') return;
         const effectiveBpm = sc.bpm * (state.tutTempoPct / 100);
         const secPerBeat = 60 / effectiveBpm;
         let ms = 0;
 
-        sc.steps.forEach((step, idx) => {
+        for (let idx = startIdx; idx < sc.steps.length; idx++) {
+          const step = sc.steps[idx];
           const durMs = Math.round(step.beats * secPerBeat * 1000);
           const offMs = Math.max(42, Math.round(durMs * (step.artic ?? 0.88)));
           const expr = step.expr ?? 0.84;
@@ -833,21 +834,21 @@
 
           state.tutTimers.push(tOn, tOff);
           ms += durMs;
-        });
+        }
 
         state.tutTimers.push(setTimeout(() => {
           if (state.tutMode !== 'play') return;
           if (state.tutLoop) {
             state.tutTimers = [];
-            schedulePass();
+            schedulePass(sc.loopStartStep || 0);
           } else {
             stopLocalTutorial();
             coachText.textContent = `✓ Completado: ${sc.title}`;
           }
-        }, ms + (state.tutLoop ? 15 : 220)));
+        }, ms + (state.tutLoop ? 0 : 220)));
       };
 
-      schedulePass();
+      schedulePass(0);
     }
 
     async function startLocalPractice() {
@@ -1165,7 +1166,7 @@
 
     // Shared Service Worker (v9 network-first code + offline WASM/soundbanks)
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=11').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=12').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);
