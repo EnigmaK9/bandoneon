@@ -1,15 +1,17 @@
 import {
   ALL_BUTTONS,
   BASS_BUTTONS,
+  FINGER_INFO,
   KEY_DISPLAY_LABELS,
   RAZER_EASY_MAP,
   TANGO_CHORDS,
   TANGO_DEMOS,
   TREBLE_BUTTONS,
   TROILO_WAV_ZONES,
+  getButtonFinger,
   midiToName,
   midiToPitchClass,
-} from './layout.js';
+} from './layout.js?v=23';
 import {
   DEFAULT_AUDIO_PRESET,
   DEFAULT_SCORE_KEY,
@@ -17,7 +19,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=20';
+} from './tutorial.js?v=27';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -33,6 +35,7 @@ const state = {
   bellowsVisual: DEFAULT_AUDIO_PRESET.pressure,
   airValve: false,
   latinNotation: true,
+  showFingers: true,
   highlightChord: '',
   engineMode: DEFAULT_AUDIO_PRESET.engineMode,
   // Active pressed buttons: buttonId -> { midiNote, channel }
@@ -43,6 +46,11 @@ const state = {
   activePointers: new Map(),
   // Demo & Tutorial state
   demoTimers: [],
+  demoActive: false,
+  bgQueue: [],
+  bgCursor: 0,
+  bgMode: null,
+  bgWorker: null,
   draggingBellows: false,
   dragStartX: 0,
   dragStartPressure: 0.76,
@@ -90,6 +98,8 @@ const btnDirClose = $('btn-dir-close');
 const btnAutoBellows = $('btn-auto-bellows');
 const btnAirValve = $('btn-air-valve');
 const btnNotation = $('btn-notation');
+const btnFingers = $('btn-fingers');
+const fingerLegend = $('finger-legend');
 const engineModeSel = $('engine-mode');
 const chordSelect = $('chord-select');
 const dirBadge = $('dir-badge');
@@ -234,19 +244,30 @@ function updateButtonLabelsAndHints() {
   for (const { g, txt, hint, btn } of buttonElements.values()) {
     const midi = getButtonNote(btn);
     const label = midiToName(midi, state.latinNotation);
+    const finger = getButtonFinger(btn);
+    const fInfo = FINGER_INFO[finger];
     txt.textContent = label;
-    g.setAttribute('aria-label', `${btn.hand === 'left' ? 'Bajo' : 'Tiple'} ${label}`);
+    g.setAttribute('aria-label', `${btn.hand === 'left' ? 'Bajo' : 'Tiple'} ${label} (Dedo ${finger}: ${fInfo.name})`);
 
     let keyText = '';
+    let isFingerHint = false;
     if (state.razer.enabled) {
       if (state.razer.layout === 'easy') {
         keyText = easyHintLookup.get(`${btn.channel}:${midi}`) || '';
       } else if (btn.shortcut && KEY_DISPLAY_LABELS[btn.shortcut]) {
         keyText = KEY_DISPLAY_LABELS[btn.shortcut];
       }
+    } else if (state.showFingers) {
+      keyText = String(finger);
+      isFingerHint = true;
     }
     hint.textContent = keyText;
+    hint.classList.toggle('is-finger', isFingerHint);
     txt.setAttribute('y', keyText ? '-2.2' : '0');
+
+    for (let f = 2; f <= 5; f++) {
+      g.classList.toggle(`finger-${f}`, state.showFingers && f === finger);
+    }
 
     const pc = midiToPitchClass(midi);
     g.classList.toggle('chord-hint', chordPcs.includes(pc));
@@ -268,7 +289,8 @@ function updateVisualButtonStates() {
     g.classList.toggle('tutorial-target', isTutTarget && !active);
 
     if (active) {
-      activeNotesSummary.push(`${btn.hand === 'left' ? 'Izq' : 'Der'} ${midiToName(note, state.latinNotation)}`);
+      const fTag = state.showFingers ? ` [D${getButtonFinger(btn)}]` : '';
+      activeNotesSummary.push(`${btn.hand === 'left' ? 'Izq' : 'Der'} ${midiToName(note, state.latinNotation)}${fTag}`);
     }
   }
 
@@ -538,6 +560,58 @@ function setAirValve(pressed) {
   svgAirBtn.classList.toggle('active', pressed);
 }
 
+function releaseManualNotes() {
+  for (const [btnId, active] of state.pressedButtons.entries()) {
+    sendMidi(0x80 | active.channel, active.note, 64);
+  }
+  state.pressedButtons.clear();
+  state.razer.heldEasyKeys.clear();
+  setAirValve(false);
+  updateVisualButtonStates();
+}
+
+function ensureBgWorker() {
+  if (state.bgWorker) return state.bgWorker;
+  try {
+    const code = `
+      let id = null;
+      self.onmessage = (e) => {
+        if (e.data === 'start') {
+          if (id === null) id = setInterval(() => self.postMessage(0), 10);
+        } else if (e.data === 'stop') {
+          if (id !== null) { clearInterval(id); id = null; }
+        }
+      };
+    `;
+    const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+    const w = new Worker(url);
+    URL.revokeObjectURL(url);
+    w.onmessage = () => flushBgQueue();
+    state.bgWorker = w;
+  } catch (e) {
+    console.warn('Web Worker fallback:', e);
+  }
+  return state.bgWorker;
+}
+
+function flushBgQueue() {
+  if (!state.bgMode || !state.audioCtx) return;
+  const now = state.audioCtx.currentTime;
+  while (state.bgCursor < state.bgQueue.length && state.bgQueue[state.bgCursor].timeSec <= now) {
+    const ev = state.bgQueue[state.bgCursor++];
+    ev.fn();
+    if (!state.bgMode) break;
+  }
+}
+
+function stopBgQueue(expectedMode = null) {
+  if (expectedMode && state.bgMode !== expectedMode) return;
+  state.bgQueue = [];
+  state.bgCursor = 0;
+  state.bgMode = null;
+  if (state.bgWorker) state.bgWorker.postMessage('stop');
+}
+
 function allNotesOff() {
   stopDemo();
   stopTutorial();
@@ -718,6 +792,8 @@ function bindSlider(id, outId, suffix, onChange) {
 // 6. Tango Demo Sequencer
 // ==========================================
 function stopDemo() {
+  stopBgQueue('demo');
+  state.demoActive = false;
   for (const t of state.demoTimers) clearTimeout(t);
   state.demoTimers = [];
   for (const [k, count] of state.externalNotes.entries()) {
@@ -735,10 +811,15 @@ async function playDemo(demoKey) {
   if (!demo) return;
   await ensureAudioRunning();
   stopDemo();
+  stopTutorial();
+  state.demoActive = true;
   setStatus('ready', `Reproduciendo: ${demo.name} (${demo.tempo})`);
 
-  for (const ev of demo.events) {
-    const id = setTimeout(() => {
+  const baseSec = state.audioCtx.currentTime + 0.02;
+  const queue = demo.events.map((ev) => ({
+    timeSec: baseSec + ev.t,
+    fn: () => {
+      if (!state.demoActive) return;
       if (ev.type === 'dir') {
         setBellowsDirection(ev.closing);
       } else if (ev.type === 'expr') {
@@ -747,17 +828,37 @@ async function playDemo(demoKey) {
         sendMidi(0x90 | ev.ch, ev.note, ev.vel);
         const k = `${ev.ch}:${ev.note}`;
         state.externalNotes.set(k, (state.externalNotes.get(k) || 0) + 1);
-        updateVisualButtonStates();
+        if (!document.hidden) updateVisualButtonStates();
       } else if (ev.type === 'off') {
         sendMidi(0x80 | ev.ch, ev.note, 64);
         const k = `${ev.ch}:${ev.note}`;
         const next = Math.max(0, (state.externalNotes.get(k) || 1) - 1);
         if (next === 0) state.externalNotes.delete(k);
         else state.externalNotes.set(k, next);
-        updateVisualButtonStates();
+        if (!document.hidden) updateVisualButtonStates();
       }
-    }, Math.round(ev.t * 1000));
-    state.demoTimers.push(id);
+    },
+  }));
+  const lastT = demo.events.length ? demo.events[demo.events.length - 1].t : 0;
+  queue.push({
+    timeSec: baseSec + lastT + 0.2,
+    fn: () => {
+      state.demoActive = false;
+      stopBgQueue('demo');
+      updateVisualButtonStates();
+    },
+  });
+
+  state.bgQueue = queue;
+  state.bgCursor = 0;
+  state.bgMode = 'demo';
+  const w = ensureBgWorker();
+  if (w) {
+    w.postMessage('start');
+  } else {
+    for (const item of queue) {
+      state.demoTimers.push(setTimeout(item.fn, Math.max(0, Math.round((item.timeSec - state.audioCtx.currentTime) * 1000))));
+    }
   }
 }
 
@@ -857,6 +958,18 @@ function initEvents() {
     updateVisualButtonStates();
     refreshTutorialScore();
   });
+
+  if (btnFingers) {
+    btnFingers.addEventListener('click', () => {
+      state.showFingers = !state.showFingers;
+      btnFingers.classList.toggle('btn-active', state.showFingers);
+      btnFingers.setAttribute('aria-pressed', String(state.showFingers));
+      btnFingers.textContent = state.showFingers ? '🖐️ Dedos: ON' : '🖐️ Dedos: OFF';
+      if (fingerLegend) fingerLegend.classList.toggle('hidden', !state.showFingers);
+      updateButtonLabelsAndHints();
+      updateVisualButtonStates();
+    });
+  }
 
   // Engine mode & chord overlay
   engineModeSel.addEventListener('change', async () => {
@@ -1102,16 +1215,38 @@ function initEvents() {
   });
 
   // Auto-release Razer Mode whenever you switch i3 workspace, blur window, switch tab, or close!
+  // Keep automatic tutorial/demo playback running in the background when switching tabs!
   window.addEventListener('blur', () => {
+    const autoPlaying = state.tutorial.mode === 'play' || state.demoActive;
     if (state.razer.enabled) {
       setRazerMode(false, 'cambio de ventana');
+    } else if (autoPlaying) {
+      releaseManualNotes();
     } else {
       allNotesOff();
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state.razer.enabled) {
-      setRazerMode(false, 'pestaña oculta');
+    if (document.hidden) {
+      if (state.razer.enabled) {
+        setRazerMode(false, 'pestaña oculta');
+      }
+      return;
+    }
+    if (state.audioCtx && state.audioCtx.state === 'suspended') {
+      state.audioCtx.resume().catch(() => {});
+    }
+    if (state.tutorial.mode === 'play') {
+      refreshTutorialScore();
+      updateVisualButtonStates();
+      const wrap = tutorialScoreSvg.parentElement;
+      if (wrap) {
+        const localIdx = state.tutorial.stepIndex - Number(tutorialScoreSvg.dataset.winStart || 0);
+        const targetX = Math.max(0, 78 + localIdx * 58 - wrap.clientWidth * 0.42);
+        wrap.scrollTo({ left: targetX, behavior: 'auto' });
+      }
+    } else if (state.demoActive) {
+      updateVisualButtonStates();
     }
   });
   window.addEventListener('beforeunload', () => {
@@ -1150,6 +1285,7 @@ function setTutorialTargetsForStep(step) {
 }
 
 function stopTutorial() {
+  stopBgQueue('tutorial');
   for (const t of state.tutorial.timers) clearTimeout(t);
   state.tutorial.timers = [];
   if (state.tutorial.mode === 'play') {
@@ -1192,103 +1328,164 @@ async function startTutorialPlay() {
   state.tutorial.mode = 'play';
   btnTutPlay.classList.add('btn-active');
 
-  const schedulePass = (startIdx = 0) => {
+  const schedulePass = (startIdx = 0, passStartSec = null) => {
     if (state.tutorial.mode !== 'play') return;
     const secPerBeat = (60 / score.bpm) * (100 / state.tutorial.tempoPct);
-    let cursorMs = 0;
+    const originSec = passStartSec ?? (state.audioCtx.currentTime + 0.02);
+    const events = [];
+    let cursorBeats = 0;
 
     for (let idx = startIdx; idx < score.steps.length; idx++) {
       const step = score.steps[idx];
       const prevStep = idx > startIdx ? score.steps[idx - 1] : null;
       const nextStep = idx + 1 < score.steps.length ? score.steps[idx + 1] : null;
-      const tiedFromPrev = !!(step.tieRight && prevStep && prevStep.dir === step.dir);
+      const tiedRFromPrev = !!(step.tieRight && prevStep && prevStep.dir === step.dir);
       const keepRightNext = !!(nextStep && nextStep.tieRight && nextStep.dir === step.dir);
-      const durMs = Math.round(step.beats * secPerBeat * 1000);
-      const articRatio = step.artic ?? 0.88;
-      const noteOffMs = Math.max(42, Math.round(durMs * articRatio));
+      const tiedLFromPrev = !!(step.tieLeft && prevStep && prevStep.dir === step.dir);
+      const keepLeftNext = !!(nextStep && nextStep.tieLeft && nextStep.dir === step.dir);
+      const startSec = originSec + cursorBeats * secPerBeat;
+      const durSec = Math.max(0.024, step.beats * secPerBeat);
+      const articR = step.artic ?? 0.88;
+      const articL = step.articL ?? articR;
+      const offRSec = Math.min(Math.max(0.018, durSec - 0.008), Math.max(0.032, durSec * articR));
+      const offLSec = Math.min(Math.max(0.018, durSec - 0.008), Math.max(0.032, durSec * articL));
       const baseExpr = step.expr ?? (step.beats >= 1.5 ? 0.88 : 0.78);
 
-      const tStart = setTimeout(() => {
-        if (state.tutorial.mode !== 'play') return;
-        state.tutorial.stepIndex = idx;
-        state.tutorial.completedCount = idx;
-        setTutorialTargetsForStep(step);
-
-        setBellowsDirection(step.dir === 'close');
-        setBellowsPressure(baseExpr);
-
-        const velL = Math.round(78 + baseExpr * 40);
-        const velR = Math.round(84 + baseExpr * 42);
-        for (const n of step.left) {
-          sendMidi(0x90, n, velL);
-          const k = `0:${n}`;
-          state.externalNotes.set(k, (state.externalNotes.get(k) || 0) + 1);
-        }
-        for (const n of step.right) {
-          if (tiedFromPrev && prevStep.right.includes(n)) continue;
-          sendMidi(0x91, n, velR);
-          const k = `1:${n}`;
-          state.externalNotes.set(k, (state.externalNotes.get(k) || 0) + 1);
-        }
-
-        const dirTxt = step.dir === 'close' ? 'CERRANDO →' : '← ABRIENDO';
-        const loopTag = state.tutorial.loop ? ' [🔁 BUCLE]' : '';
-        tutorialCoachTip.textContent = `[${dirTxt}]${loopTag} ${step.tip || ''}`;
-        tutorialCoachProgress.textContent = `Paso ${idx + 1} / ${score.steps.length}`;
-        refreshTutorialScore();
-        updateVisualButtonStates();
-
-        const wrap = tutorialScoreSvg.parentElement;
-        if (wrap) {
-          const targetX = Math.max(0, 78 + idx * 58 - wrap.clientWidth * 0.42);
-          wrap.scrollTo({ left: targetX, behavior: 'smooth' });
-        }
-      }, cursorMs);
-
-      if (step.swell !== undefined && durMs >= 320) {
-        const tSwell = setTimeout(() => {
+      events.push({
+        timeSec: startSec,
+        fn: () => {
           if (state.tutorial.mode !== 'play') return;
-          setBellowsPressure(step.swell);
-        }, cursorMs + Math.round(durMs * 0.52));
-        state.tutorial.timers.push(tSwell);
+          state.tutorial.stepIndex = idx;
+          state.tutorial.completedCount = idx;
+          setTutorialTargetsForStep(step);
+
+          setBellowsDirection(step.dir === 'close');
+          setBellowsPressure(baseExpr);
+
+          const velL = Math.round(78 + baseExpr * 40);
+          const velR = Math.round(84 + baseExpr * 42);
+          for (const n of step.left) {
+            if (tiedLFromPrev && prevStep.left.includes(n)) continue;
+            sendMidi(0x90, n, velL);
+            const k = `0:${n}`;
+            state.externalNotes.set(k, (state.externalNotes.get(k) || 0) + 1);
+          }
+          for (const n of step.right) {
+            if (tiedRFromPrev && prevStep.right.includes(n)) continue;
+            sendMidi(0x91, n, velR);
+            const k = `1:${n}`;
+            state.externalNotes.set(k, (state.externalNotes.get(k) || 0) + 1);
+          }
+
+          if (!document.hidden) {
+            const dirTxt = step.dir === 'close' ? 'CERRANDO →' : '← ABRIENDO';
+            const loopTag = state.tutorial.loop ? ' [🔁 BUCLE]' : '';
+            tutorialCoachTip.textContent = `[${dirTxt}]${loopTag} ${step.tip || ''}`;
+            tutorialCoachProgress.textContent = `Paso ${idx + 1} / ${score.steps.length}`;
+            refreshTutorialScore();
+            updateVisualButtonStates();
+
+            const wrap = tutorialScoreSvg.parentElement;
+            if (wrap) {
+              const localIdx = idx - Number(tutorialScoreSvg.dataset.winStart || 0);
+              const targetX = Math.max(0, 78 + localIdx * 58 - wrap.clientWidth * 0.42);
+              wrap.scrollTo({ left: targetX, behavior: 'auto' });
+            }
+          }
+        },
+      });
+
+      if (step.swell !== undefined && durSec >= 0.32) {
+        events.push({
+          timeSec: startSec + durSec * 0.52,
+          fn: () => {
+            if (state.tutorial.mode !== 'play') return;
+            setBellowsPressure(step.swell);
+          },
+        });
       }
 
-      const tEnd = setTimeout(() => {
-        if (state.tutorial.mode !== 'play') return;
-        for (const n of step.left) {
-          sendMidi(0x80, n, 64);
-          state.externalNotes.delete(`0:${n}`);
-        }
-        for (const n of step.right) {
-          if (keepRightNext && nextStep.right.includes(n)) continue;
-          sendMidi(0x81, n, 64);
-          state.externalNotes.delete(`1:${n}`);
-        }
-        updateVisualButtonStates();
-      }, cursorMs + noteOffMs);
+      if (Math.abs(offLSec - offRSec) < 0.002) {
+        events.push({
+          timeSec: startSec + offRSec,
+          fn: () => {
+            if (state.tutorial.mode !== 'play') return;
+            for (const n of step.left) {
+              if (keepLeftNext && nextStep.left.includes(n)) continue;
+              sendMidi(0x80, n, 64);
+              state.externalNotes.delete(`0:${n}`);
+            }
+            for (const n of step.right) {
+              if (keepRightNext && nextStep.right.includes(n)) continue;
+              sendMidi(0x81, n, 64);
+              state.externalNotes.delete(`1:${n}`);
+            }
+            if (!document.hidden) updateVisualButtonStates();
+          },
+        });
+      } else {
+        events.push({
+          timeSec: startSec + offLSec,
+          fn: () => {
+            if (state.tutorial.mode !== 'play') return;
+            for (const n of step.left) {
+              if (keepLeftNext && nextStep.left.includes(n)) continue;
+              sendMidi(0x80, n, 64);
+              state.externalNotes.delete(`0:${n}`);
+            }
+            if (!document.hidden) updateVisualButtonStates();
+          },
+        });
+        events.push({
+          timeSec: startSec + offRSec,
+          fn: () => {
+            if (state.tutorial.mode !== 'play') return;
+            for (const n of step.right) {
+              if (keepRightNext && nextStep.right.includes(n)) continue;
+              sendMidi(0x81, n, 64);
+              state.externalNotes.delete(`1:${n}`);
+            }
+            if (!document.hidden) updateVisualButtonStates();
+          },
+        });
+      }
 
-      state.tutorial.timers.push(tStart, tEnd);
-      cursorMs += durMs;
+      cursorBeats += step.beats;
     }
 
-    const tDone = setTimeout(() => {
-      if (state.tutorial.mode !== 'play') return;
-      if (state.tutorial.loop) {
-        // Seamless infinite loop! Jumps straight to score.loopStartStep (skipping intro!) with 0ms gap.
-        state.tutorial.timers = [];
-        schedulePass(score.loopStartStep || 0);
-        return;
+    const totalSec = cursorBeats * secPerBeat;
+    events.push({
+      timeSec: originSec + totalSec + (state.tutorial.loop ? 0 : 0.25),
+      fn: () => {
+        if (state.tutorial.mode !== 'play') return;
+        if (state.tutorial.loop) {
+          schedulePass(score.loopStartStep || 0, originSec + totalSec);
+          return;
+        }
+        stopBgQueue('tutorial');
+        state.tutorial.completedCount = score.steps.length;
+        state.tutorial.mode = 'idle';
+        state.tutorial.targetNotes.clear();
+        btnTutPlay.classList.remove('btn-active');
+        tutorialCoachTip.textContent = `¡Partitura completada! Activa "🔁 Bucle Infinito" o prueba "Practicar Paso a Paso".`;
+        tutorialCoachProgress.textContent = `✓ ${score.steps.length} / ${score.steps.length}`;
+        refreshTutorialScore();
+        updateVisualButtonStates();
+      },
+    });
+
+    events.sort((a, b) => a.timeSec - b.timeSec);
+    state.bgQueue = events;
+    state.bgCursor = 0;
+    state.bgMode = 'tutorial';
+    const w = ensureBgWorker();
+    if (w) {
+      w.postMessage('start');
+    } else {
+      for (const ev of events) {
+        state.tutorial.timers.push(setTimeout(ev.fn, Math.max(0, Math.round((ev.timeSec - state.audioCtx.currentTime) * 1000))));
       }
-      state.tutorial.completedCount = score.steps.length;
-      state.tutorial.mode = 'idle';
-      state.tutorial.targetNotes.clear();
-      btnTutPlay.classList.remove('btn-active');
-      tutorialCoachTip.textContent = `¡Partitura completada! Activa "🔁 Bucle Infinito" o prueba "Practicar Paso a Paso".`;
-      tutorialCoachProgress.textContent = `✓ ${score.steps.length} / ${score.steps.length}`;
-      refreshTutorialScore();
-      updateVisualButtonStates();
-    }, cursorMs + (state.tutorial.loop ? 0 : 250));
-    state.tutorial.timers.push(tDone);
+    }
   };
 
   schedulePass(0);

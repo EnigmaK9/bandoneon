@@ -368,7 +368,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=20';
+    } from './tutorial.js?v=27';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -757,7 +757,45 @@
       }
     }
 
+    let tabBgWorker = null;
+    let tabBgQueue = [];
+    let tabBgCursor = 0;
+
+    function ensureTabBgWorker() {
+      if (tabBgWorker) return tabBgWorker;
+      try {
+        const code = `
+          let id = null;
+          self.onmessage = (e) => {
+            if (e.data === 'start') {
+              if (id === null) id = setInterval(() => self.postMessage(0), 10);
+            } else if (e.data === 'stop') {
+              if (id !== null) { clearInterval(id); id = null; }
+            }
+          };
+        `;
+        const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+        tabBgWorker = new Worker(url);
+        URL.revokeObjectURL(url);
+        tabBgWorker.onmessage = () => {
+          if (state.tutMode !== 'play' || !state.audioCtx) return;
+          const now = state.audioCtx.currentTime;
+          while (tabBgCursor < tabBgQueue.length && tabBgQueue[tabBgCursor].timeSec <= now) {
+            const ev = tabBgQueue[tabBgCursor++];
+            ev.fn();
+            if (state.tutMode !== 'play') break;
+          }
+        };
+      } catch (e) {
+        console.warn('Tab worker fallback:', e);
+      }
+      return tabBgWorker;
+    }
+
     function stopLocalTutorial() {
+      tabBgQueue = [];
+      tabBgCursor = 0;
+      if (tabBgWorker) tabBgWorker.postMessage('stop');
       for (const t of state.tutTimers) clearTimeout(t);
       state.tutTimers = [];
       for (const [k, c] of state.playingNotes.entries()) {
@@ -783,76 +821,138 @@
       state.tutMode = 'play';
       btnTabPlay.classList.add('active');
 
-      const schedulePass = (startIdx = 0) => {
+      const schedulePass = (startIdx = 0, passStartSec = null) => {
         if (state.tutMode !== 'play') return;
         const effectiveBpm = sc.bpm * (state.tutTempoPct / 100);
         const secPerBeat = 60 / effectiveBpm;
-        let ms = 0;
+        const originSec = passStartSec ?? (state.audioCtx.currentTime + 0.02);
+        const events = [];
+        let cursorBeats = 0;
 
         for (let idx = startIdx; idx < sc.steps.length; idx++) {
           const step = sc.steps[idx];
           const prevStep = idx > startIdx ? sc.steps[idx - 1] : null;
           const nextStep = idx + 1 < sc.steps.length ? sc.steps[idx + 1] : null;
-          const tiedFromPrev = !!(step.tieRight && prevStep && prevStep.dir === step.dir);
+          const tiedRFromPrev = !!(step.tieRight && prevStep && prevStep.dir === step.dir);
           const keepRightNext = !!(nextStep && nextStep.tieRight && nextStep.dir === step.dir);
-          const durMs = Math.round(step.beats * secPerBeat * 1000);
-          const offMs = Math.max(42, Math.round(durMs * (step.artic ?? 0.88)));
+          const tiedLFromPrev = !!(step.tieLeft && prevStep && prevStep.dir === step.dir);
+          const keepLeftNext = !!(nextStep && nextStep.tieLeft && nextStep.dir === step.dir);
+          const startSec = originSec + cursorBeats * secPerBeat;
+          const durSec = Math.max(0.024, step.beats * secPerBeat);
+          const articR = step.artic ?? 0.88;
+          const articL = step.articL ?? articR;
+          const offRSec = Math.min(Math.max(0.018, durSec - 0.008), Math.max(0.032, durSec * articR));
+          const offLSec = Math.min(Math.max(0.018, durSec - 0.008), Math.max(0.032, durSec * articL));
           const expr = step.expr ?? 0.84;
 
-          const tOn = setTimeout(() => {
-            if (state.tutMode !== 'play') return;
-            setDirection(step.dir === 'close');
-            setPressure(expr);
-            const vL = Math.round(80 + expr * 40);
-            const vR = Math.round(86 + expr * 40);
-            for (const n of step.left) {
-              sendMidi(0x90, n, vL, false);
-              state.playingNotes.set(`0:${n}`, (state.playingNotes.get(`0:${n}`) || 0) + 1);
-            }
-            for (const n of step.right) {
-              if (tiedFromPrev && prevStep.right.includes(n)) continue;
-              sendMidi(0x91, n, vR, false);
-              state.playingNotes.set(`1:${n}`, (state.playingNotes.get(`1:${n}`) || 0) + 1);
-            }
-            coachText.textContent = `${state.tutLoop ? '[🔁] ' : ''}${step.tip || sc.title} (${idx + 1}/${sc.steps.length})`;
-            refreshAllButtons();
-            refreshStaff(idx);
-          }, ms);
+          events.push({
+            timeSec: startSec,
+            fn: () => {
+              if (state.tutMode !== 'play') return;
+              setDirection(step.dir === 'close');
+              setPressure(expr);
+              const vL = Math.round(80 + expr * 40);
+              const vR = Math.round(86 + expr * 40);
+              for (const n of step.left) {
+                if (tiedLFromPrev && prevStep.left.includes(n)) continue;
+                sendMidi(0x90, n, vL, false);
+                state.playingNotes.set(`0:${n}`, (state.playingNotes.get(`0:${n}`) || 0) + 1);
+              }
+              for (const n of step.right) {
+                if (tiedRFromPrev && prevStep.right.includes(n)) continue;
+                sendMidi(0x91, n, vR, false);
+                state.playingNotes.set(`1:${n}`, (state.playingNotes.get(`1:${n}`) || 0) + 1);
+              }
+              if (!document.hidden) {
+                coachText.textContent = `${state.tutLoop ? '[🔁] ' : ''}${step.tip || sc.title} (${idx + 1}/${sc.steps.length})`;
+                refreshAllButtons();
+                refreshStaff(idx);
+              }
+            },
+          });
 
-          if (step.swell !== undefined && durMs >= 320) {
-            state.tutTimers.push(setTimeout(() => {
-              if (state.tutMode === 'play') setPressure(step.swell);
-            }, ms + Math.round(durMs * 0.52)));
+          if (step.swell !== undefined && durSec >= 0.32) {
+            events.push({
+              timeSec: startSec + durSec * 0.52,
+              fn: () => {
+                if (state.tutMode === 'play') setPressure(step.swell);
+              },
+            });
           }
 
-          const tOff = setTimeout(() => {
-            if (state.tutMode !== 'play') return;
-            for (const n of step.left) {
-              sendMidi(0x80, n, 64, false);
-              state.playingNotes.delete(`0:${n}`);
-            }
-            for (const n of step.right) {
-              if (keepRightNext && nextStep.right.includes(n)) continue;
-              sendMidi(0x81, n, 64, false);
-              state.playingNotes.delete(`1:${n}`);
-            }
-            refreshAllButtons();
-          }, ms + offMs);
+          if (Math.abs(offLSec - offRSec) < 0.002) {
+            events.push({
+              timeSec: startSec + offRSec,
+              fn: () => {
+                if (state.tutMode !== 'play') return;
+                for (const n of step.left) {
+                  if (keepLeftNext && nextStep.left.includes(n)) continue;
+                  sendMidi(0x80, n, 64, false);
+                  state.playingNotes.delete(`0:${n}`);
+                }
+                for (const n of step.right) {
+                  if (keepRightNext && nextStep.right.includes(n)) continue;
+                  sendMidi(0x81, n, 64, false);
+                  state.playingNotes.delete(`1:${n}`);
+                }
+                if (!document.hidden) refreshAllButtons();
+              },
+            });
+          } else {
+            events.push({
+              timeSec: startSec + offLSec,
+              fn: () => {
+                if (state.tutMode !== 'play') return;
+                for (const n of step.left) {
+                  if (keepLeftNext && nextStep.left.includes(n)) continue;
+                  sendMidi(0x80, n, 64, false);
+                  state.playingNotes.delete(`0:${n}`);
+                }
+                if (!document.hidden) refreshAllButtons();
+              },
+            });
+            events.push({
+              timeSec: startSec + offRSec,
+              fn: () => {
+                if (state.tutMode !== 'play') return;
+                for (const n of step.right) {
+                  if (keepRightNext && nextStep.right.includes(n)) continue;
+                  sendMidi(0x81, n, 64, false);
+                  state.playingNotes.delete(`1:${n}`);
+                }
+                if (!document.hidden) refreshAllButtons();
+              },
+            });
+          }
 
-          state.tutTimers.push(tOn, tOff);
-          ms += durMs;
+          cursorBeats += step.beats;
         }
 
-        state.tutTimers.push(setTimeout(() => {
-          if (state.tutMode !== 'play') return;
-          if (state.tutLoop) {
-            state.tutTimers = [];
-            schedulePass(sc.loopStartStep || 0);
-          } else {
-            stopLocalTutorial();
-            coachText.textContent = `✓ Completado: ${sc.title}`;
+        const totalSec = cursorBeats * secPerBeat;
+        events.push({
+          timeSec: originSec + totalSec + (state.tutLoop ? 0 : 0.22),
+          fn: () => {
+            if (state.tutMode !== 'play') return;
+            if (state.tutLoop) {
+              schedulePass(sc.loopStartStep || 0, originSec + totalSec);
+            } else {
+              stopLocalTutorial();
+              coachText.textContent = `✓ Completado: ${sc.title}`;
+            }
+          },
+        });
+
+        events.sort((a, b) => a.timeSec - b.timeSec);
+        tabBgQueue = events;
+        tabBgCursor = 0;
+        const w = ensureTabBgWorker();
+        if (w) {
+          w.postMessage('start');
+        } else {
+          for (const ev of events) {
+            state.tutTimers.push(setTimeout(ev.fn, Math.max(0, Math.round((ev.timeSec - state.audioCtx.currentTime) * 1000))));
           }
-        }, ms + (state.tutLoop ? 0 : 220)));
+        }
       };
 
       schedulePass(0);

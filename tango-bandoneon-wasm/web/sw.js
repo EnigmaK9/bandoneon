@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doble-a-wasm-v18';
+const CACHE_NAME = 'doble-a-wasm-v25';
 const ASSETS = [
   './tablet.html',
   './index.html',

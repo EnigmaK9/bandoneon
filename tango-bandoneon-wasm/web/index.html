@@ -91,6 +91,7 @@
         <label class="perf-label" for="chord-select">Acorde</label>
         <select id="chord-select" class="select-control"></select>
 
+        <button type="button" id="btn-fingers" class="btn btn-active" aria-pressed="true" title="Mostrar número de dedo ergonómico (2 Índice, 3 Medio, 4 Anular, 5 Meñique) en cada botón">🖐️ Dedos: ON</button>
         <button type="button" id="btn-notation" class="btn" title="Cambiar entre Do-Re-Mi y C-D-E">Do·Re·Mi</button>
       </div>
     </section>
@@ -183,7 +184,7 @@
           <g id="svg-air-btn" class="air-btn-svg" role="button" aria-label="Botón de aire">
             <circle cx="380" cy="64" r="15" fill="#2d2019" stroke="#d4a359" stroke-width="2"/>
             <circle cx="380" cy="64" r="9.5" fill="#6b5643"/>
-            <text x="380" y="90" text-anchor="middle" fill="#b5a38e" font-size="8.5" font-weight="700">AIRE</text>
+            <text x="380" y="90" text-anchor="middle" fill="#b5a38e" font-size="8.5" font-weight="700">1·AIRE</text>
           </g>
           <g id="bass-buttons-layer"></g>
         </g>
@@ -200,6 +201,13 @@
           <g id="treble-buttons-layer"></g>
         </g>
       </svg>
+      <div id="finger-legend" class="finger-legend" aria-label="Guía de digitación por mano">
+        <span class="fl-item"><i class="fl-dot" style="background:#c9a56b"></i><strong>1 Pulgar:</strong> Aire (Izq) / Correa (Der)</span>
+        <span class="fl-item"><i class="fl-dot" style="background:#4fc3f7"></i><strong>2 Índice:</strong> Fila superior</span>
+        <span class="fl-item"><i class="fl-dot" style="background:#81c784"></i><strong>3 Medio:</strong> Fila media-alta</span>
+        <span class="fl-item"><i class="fl-dot" style="background:#ffb74d"></i><strong>4 Anular:</strong> Fila media-baja</span>
+        <span class="fl-item"><i class="fl-dot" style="background:#e57373"></i><strong>5 Meñique:</strong> Fila inferior</span>
+      </div>
     </section>
 
     <!-- Modo Tutorial con Partitura Interactiva -->
@@ -352,6 +360,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="app.js?v=20"></script>
+  <script type="module" src="app.js?v=27"></script>
 </body>
 </html>

@@ -196,6 +196,33 @@ export const TREBLE_BUTTONS = RAW_TREBLE.map(([px, py, open, close], idx) => ({
 
 export const ALL_BUTTONS = [...BASS_BUTTONS, ...TREBLE_BUTTONS];
 
+export const FINGER_INFO = {
+  1: { num: 1, name: 'Pulgar',  short: 'Pul', color: '#c9a56b' },
+  2: { num: 2, name: 'Índice',  short: 'Índ', color: '#4fc3f7' },
+  3: { num: 3, name: 'Medio',   short: 'Med', color: '#81c784' },
+  4: { num: 4, name: 'Anular',  short: 'Anu', color: '#ffb74d' },
+  5: { num: 5, name: 'Meñique', short: 'Meñ', color: '#e57373' },
+};
+
+/**
+ * Ergonomic Doble A Bandoneon fingering by hand & row zone:
+ * - Thumb (1): Air valve on Left Hand / strap support on Right Hand
+ * - 2 (Index): Top rows, 3 (Middle): Upper-mid, 4 (Ring): Lower-mid, 5 (Pinky): Bottom rows
+ */
+export function getButtonFinger(btn) {
+  if (!btn) return 2;
+  if (btn.hand === 'left') {
+    if (btn.y < 145) return 2;
+    if (btn.y < 228) return 3;
+    if (btn.y < 318) return 4;
+    return 5;
+  }
+  if (btn.y < 145) return 2;
+  if (btn.y < 225) return 3;
+  if (btn.y < 305) return 4;
+  return 5;
+}
+
 // Real Aníbal Troilo Doble A WAV manifest (exact FFT-verified pitches!)
 // Recorded Doble A was tuned ~+16 cents sharp relative to A440 (~A=444 Hz),
 // so fineCents = -16 aligns it accurately to A=440 (and scales smoothly with A442/A444 selector).

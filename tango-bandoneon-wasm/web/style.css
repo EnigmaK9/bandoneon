@@ -571,6 +571,39 @@ input:focus-visible {
   cursor: pointer;
 }
 
+.bando-btn.finger-2 .btn-outer { stroke: #4fc3f7; stroke-width: 1.7; }
+.bando-btn.finger-3 .btn-outer { stroke: #81c784; stroke-width: 1.7; }
+.bando-btn.finger-4 .btn-outer { stroke: #ffb74d; stroke-width: 1.7; }
+.bando-btn.finger-5 .btn-outer { stroke: #e57373; stroke-width: 1.7; }
+
+.bando-btn .key-hint.is-finger {
+  font-size: 8px;
+  font-weight: 800;
+  fill: #2d1b10;
+}
+
+.finger-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 12px 2px;
+  font-size: 0.78rem;
+  color: #d6c5ae;
+}
+.finger-legend.hidden { display: none; }
+.finger-legend .fl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.finger-legend .fl-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
 .air-btn-svg.active circle {
   fill: #64d2ff;
   filter: drop-shadow(0 0 10px rgba(100, 210, 255, 0.8));
