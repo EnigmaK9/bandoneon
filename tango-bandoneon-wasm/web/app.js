@@ -17,7 +17,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=19';
+} from './tutorial.js?v=20';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -339,7 +339,7 @@ async function ensureAudioRunning() {
 
     node.port.onmessage = (e) => handleWorkletMessage(e.data);
 
-    const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=19');
+    const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=20');
     if (!wasmResp.ok) throw new Error(`HTTP ${wasmResp.status} cargando WASM`);
     const wasmBytes = await wasmResp.arrayBuffer();
 
@@ -1199,6 +1199,10 @@ async function startTutorialPlay() {
 
     for (let idx = startIdx; idx < score.steps.length; idx++) {
       const step = score.steps[idx];
+      const prevStep = idx > startIdx ? score.steps[idx - 1] : null;
+      const nextStep = idx + 1 < score.steps.length ? score.steps[idx + 1] : null;
+      const tiedFromPrev = !!(step.tieRight && prevStep && prevStep.dir === step.dir);
+      const keepRightNext = !!(nextStep && nextStep.tieRight && nextStep.dir === step.dir);
       const durMs = Math.round(step.beats * secPerBeat * 1000);
       const articRatio = step.artic ?? 0.88;
       const noteOffMs = Math.max(42, Math.round(durMs * articRatio));
@@ -1221,6 +1225,7 @@ async function startTutorialPlay() {
           state.externalNotes.set(k, (state.externalNotes.get(k) || 0) + 1);
         }
         for (const n of step.right) {
+          if (tiedFromPrev && prevStep.right.includes(n)) continue;
           sendMidi(0x91, n, velR);
           const k = `1:${n}`;
           state.externalNotes.set(k, (state.externalNotes.get(k) || 0) + 1);
@@ -1255,6 +1260,7 @@ async function startTutorialPlay() {
           state.externalNotes.delete(`0:${n}`);
         }
         for (const n of step.right) {
+          if (keepRightNext && nextStep.right.includes(n)) continue;
           sendMidi(0x81, n, 64);
           state.externalNotes.delete(`1:${n}`);
         }
