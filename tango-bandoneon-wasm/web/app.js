@@ -17,7 +17,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=18';
+} from './tutorial.js?v=19';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -339,7 +339,7 @@ async function ensureAudioRunning() {
 
     node.port.onmessage = (e) => handleWorkletMessage(e.data);
 
-    const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=18');
+    const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=19');
     if (!wasmResp.ok) throw new Error(`HTTP ${wasmResp.status} cargando WASM`);
     const wasmBytes = await wasmResp.arrayBuffer();
 
