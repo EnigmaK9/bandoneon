@@ -116,16 +116,17 @@ pub struct VintageVictorChain {
 impl VintageVictorChain {
     pub fn new(sample_rate: f32) -> Self {
         let sr = sample_rate.max(8000.0);
-        let hp = Biquad::highpass(sr, 92.0, 0.72);
-        // Measured from Juan D'Arienzo - Loca: strong warm wooden body around 350 Hz
-        let warm = Biquad::peaking(sr, 350.0, 0.85, 5.8);
-        // Slight hollowing around 1.1 kHz to avoid harsh modern digital mid-honk
-        let mid_dip = Biquad::peaking(sr, 1120.0, 1.0, -1.8);
-        // Ribbon-mic reed edge / marcato bite around 2.2 kHz
-        let bite = Biquad::peaking(sr, 2200.0, 1.25, 3.2);
-        // Steep 4-pole 78 RPM / RCA 44-BX ribbon-mic rolloff at 3.75 kHz
-        let lp1 = Biquad::lowpass(sr, 3750.0, 0.75);
-        let lp2 = Biquad::lowpass(sr, 4150.0, 0.65);
+        // Tightens sub-rumble while preserving full 1938 double-bass + left-cabezal body
+        let hp = Biquad::highpass(sr, 64.0, 0.707);
+        // Low body & wooden chest warmth (calibrated to Juan D'Arienzo - Loca LTAS)
+        let warm = Biquad::peaking(sr, 210.0, 0.75, 5.5);
+        // Iconic Argentine nasal Doble A reed core around 780 Hz
+        let mid_dip = Biquad::peaking(sr, 780.0, 0.95, 4.2);
+        // Fierce D'Arienzo 4-bandoneon reed bite / cutting marcato presence around 2.4 kHz
+        let bite = Biquad::peaking(sr, 2400.0, 1.05, 8.2);
+        // Gentle vintage 78 RPM / RCA 44-BX ribbon rolloff above 5.2 kHz (preserves 2-4.5 kHz bite!)
+        let lp1 = Biquad::lowpass(sr, 5200.0, 0.72);
+        let lp2 = Biquad::lowpass(sr, 6800.0, 0.65);
         // Post-saturation DC blocker
         let dc = Biquad::highpass(sr, 28.0, 0.707);
 
@@ -150,10 +151,10 @@ impl VintageVictorChain {
 
     #[inline(always)]
     fn tube_saturate(x: f32) -> f32 {
-        // Warm RCA ribbon preamp: gentle asymmetric 2nd harmonic + punchy soft clipping
-        let driven = x * 1.48;
-        let asym = driven + 0.11 * driven * driven;
-        asym.tanh() * 0.86
+        // Warm RCA ribbon preamp: punchy saturation with bright even-order reed harmonics
+        let driven = x * 1.65;
+        let asym = driven + 0.14 * driven * driven;
+        asym.tanh() * 0.84
     }
 
     #[inline(always)]

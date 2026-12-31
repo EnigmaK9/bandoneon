@@ -360,7 +360,7 @@
       TROILO_WAV_ZONES,
       midiToName,
       midiToPitchClass,
-    } from './layout.js?v=17';
+    } from './layout.js?v=18';
     import {
       DEFAULT_AUDIO_PRESET,
       DEFAULT_SCORE_KEY,
@@ -368,7 +368,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=17';
+    } from './tutorial.js?v=18';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -495,7 +495,7 @@
           }
         };
 
-        const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=17');
+        const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=18');
         if (!wasmResp.ok) throw new Error(`HTTP ${wasmResp.status} cargando WASM`);
         const wasmBytes = await wasmResp.arrayBuffer();
         node.port.postMessage({ type: 'init-wasm', wasmBytes }, [wasmBytes]);
@@ -1167,7 +1167,7 @@
 
     // Shared Service Worker (v9 network-first code + offline WASM/soundbanks)
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=15').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=16').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);
