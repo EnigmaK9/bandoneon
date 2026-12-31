@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Doble A · Bandoneón Argentino (App Táctil Homologada Rust WASM)</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#140d0a">
@@ -20,7 +20,7 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden;
       background: radial-gradient(ellipse at 50% 50%, #241711 0%, var(--bg) 78%);
       color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -28,13 +28,16 @@
     }
     .tablet-shell {
       display: flex; flex-direction: column; width: 100%; height: 100%;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .top-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 6px 10px;
+      padding: max(6px, env(safe-area-inset-top, 0px)) 10px 6px;
       background: rgba(16, 11, 9, 0.96);
       border-bottom: 1px solid var(--border);
-      min-height: 46px;
+      min-height: 48px;
     }
     .status-group {
       display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
@@ -53,9 +56,10 @@
     .tbtn {
       appearance: none; border: 1px solid var(--border);
       background: #281d17; color: var(--text);
-      padding: 5px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+      padding: 6px 9px; min-height: 34px; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
       cursor: pointer; touch-action: manipulation; text-decoration: none;
       display: inline-flex; align-items: center; gap: 4px;
+      transition: background 0.12s, border-color 0.12s;
     }
     .tbtn.primary {
       background: linear-gradient(180deg, #c79447, #9c6d28);
@@ -100,30 +104,67 @@
       height: 158px; display: block;
     }
 
-    /* Main Play Surface */
+    /* Main Play Surface — maximize button size */
     .surface {
       flex: 1; display: grid;
-      grid-template-columns: 1fr 150px 1fr;
-      gap: 6px; padding: 6px 8px;
+      grid-template-columns: 1fr 112px 1fr;
+      gap: 6px; padding: 4px 6px 2px;
       min-height: 0;
     }
     .hand-panel {
       position: relative;
-      background: linear-gradient(145deg, #2d1b13, #140c09);
+      background: radial-gradient(ellipse at 50% 45%, #301d14 0%, #150d09 85%);
       border: 2px solid var(--brass);
-      border-radius: 20px;
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+      border-radius: 18px;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.68), 0 4px 18px rgba(0, 0, 0, 0.45);
       overflow: hidden;
       display: flex; flex-direction: column;
     }
     .hand-label {
-      position: absolute; bottom: 5px; left: 0; right: 0;
-      text-align: center; font-size: 0.72rem; letter-spacing: 0.14em;
-      color: rgba(245, 210, 139, 0.6); font-weight: 700; pointer-events: none;
+      position: absolute; top: 4px; left: 10px;
+      text-align: left; font-size: 0.60rem; letter-spacing: 0.12em;
+      color: rgba(245, 210, 139, 0.46); font-weight: 700; pointer-events: none;
     }
     .hand-svg {
       width: 100%; height: 100%; display: block;
     }
+
+    /* Fullscreen Maximum-Size Mode */
+    .tablet-shell.is-fullscreen .top-bar {
+      min-height: 36px; padding: 2px 6px;
+    }
+    .tablet-shell.is-fullscreen .tbtn {
+      padding: 4px 7px; min-height: 30px; font-size: 0.72rem;
+    }
+    .tablet-shell.is-fullscreen .surface {
+      grid-template-columns: 1fr 94px 1fr;
+      gap: 4px; padding: 2px 3px;
+    }
+    .tablet-shell.is-fullscreen .hand-panel {
+      border-width: 1.5px; border-radius: 12px;
+    }
+    .tablet-shell.is-fullscreen .hand-label,
+    .tablet-shell.is-fullscreen .finger-legend {
+      display: none;
+    }
+    .tablet-shell.bar-hidden .top-bar,
+    .tablet-shell.bar-hidden .studio-bar,
+    .tablet-shell.bar-hidden .finger-legend {
+      display: none;
+    }
+    .floating-bar-restore {
+      display: none;
+      position: fixed; top: 4px; left: 50%; transform: translateX(-50%);
+      z-index: 60;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(20, 13, 10, 0.88);
+      border: 1px solid var(--brass);
+      color: var(--brass-bright);
+      font-size: 0.72rem; font-weight: 800;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .tablet-shell.bar-hidden .floating-bar-restore { display: inline-flex; align-items: center; gap: 4px; }
+    .tablet-shell.bar-hidden .center-strip { padding-top: 30px; }
 
     /* Center Bellows Strip */
     .center-strip {
@@ -182,6 +223,7 @@
     }
 
     /* Pearl Button States */
+    .pbtn { transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     .pbtn .outer { transition: stroke 0.06s; }
     .pbtn.chord .outer {
       stroke: #f5d28b; stroke-width: 3.4;
@@ -203,8 +245,31 @@
       filter: drop-shadow(0 0 10px rgba(255, 98, 98, 0.9));
     }
     .pbtn text {
-      font-size: 13px; font-weight: 800; fill: #18100b;
+      font-size: 14.5px; font-weight: 800; fill: #18100b;
       text-anchor: middle; dominant-baseline: central; pointer-events: none;
+    }
+    .pbtn .fhint {
+      font-size: 10.2px; font-weight: 800; fill: #3b2314;
+      opacity: 0.95;
+    }
+    .pbtn.finger-2 .outer { stroke: #4fc3f7; stroke-width: 2.6; }
+    .pbtn.finger-3 .outer { stroke: #81c784; stroke-width: 2.6; }
+    .pbtn.finger-4 .outer { stroke: #ffb74d; stroke-width: 2.6; }
+    .pbtn.finger-5 .outer { stroke: #e57373; stroke-width: 2.6; }
+    .pbtn.finger-2 .fhint { fill: #0c4a6e; }
+    .pbtn.finger-3 .fhint { fill: #1b5e20; }
+    .pbtn.finger-4 .fhint { fill: #7a4100; }
+    .pbtn.finger-5 .fhint { fill: #7f1d1d; }
+
+    .finger-legend {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 14px; padding: 2px 10px 4px; font-size: 0.72rem; color: var(--muted);
+      flex: 0 0 auto;
+    }
+    .finger-legend.hidden { display: none; }
+    .finger-legend .fl-item { display: inline-flex; align-items: center; gap: 5px; }
+    .finger-legend .fl-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
     }
 
     /* Big One-Tap Audio Unlock Banner */
@@ -230,12 +295,13 @@
     <div style="font-size:2.4rem;">🪗</div>
     <strong style="font-size:1.3rem;color:var(--brass-bright);">Bandoneón Argentino Doble A · Rust WebAssembly</strong>
     <span style="color:var(--muted);max-width:540px;font-size:0.95rem;">
-      App homologada con tu PC (:8090) · 5 motores (incluyendo Fila D'Arienzo 1940 · 4 Bandoneones), 25 partituras, .mid y partitura SVG.
+      App homologada con tu PC (:8090) · 5 motores (incluyendo Fila D'Arienzo 1940 · 4 Bandoneones), 26 partituras, .mid y partitura SVG.
     </span>
     <button type="button" id="btn-unlock-audio" class="unlock-btn">🔊 Toca aquí para Encender el Bandoneón</button>
   </div>
 
-  <div class="tablet-shell">
+  <div id="tablet-shell" class="tablet-shell">
+    <button type="button" id="btn-bar-restore" class="floating-bar-restore" title="Mostrar barra superior">▼ Menú</button>
     <header class="top-bar">
       <div class="status-group">
         <span id="audio-dot" class="dot"></span>
@@ -254,8 +320,11 @@
         <button type="button" id="btn-tab-loop" class="tbtn" title="Bucle infinito">🔁</button>
         <button type="button" id="btn-tab-practice" class="tbtn" title="Practicar paso a paso">🎯</button>
         <button type="button" id="btn-tab-staff" class="tbtn" title="Mostrar / ocultar partitura SVG">🎼</button>
+        <button type="button" id="btn-tab-fingers" class="tbtn active" aria-pressed="true" title="Mostrar número y color de dedo ergonómico (2 Índice, 3 Medio, 4 Anular, 5 Meñique)">🖐️ Dedos</button>
+        <button type="button" id="btn-tab-layout" class="tbtn" aria-pressed="false" title="Cambiar entre disposición tradicional y posición teclado (manos paradas)">🎹 Tradicional</button>
         <button type="button" id="btn-tab-studio" class="tbtn" title="Tempo, Acordes, MIDI, Reverb y Vista PC">⚙️</button>
         <button type="button" id="btn-hold-mode" class="tbtn">Fuelle: Tocar</button>
+        <button type="button" id="btn-bar-hide" class="tbtn" title="Ocultar barra superior para teclas al tamaño máximo">▲</button>
         <button type="button" id="btn-full" class="tbtn" title="Pantalla completa">⛶</button>
         <button type="button" id="btn-panic" class="tbtn danger" title="Detener y silenciar">■</button>
       </div>
@@ -327,7 +396,7 @@
 
     <main class="surface">
       <section class="hand-panel" aria-label="Mano Izquierda 33 Bajos">
-        <svg id="svg-left" class="hand-svg" viewBox="0 0 380 420"></svg>
+        <svg id="svg-left" class="hand-svg" viewBox="0 0 460 440"></svg>
         <div class="hand-label">MANO IZQUIERDA · BAJOS (33)</div>
       </section>
 
@@ -342,14 +411,22 @@
           <div id="pressure-label" class="pressure-label">FUELLE<br>78%<br><span style="font-size:0.65rem;opacity:0.75;">Desliza ↕</span></div>
         </div>
 
-        <div id="air-pad" class="air-pad" role="button" aria-label="Botón de aire">AIRE</div>
+        <div id="air-pad" class="air-pad" role="button" aria-label="Botón de aire (Pulgar 1)">1 · AIRE</div>
       </section>
 
       <section class="hand-panel" aria-label="Mano Derecha 38 Cantabile">
-        <svg id="svg-right" class="hand-svg" viewBox="0 0 380 420"></svg>
+        <svg id="svg-right" class="hand-svg" viewBox="0 0 460 440"></svg>
         <div class="hand-label">MANO DERECHA · CANTABILE (38)</div>
       </section>
     </main>
+
+    <div id="tab-finger-legend" class="finger-legend" aria-label="Guía ergonómica de dedos">
+      <span class="fl-item"><i class="fl-dot" style="background:#4fc3f7;"></i><strong>2</strong> Índice</span>
+      <span class="fl-item"><i class="fl-dot" style="background:#81c784;"></i><strong>3</strong> Medio</span>
+      <span class="fl-item"><i class="fl-dot" style="background:#ffb74d;"></i><strong>4</strong> Anular</span>
+      <span class="fl-item"><i class="fl-dot" style="background:#e57373;"></i><strong>5</strong> Meñique</span>
+      <span class="fl-item" style="opacity:0.85;">· <strong>1</strong> Pulgar: Aire (Izq) / Correa (Der)</span>
+    </div>
   </div>
 
   <script type="module">
@@ -358,9 +435,10 @@
       TANGO_CHORDS,
       TREBLE_BUTTONS,
       TROILO_WAV_ZONES,
+      getButtonFinger,
       midiToName,
       midiToPitchClass,
-    } from './layout.js?v=20';
+    } from './layout.js?v=24';
     import {
       DEFAULT_AUDIO_PRESET,
       DEFAULT_SCORE_KEY,
@@ -368,7 +446,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=27';
+    } from './tutorial.js?v=32';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -391,6 +469,9 @@
     const btnTabLoop = document.getElementById('btn-tab-loop');
     const btnTabPractice = document.getElementById('btn-tab-practice');
     const btnTabStaff = document.getElementById('btn-tab-staff');
+    const btnTabFingers = document.getElementById('btn-tab-fingers');
+    const btnTabLayout = document.getElementById('btn-tab-layout');
+    const tabFingerLegend = document.getElementById('tab-finger-legend');
     const btnTabStudio = document.getElementById('btn-tab-studio');
     const studioBar = document.getElementById('studio-bar');
     const scoreDrawer = document.getElementById('score-drawer');
@@ -433,6 +514,8 @@
       reverbSize: DEFAULT_AUDIO_PRESET.reverbSize,
       masterGain: DEFAULT_AUDIO_PRESET.masterGain,
       highlightChord: '',
+      showFingers: true,
+      keyboardLayout: false,
       mirrorToPc: false,
       staffOpen: false,
       // Multi-touch pointer tracking
@@ -615,47 +698,99 @@
       svg.appendChild(defs);
     }
 
-    function buildHand(svg, buttons) {
-      addDefs(svg);
-      const xs = buttons.map((b) => b.x);
-      const ys = buttons.map((b) => b.y);
+    function computeHandGeometry(svg, buttons, keyboardMode) {
+      const rect = svg.getBoundingClientRect();
+      const aspect = (rect.width > 40 && rect.height > 40) ? (rect.height / rect.width) : 1.0;
+      const vbW = 460;
+      const vbH = Math.round(Math.max(300, Math.min(720, vbW * aspect)));
+
+      const mapped = buttons.map((btn) => ({
+        btn,
+        rx: keyboardMode ? (btn.hand === 'left' ? -btn.y : btn.y) : btn.x,
+        ry: keyboardMode ? (btn.hand === 'left' ? btn.x : -btn.x) : btn.y,
+      }));
+      const xs = mapped.map((m) => m.rx);
+      const ys = mapped.map((m) => m.ry);
       const minX = Math.min(...xs), maxX = Math.max(...xs);
       const minY = Math.min(...ys), maxY = Math.max(...ys);
 
-      const padX = 36, padY = 34;
-      const wSpan = 380 - padX * 2;
-      const hSpan = 400 - padY * 2;
+      // 3-pass exact margin fit to maximize button radius without any overlap or edge clipping
+      let pad = 28;
+      let rOuter = 24;
+      let pts = [];
+      for (let pass = 0; pass < 3; pass++) {
+        const wSpan = Math.max(100, vbW - pad * 2);
+        const hSpan = Math.max(100, vbH - pad * 2);
+        pts = mapped.map((m) => ({
+          btn: m.btn,
+          nx: pad + ((m.rx - minX) / Math.max(1, maxX - minX)) * wSpan,
+          ny: pad + ((m.ry - minY) / Math.max(1, maxY - minY)) * hSpan,
+        }));
+        let minD = Infinity;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const d = Math.hypot(pts[i].nx - pts[j].nx, pts[i].ny - pts[j].ny);
+            if (d < minD) minD = d;
+          }
+        }
+        rOuter = Math.max(18, Math.min(36, (minD - 4.8) / 2));
+        pad = rOuter + 5.5;
+      }
+      const rCap = Math.max(14, rOuter - 3.6);
+      const rHit = rOuter + 1.6;
+      return { vbW, vbH, rOuter, rCap, rHit, pts };
+    }
 
+    function applyHandPositions() {
+      for (const [svg, buttons] of [[svgLeft, BASS_BUTTONS], [svgRight, TREBLE_BUTTONS]]) {
+        const { vbW, vbH, rOuter, rCap, rHit, pts } = computeHandGeometry(svg, buttons, state.keyboardLayout);
+        svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+        const noteFont = (rOuter * 0.54).toFixed(1);
+        const fingerFont = (rOuter * 0.37).toFixed(1);
+        const noteY = (-rOuter * 0.21).toFixed(1);
+        const fingerY = (rOuter * 0.38).toFixed(1);
+        for (const { btn, nx, ny } of pts) {
+          const entry = btnNodes.get(btn.id);
+          if (!entry) continue;
+          entry.g.setAttribute('transform', `translate(${nx.toFixed(1)}, ${ny.toFixed(1)})`);
+          entry.hit.setAttribute('r', rHit.toFixed(1));
+          entry.outer.setAttribute('r', rOuter.toFixed(1));
+          entry.cap.setAttribute('r', rCap.toFixed(1));
+          entry.txt.style.fontSize = `${noteFont}px`;
+          entry.fhint.style.fontSize = `${fingerFont}px`;
+          entry.fhint.setAttribute('y', fingerY);
+          entry.noteY = noteY;
+        }
+      }
+    }
+
+    function buildHand(svg, buttons) {
+      addDefs(svg);
       for (const btn of buttons) {
-        const nx = padX + ((btn.x - minX) / Math.max(1, maxX - minX)) * wSpan;
-        const ny = padY + ((btn.y - minY) / Math.max(1, maxY - minY)) * hSpan;
-
         const g = document.createElementNS(SVG_NS, 'g');
         g.classList.add('pbtn');
         g.dataset.id = btn.id;
-        g.setAttribute('transform', `translate(${nx.toFixed(1)}, ${ny.toFixed(1)})`);
 
         const hit = document.createElementNS(SVG_NS, 'circle');
-        hit.setAttribute('r', '26');
         hit.setAttribute('fill', 'transparent');
 
         const outer = document.createElementNS(SVG_NS, 'circle');
         outer.classList.add('outer');
-        outer.setAttribute('r', '22');
         outer.setAttribute('fill', '#281b14');
         outer.setAttribute('stroke', '#9c7740');
-        outer.setAttribute('stroke-width', '2');
+        outer.setAttribute('stroke-width', '2.6');
 
         const cap = document.createElementNS(SVG_NS, 'circle');
         cap.classList.add('cap');
-        cap.setAttribute('r', '18.5');
         cap.setAttribute('fill', 'url(#cap-pearl)');
 
         const txt = document.createElementNS(SVG_NS, 'text');
+        const fhint = document.createElementNS(SVG_NS, 'text');
+        fhint.classList.add('fhint');
 
-        g.append(hit, outer, cap, txt);
+        g.append(hit, outer, cap, txt, fhint);
         svg.appendChild(g);
-        btnNodes.set(btn.id, { g, txt, btn });
+        btnNodes.set(btn.id, { g, hit, outer, cap, txt, fhint, btn, noteY: '-5.2' });
       }
     }
 
@@ -663,11 +798,20 @@
       return state.closing ? btn.close : btn.open;
     }
 
+    const FINGER_NAMES = { 2: 'Índice', 3: 'Medio', 4: 'Anular', 5: 'Meñique' };
+
     function refreshAllButtons() {
       const chordPcs = state.highlightChord ? (TANGO_CHORDS[state.highlightChord]?.pcs || []) : [];
-      for (const { g, txt, btn } of btnNodes.values()) {
+      for (const entry of btnNodes.values()) {
+        const { g, txt, fhint, btn } = entry;
         const note = getNote(btn);
+        const finger = getButtonFinger(btn);
         txt.textContent = midiToName(note, state.latin);
+        txt.setAttribute('y', state.showFingers ? (entry.noteY || '-5.2') : '0');
+        fhint.textContent = state.showFingers ? `D${finger}` : '';
+        for (let f = 2; f <= 5; f++) {
+          g.classList.toggle(`finger-${f}`, state.showFingers && f === finger);
+        }
         const key = `${btn.channel}:${note}`;
         const pressed = state.pressedById.has(btn.id) || (state.playingNotes.get(key) || 0) > 0;
         const isTarget = state.targetNotes.has(key);
@@ -686,6 +830,11 @@
       state.pointers.set(pointerId, { btn, note, ch: btn.channel });
       state.pressedById.set(btn.id, (state.pressedById.get(btn.id) || 0) + 1);
       sendMidi(0x90 | btn.channel, note, 114, true);
+      if (state.tutMode === 'idle') {
+        const finger = getButtonFinger(btn);
+        const handLabel = btn.hand === 'left' ? 'Bajo' : 'Tiple';
+        coachText.textContent = `${handLabel} ${midiToName(note, state.latin)} · Dedo ${finger} (${FINGER_NAMES[finger] || ''})`;
+      }
       onPracticeNoteHit(btn.channel, note);
       refreshAllButtons();
     }
@@ -1074,6 +1223,26 @@
       refreshStaff(state.tutMode === 'practice' ? state.tutStepIdx : -1);
     });
 
+    btnTabFingers.addEventListener('click', () => {
+      state.showFingers = !state.showFingers;
+      btnTabFingers.classList.toggle('active', state.showFingers);
+      btnTabFingers.setAttribute('aria-pressed', String(state.showFingers));
+      tabFingerLegend.classList.toggle('hidden', !state.showFingers);
+      refreshAllButtons();
+    });
+
+    btnTabLayout.addEventListener('click', () => {
+      state.keyboardLayout = !state.keyboardLayout;
+      btnTabLayout.classList.toggle('active', state.keyboardLayout);
+      btnTabLayout.setAttribute('aria-pressed', String(state.keyboardLayout));
+      btnTabLayout.textContent = state.keyboardLayout ? '🎹 Teclado' : '🎹 Tradicional';
+      applyHandPositions();
+      refreshAllButtons();
+      coachText.textContent = state.keyboardLayout
+        ? 'Modo Teclado (manos paradas): D5 afuera · D2 junto al fuelle'
+        : 'Modo Tradicional: disposición vertical Doble A';
+    });
+
     btnTabStudio.addEventListener('click', () => {
       const open = studioBar.classList.toggle('open');
       btnTabStudio.classList.toggle('active', open);
@@ -1256,9 +1425,40 @@
       btnHoldMode.classList.toggle('active', state.holdToClose);
     });
 
-    document.getElementById('btn-full').addEventListener('click', () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
+    const tabletShell = document.getElementById('tablet-shell');
+    const btnFull = document.getElementById('btn-full');
+    const btnBarHide = document.getElementById('btn-bar-hide');
+    const btnBarRestore = document.getElementById('btn-bar-restore');
+
+    function syncFullscreenUI() {
+      const isFs = !!document.fullscreenElement;
+      tabletShell.classList.toggle('is-fullscreen', isFs);
+      btnFull.classList.toggle('active', isFs);
+      requestAnimationFrame(() => { applyHandPositions(); refreshAllButtons(); });
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenUI);
+
+    btnFull.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {
+          tabletShell.classList.toggle('is-fullscreen');
+          requestAnimationFrame(() => { applyHandPositions(); refreshAllButtons(); });
+        });
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    btnBarHide.addEventListener('click', () => {
+      tabletShell.classList.add('bar-hidden');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      }
+      requestAnimationFrame(() => { applyHandPositions(); refreshAllButtons(); });
+    });
+    btnBarRestore.addEventListener('click', () => {
+      tabletShell.classList.remove('bar-hidden');
+      requestAnimationFrame(() => { applyHandPositions(); refreshAllButtons(); });
     });
 
     document.getElementById('btn-panic').addEventListener('click', () => {
@@ -1278,8 +1478,24 @@
 
     buildHand(svgLeft, BASS_BUTTONS);
     buildHand(svgRight, TREBLE_BUTTONS);
+    applyHandPositions();
     refreshAllButtons();
     setPressure(DEFAULT_AUDIO_PRESET.pressure);
+
+    // Dynamically resize SVG viewBox & maximize button radius whenever layout/fullscreen/drawer changes
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        applyHandPositions();
+        refreshAllButtons();
+      });
+      ro.observe(svgLeft);
+      ro.observe(svgRight);
+    } else {
+      window.addEventListener('resize', () => {
+        applyHandPositions();
+        refreshAllButtons();
+      });
+    }
   </script>
 </body>
 </html>

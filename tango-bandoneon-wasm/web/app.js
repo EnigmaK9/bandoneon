@@ -11,7 +11,7 @@ import {
   getButtonFinger,
   midiToName,
   midiToPitchClass,
-} from './layout.js?v=23';
+} from './layout.js?v=24';
 import {
   DEFAULT_AUDIO_PRESET,
   DEFAULT_SCORE_KEY,
@@ -19,7 +19,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=27';
+} from './tutorial.js?v=32';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -146,30 +146,30 @@ function buildBandoneonSVG() {
     g.setAttribute('role', 'button');
     g.setAttribute('tabindex', '0');
 
-    // Brass collar ring
+    // Brass collar ring (spacious 17px outer radius guarantees >= 13.8px gap between every neighbor)
     const outer = document.createElementNS(SVG_NS, 'circle');
     outer.classList.add('btn-outer');
-    outer.setAttribute('r', '17.5');
+    outer.setAttribute('r', '17');
     outer.setAttribute('fill', '#281b14');
     outer.setAttribute('stroke', '#8c6a38');
-    outer.setAttribute('stroke-width', '1.6');
+    outer.setAttribute('stroke-width', '1.8');
 
     // Mother-of-pearl cap
     const cap = document.createElementNS(SVG_NS, 'circle');
     cap.classList.add('btn-cap');
-    cap.setAttribute('r', '14.5');
+    cap.setAttribute('r', '14.2');
     cap.setAttribute('fill', 'url(#pearl-cap)');
 
     // Primary note label
     const txt = document.createElementNS(SVG_NS, 'text');
     txt.classList.add('note-txt');
-    txt.setAttribute('y', btn.shortcut ? '-2' : '0');
+    txt.setAttribute('y', btn.shortcut ? '-3.2' : '0');
 
     g.append(outer, cap, txt);
 
     const hint = document.createElementNS(SVG_NS, 'text');
     hint.classList.add('key-hint');
-    hint.setAttribute('y', '9.5');
+    hint.setAttribute('y', '8.2');
     g.appendChild(hint);
 
     // Pointer interaction (mouse + multi-touch)
@@ -258,12 +258,12 @@ function updateButtonLabelsAndHints() {
         keyText = KEY_DISPLAY_LABELS[btn.shortcut];
       }
     } else if (state.showFingers) {
-      keyText = String(finger);
+      keyText = `D${finger}`;
       isFingerHint = true;
     }
     hint.textContent = keyText;
     hint.classList.toggle('is-finger', isFingerHint);
-    txt.setAttribute('y', keyText ? '-2.2' : '0');
+    txt.setAttribute('y', keyText ? '-3.2' : '0');
 
     for (let f = 2; f <= 5; f++) {
       g.classList.toggle(`finger-${f}`, state.showFingers && f === finger);
