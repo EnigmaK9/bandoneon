@@ -7119,3 +7119,52 @@ export function renderScoreSVG(svgEl, score, currentIndex, completedCount, latin
 
   svgEl.innerHTML = html;
 }
+
+const SONG_STATS_KEY = 'bando_song_stats_v1';
+
+function loadSongStats() {
+  try {
+    const raw = localStorage.getItem(SONG_STATS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getSongPlayCount(key) {
+  const stats = loadSongStats();
+  return stats[key]?.count || 0;
+}
+
+export function recordSongPlay(key) {
+  if (!key || !TUTORIAL_SCORES[key]) return;
+  const stats = loadSongStats();
+  const prev = stats[key] || { count: 0, lastUsed: 0 };
+  stats[key] = { count: prev.count + 1, lastUsed: Date.now() };
+  try {
+    localStorage.setItem(SONG_STATS_KEY, JSON.stringify(stats));
+  } catch {}
+}
+
+export function getSortedScoreEntries() {
+  const stats = loadSongStats();
+  const entries = Object.entries(TUTORIAL_SCORES);
+  const order = new Map(entries.map(([k], i) => [k, i]));
+  return entries.sort(([ka], [kb]) => {
+    const ca = stats[ka]?.count || 0;
+    const cb = stats[kb]?.count || 0;
+    if (cb !== ca) return cb - ca;
+    const ta = stats[ka]?.lastUsed || 0;
+    const tb = stats[kb]?.lastUsed || 0;
+    if (tb !== ta) return tb - ta;
+    return (order.get(ka) ?? 0) - (order.get(kb) ?? 0);
+  });
+}
+
+export function getPreferredDefaultScoreKey() {
+  const sorted = getSortedScoreEntries();
+  if (sorted.length > 0 && getSongPlayCount(sorted[0][0]) > 0) {
+    return sorted[0][0];
+  }
+  return DEFAULT_SCORE_KEY;
+}

@@ -17,9 +17,13 @@ import {
   DEFAULT_SCORE_KEY,
   DEFAULT_TEMPO_PCT,
   TUTORIAL_SCORES,
+  getPreferredDefaultScoreKey,
+  getSongPlayCount,
+  getSortedScoreEntries,
   parseMidiToScore,
+  recordSongPlay,
   renderScoreSVG,
-} from './tutorial.js?v=32';
+} from './tutorial.js?v=33';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1324,6 +1328,8 @@ async function startTutorialPlay() {
   await ensureAudioRunning();
   stopDemo();
   stopTutorial();
+  recordSongPlay(state.tutorial.scoreKey);
+  populateTutorialSelect();
   const score = getCurrentTutorialScore();
   state.tutorial.mode = 'play';
   btnTutPlay.classList.add('btn-active');
@@ -1495,6 +1501,8 @@ async function startTutorialPractice() {
   await ensureAudioRunning();
   stopDemo();
   stopTutorial();
+  recordSongPlay(state.tutorial.scoreKey);
+  populateTutorialSelect();
   state.tutorial.mode = 'practice';
   state.tutorial.stepIndex = 0;
   state.tutorial.completedCount = 0;
@@ -1560,14 +1568,21 @@ function onTutorialNoteHit(channel, midiNote) {
   }
 }
 
-function initTutorialUI() {
-  for (const [key, sc] of Object.entries(TUTORIAL_SCORES)) {
+function populateTutorialSelect() {
+  tutorialSelect.innerHTML = '';
+  for (const [key, sc] of getSortedScoreEntries()) {
     const opt = document.createElement('option');
     opt.value = key;
-    opt.textContent = sc.title;
+    const cnt = getSongPlayCount(key);
+    opt.textContent = cnt > 0 ? `★ ${cnt} · ${sc.title}` : sc.title;
     if (key === state.tutorial.scoreKey) opt.selected = true;
     tutorialSelect.appendChild(opt);
   }
+}
+
+function initTutorialUI() {
+  state.tutorial.scoreKey = getPreferredDefaultScoreKey();
+  populateTutorialSelect();
 
   tutorialSelect.addEventListener('change', () => {
     state.tutorial.scoreKey = tutorialSelect.value;

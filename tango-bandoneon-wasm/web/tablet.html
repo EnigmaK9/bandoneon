@@ -444,9 +444,13 @@
       DEFAULT_SCORE_KEY,
       DEFAULT_TEMPO_PCT,
       TUTORIAL_SCORES,
+      getPreferredDefaultScoreKey,
+      getSongPlayCount,
+      getSortedScoreEntries,
       parseMidiToScore,
+      recordSongPlay,
       renderScoreSVG,
-    } from './tutorial.js?v=32';
+    } from './tutorial.js?v=33';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -966,6 +970,8 @@
     async function startLocalPlay() {
       await ensureAudio();
       stopLocalTutorial();
+      recordSongPlay(state.tutScoreKey);
+      populateScores();
       const sc = getCurrentScore();
       state.tutMode = 'play';
       btnTabPlay.classList.add('active');
@@ -1110,6 +1116,8 @@
     async function startLocalPractice() {
       await ensureAudio();
       stopLocalTutorial();
+      recordSongPlay(state.tutScoreKey);
+      populateScores();
       state.tutMode = 'practice';
       state.tutStepIdx = 0;
       btnTabPractice.classList.add('active');
@@ -1155,10 +1163,11 @@
 
     function populateScores() {
       tabScoreSel.innerHTML = '';
-      for (const [k, sc] of Object.entries(TUTORIAL_SCORES)) {
+      for (const [k, sc] of getSortedScoreEntries()) {
         const opt = document.createElement('option');
         opt.value = k;
-        opt.textContent = sc.title;
+        const cnt = getSongPlayCount(k);
+        opt.textContent = cnt > 0 ? `★ ${cnt} · ${sc.title}` : sc.title;
         if (k === state.tutScoreKey) opt.selected = true;
         tabScoreSel.appendChild(opt);
       }
@@ -1177,6 +1186,7 @@
     // ==========================================
     // 4. Wire Events + Service Worker (Homologated with PC)
     // ==========================================
+    state.tutScoreKey = getPreferredDefaultScoreKey();
     populateScores();
     populateChords();
 
