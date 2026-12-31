@@ -17,7 +17,7 @@ import {
   TUTORIAL_SCORES,
   parseMidiToScore,
   renderScoreSVG,
-} from './tutorial.js?v=16';
+} from './tutorial.js?v=17';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -339,7 +339,7 @@ async function ensureAudioRunning() {
 
     node.port.onmessage = (e) => handleWorkletMessage(e.data);
 
-    const wasmResp = await fetch('tango_bandoneon_wasm.wasm');
+    const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=17');
     if (!wasmResp.ok) throw new Error(`HTTP ${wasmResp.status} cargando WASM`);
     const wasmBytes = await wasmResp.arrayBuffer();
 
@@ -1513,7 +1513,7 @@ function connectTabletBridge() {
 
 // Register Service Worker so PC (:8090) and Tablet share the exact same network-first code & WASM cache
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js?v=14').then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=15').then((reg) => reg.update()).catch(() => {});
 }
 
 buildBandoneonSVG();

@@ -13,6 +13,7 @@
 pub mod mechanics;
 pub mod sampler;
 pub mod sf2;
+pub mod vintage;
 
 use mechanics::MechanicsEngine;
 use sampler::{AcousticSampler, BankId};
@@ -20,6 +21,7 @@ use synth_core::{
     BandoneonPreset, BellowsModel, Hand, KeyboardMode, MidiEvent, PostProcessor, SynthEngine,
     SynthVersion, VelocityMode,
 };
+use vintage::VintageVictorChain;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EngineMode {
@@ -31,6 +33,8 @@ pub enum EngineMode {
     HybridMiBandoneon = 2,
     /// 100% pure Rust physical modeling (BandoPM V5 Vivo)
     PurePhysicalModel = 3,
+    /// 1940 Juan D'Arienzo 4-Bandoneon Fila (Troilo+ELA unison 15c spread + RCA Victor ribbon-mic & tube chain)
+    FilaDArienzo1940 = 4,
 }
 
 impl EngineMode {
@@ -39,13 +43,14 @@ impl EngineMode {
             0 => Self::HybridTroilo,
             1 => Self::HybridEla1930,
             2 => Self::HybridMiBandoneon,
-            _ => Self::PurePhysicalModel,
+            3 => Self::PurePhysicalModel,
+            _ => Self::FilaDArienzo1940,
         }
     }
 
     pub fn bank_id(self) -> Option<BankId> {
         match self {
-            Self::HybridTroilo => Some(BankId::Troilo),
+            Self::HybridTroilo | Self::FilaDArienzo1940 => Some(BankId::Troilo),
             Self::HybridEla1930 => Some(BankId::Ela1930),
             Self::HybridMiBandoneon => Some(BankId::MiBandoneon),
             Self::PurePhysicalModel => None,
@@ -60,6 +65,7 @@ pub struct TangoContext {
     bellows: BellowsModel,
     mechanics: MechanicsEngine,
     post: PostProcessor,
+    vintage: VintageVictorChain,
 
     engine_mode: EngineMode,
     /// Blend in hybrid mode: `0.0` = 100% acoustic samples, `1.0` = 100% physical model.
@@ -109,6 +115,7 @@ impl TangoContext {
             bellows,
             mechanics: MechanicsEngine::new(sr),
             post,
+            vintage: VintageVictorChain::new(sr),
             engine_mode: EngineMode::HybridTroilo,
             pm_blend: 0.24,
             bellows_closing: false,
@@ -145,7 +152,9 @@ impl TangoContext {
                 let vel_norm = (data2 as f32 / 127.0).clamp(0.05, 1.0);
                 self.mechanics.trigger_key_click(is_left, false, vel_norm);
                 self.bellows.notify_note_on(data2);
-                if let Some(bank_id) = self.active_loaded_bank() {
+                if self.engine_mode == EngineMode::FilaDArienzo1940 {
+                    self.sampler.note_on_fila(data1, data2, hand);
+                } else if let Some(bank_id) = self.active_loaded_bank() {
                     self.sampler.note_on(bank_id, data1, data2, hand);
                 }
             }
@@ -191,13 +200,19 @@ impl TangoContext {
 
     pub fn render_quantum(&mut self) {
         let use_sampler = self.active_loaded_bank().is_some();
+        let is_fila = self.engine_mode == EngineMode::FilaDArienzo1940;
         let pm_weight = if !use_sampler || self.engine_mode == EngineMode::PurePhysicalModel {
             1.0
+        } else if is_fila {
+            // Subtle BandoPM reed grit beneath the 4-bandoneon fila (22% max)
+            (self.pm_blend * 0.75).clamp(0.08, 0.30)
         } else {
             self.pm_blend.clamp(0.0, 1.0)
         };
         let samp_weight = if !use_sampler || self.engine_mode == EngineMode::PurePhysicalModel {
             0.0
+        } else if is_fila {
+            1.0
         } else {
             1.0 - pm_weight * 0.65
         };
@@ -240,7 +255,10 @@ impl TangoContext {
             let stereo_l = (pan_main * box_l + pan_cross * box_r + mech_l) * gain;
             let stereo_r = (pan_cross * box_l + pan_main * box_r + mech_r) * gain;
 
-            let (post_l, post_r) = self.post.tick_stereo(stereo_l, stereo_r);
+            let (mut post_l, mut post_r) = self.post.tick_stereo(stereo_l, stereo_r);
+            if is_fila {
+                (post_l, post_r) = self.vintage.tick_stereo(post_l, post_r, active_voices > 0);
+            }
             let out_l = Self::soft_limit(post_l);
             let out_r = Self::soft_limit(post_r);
             self.left_buf[i] = out_l;
@@ -530,8 +548,8 @@ mod tests {
         assert!(zone_a4.loop_enabled);
         ctx.sampler.add_zone(BankId::Troilo, zone_a4);
 
-        // Test all 4 modes with A minor tango chord (Left A2 + E3, Right A4 + C5 + E5)
-        for mode_id in 0..=3u8 {
+        // Test all 5 modes (including Fila D'Arienzo 1940!) with A minor tango chord
+        for mode_id in 0..=4u8 {
             ctx.engine_mode = EngineMode::from_u8(mode_id);
             ctx.bellows.set_expression_norm(0.85);
             ctx.pm_engine

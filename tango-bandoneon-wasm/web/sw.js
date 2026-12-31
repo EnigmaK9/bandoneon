@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doble-a-wasm-v14';
+const CACHE_NAME = 'doble-a-wasm-v15';
 const ASSETS = [
   './tablet.html',
   './index.html',
@@ -44,6 +44,7 @@ self.addEventListener('fetch', (event) => {
     pathname.endsWith('.js') ||
     pathname.endsWith('.html') ||
     pathname.endsWith('.css') ||
+    pathname.endsWith('.wasm') ||
     pathname.endsWith('/');
 
   if (isCodeOrHtml) {

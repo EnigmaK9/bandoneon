@@ -34,20 +34,20 @@ function midiToStaffInfo(midi) {
   return { absStep, acc: info.acc };
 }
 
-export const DEFAULT_SCORE_KEY = 'pokemon_bw_world_final';
+export const DEFAULT_SCORE_KEY = 'darienzo_loca';
 export const DEFAULT_TEMPO_PCT = 100;
 export const DEFAULT_AUDIO_PRESET = {
-  engineMode: 0,
-  pressure: 0.78,
+  engineMode: 4,
+  pressure: 0.82,
   pmBlend: 0.24,
-  mechanicsLevel: 0.55,
+  mechanicsLevel: 0.62,
   airLevel: 0.45,
-  referenceHz: 442,
+  referenceHz: 444,
   stereoWidth: 0.78,
   masterGain: 1.08,
-  comp: 0.35,
-  reverbMix: 0.24,
-  reverbSize: 0.48,
+  comp: 0.42,
+  reverbMix: 0.18,
+  reverbSize: 0.34,
   spatial: 0.65,
 };
 
@@ -2542,6 +2542,81 @@ export const TUTORIAL_SCORES = {
       { dir: 'open',  beats: 1,   right: [81, 79],     left: [50],     expr: 1.00, artic: 0.86, tip: 'Sol5+La5' },
       { dir: 'open',  beats: 1,   right: [74, 72],     left: [38],     expr: 1.00, artic: 0.86, tip: 'Re5→Do5' },
       { dir: 'open',  beats: 3,   right: [67, 70, 74], left: [43, 50], expr: 1.00, swell: 0.55, artic: 0.95, tip: '¡METAL GEAR SOLID! (Acorde Sol menor final · Loop)' },
+    ],
+  },
+
+  darienzo_loca: {
+    title: 'Juan Darienzo Loca (Fila 4 Bandoneones 1938)',
+    subtitle: 'Manuel Jovés / Juan D\'Arienzo (youtu.be/j1qh-dq6GFE) · 139 BPM · Marcato feroz en Sol Mayor / Mi menor (La4=444Hz · Loop)',
+    bpm: 139,
+    timeSig: '4/4',
+    steps: [
+      // === COMPÁS 1–4: ARRANQUE ENÉRGICO DE LA FILA DE BANDONEONES (G -> Em -> Am -> D7) ===
+      { dir: 'open',  beats: 0.5, right: [67, 71],     left: [43, 55], expr: 0.96, artic: 0.62, tip: 'Fila D\'Arienzo (Loca!) · Marcato Sol Mayor' },
+      { dir: 'open',  beats: 0.5, right: [67],         left: [47],     expr: 0.90, artic: 0.60, tip: 'Sol4 + Si2' },
+      { dir: 'open',  beats: 0.5, right: [64, 67],     left: [43],     expr: 0.94, artic: 0.62, tip: 'Mi4+Sol4' },
+      { dir: 'open',  beats: 0.5, right: [67, 71],     left: [46],     expr: 0.96, artic: 0.62, tip: 'Paso cromático Sib2' },
+      { dir: 'open',  beats: 0.5, right: [67, 74],     left: [43, 50], expr: 0.98, artic: 0.64, tip: 'Sol4+Re5' },
+      { dir: 'open',  beats: 0.5, right: [64],         left: [43],     expr: 0.90, artic: 0.60, tip: 'Mi4' },
+      { dir: 'open',  beats: 0.5, right: [62, 74],     left: [47],     expr: 0.96, artic: 0.64, tip: 'Octava Re4+Re5' },
+      { dir: 'open',  beats: 0.5, right: [67, 79],     left: [43],     expr: 1.00, artic: 0.68, tip: '¡Golpe Sol4+Sol5!' },
+
+      { dir: 'close', beats: 0.5, right: [74, 79],     left: [47, 50], expr: 0.98, artic: 0.64, tip: 'Cerrando · Re5+Sol5 (G/B)' },
+      { dir: 'close', beats: 0.5, right: [74],         left: [43],     expr: 0.92, artic: 0.60, tip: 'Re5' },
+      { dir: 'close', beats: 0.5, right: [71, 74],     left: [55],     expr: 0.96, artic: 0.62, tip: 'Si4+Re5' },
+      { dir: 'close', beats: 0.5, right: [67, 79],     left: [43],     expr: 0.98, artic: 0.64, tip: 'Sol4+Sol5' },
+      { dir: 'close', beats: 0.5, right: [67, 72],     left: [43],     expr: 0.96, artic: 0.62, tip: 'Sol4+Do5' },
+      { dir: 'close', beats: 0.5, right: [72, 69],     left: [54],     expr: 0.98, artic: 0.64, tip: 'La4+Do5 + Fa#3 (D7/F#)' },
+      { dir: 'close', beats: 0.5, right: [72, 81],     left: [54],     expr: 1.00, artic: 0.66, tip: '¡Do5+La5!' },
+      { dir: 'close', beats: 0.5, right: [72, 69],     left: [54],     expr: 0.94, artic: 0.62, tip: 'La4+Do5' },
+
+      // === COMPÁS 5–8: FRASEO PICADO Y ARRASTRE (Am -> B7 -> Em -> B7) ===
+      { dir: 'open',  beats: 0.5, right: [69, 72],     left: [45, 52], expr: 0.98, artic: 0.64, tip: 'Abriendo (Am) · La4+Do5 + La2/Mi3' },
+      { dir: 'open',  beats: 0.5, right: [76, 81],     left: [53],     expr: 1.00, artic: 0.64, tip: 'Mi5+La5' },
+      { dir: 'open',  beats: 0.5, right: [69, 76],     left: [43],     expr: 0.96, artic: 0.64, tip: 'La4+Mi5' },
+      { dir: 'open',  beats: 0.5, right: [69, 78],     left: [52],     expr: 0.98, artic: 0.66, tip: 'La4+Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [78, 63],     left: [55],     expr: 1.00, artic: 0.64, tip: 'Tensión B7/F#° · Mib4+Fa#5' },
+      { dir: 'open',  beats: 0.5, right: [70, 73],     left: [49],     expr: 0.98, artic: 0.64, tip: 'Sib4+Do#5 + Do#3' },
+      { dir: 'open',  beats: 0.5, right: [75, 70],     left: [49],     expr: 0.98, artic: 0.64, tip: 'Sib4+Mib5' },
+      { dir: 'open',  beats: 0.5, right: [71, 75],     left: [52],     expr: 1.00, artic: 0.66, tip: 'Si4+Mib5 (B7)' },
+
+      { dir: 'close', beats: 0.5, right: [64, 66],     left: [52],     expr: 0.96, artic: 0.62, tip: 'Cerrando (Em) · Mi4→Fa#4' },
+      { dir: 'close', beats: 0.5, right: [66, 69],     left: [54],     expr: 0.96, artic: 0.62, tip: 'Fa#4+La4' },
+      { dir: 'close', beats: 0.5, right: [67, 71],     left: [55],     expr: 0.98, artic: 0.64, tip: 'Sol4+Si4' },
+      { dir: 'close', beats: 0.5, right: [64, 66],     left: [55],     expr: 0.94, artic: 0.62, tip: 'Mi4→Fa#4' },
+      { dir: 'close', beats: 0.5, right: [67, 76],     left: [40, 52], expr: 1.00, artic: 0.66, tip: '¡Sol4+Mi5! + Mi2/Mi3' },
+      { dir: 'close', beats: 0.5, right: [71, 63],     left: [40],     expr: 0.96, artic: 0.62, tip: 'Mib4+Si4' },
+      { dir: 'close', beats: 0.5, right: [71, 69],     left: [55],     expr: 0.96, artic: 0.62, tip: 'Si4→La4' },
+      { dir: 'close', beats: 0.5, right: [66, 63],     left: [54],     expr: 0.98, artic: 0.66, tip: 'Mib4+Fa#4 (B7)' },
+
+      // === COMPÁS 9–14: VARIACIÓN RÍTMICA "EL REY DEL COMPÁS" (G -> C -> Am -> B7 -> Em) ===
+      { dir: 'open',  beats: 0.5, right: [66, 64],     left: [52],     expr: 0.96, artic: 0.62, tip: 'Abriendo · Bajada rápida Fa#4→Mi4' },
+      { dir: 'open',  beats: 0.5, right: [62, 60],     left: [43],     expr: 0.94, artic: 0.62, tip: 'Re4→Do4 + Sol2' },
+      { dir: 'open',  beats: 0.5, right: [62, 69],     left: [43],     expr: 0.96, artic: 0.64, tip: 'Re4+La4' },
+      { dir: 'open',  beats: 0.5, right: [67, 71],     left: [43],     expr: 0.98, artic: 0.64, tip: 'Sol4+Si4 (G)' },
+      { dir: 'open',  beats: 0.5, right: [67, 74],     left: [43, 47], expr: 0.98, artic: 0.64, tip: 'Sol4+Re5' },
+      { dir: 'open',  beats: 0.5, right: [71, 74],     left: [52],     expr: 0.98, artic: 0.64, tip: 'Si4+Re5' },
+      { dir: 'open',  beats: 0.5, right: [71, 74],     left: [55],     expr: 0.98, artic: 0.64, tip: 'Si4+Re5' },
+      { dir: 'open',  beats: 0.5, right: [67, 74],     left: [43],     expr: 0.96, artic: 0.64, tip: 'Sol4+Re5' },
+
+      { dir: 'close', beats: 0.5, right: [69, 72],     left: [48, 55], expr: 1.00, artic: 0.64, tip: 'Cerrando (C / Am) · La4+Do5 + Do3' },
+      { dir: 'close', beats: 0.5, right: [72, 64],     left: [43],     expr: 0.96, artic: 0.62, tip: 'Mi4+Do5' },
+      { dir: 'close', beats: 0.5, right: [69, 72],     left: [45],     expr: 0.98, artic: 0.64, tip: 'La4+Do5 + La2' },
+      { dir: 'close', beats: 0.5, right: [72, 64],     left: [52],     expr: 0.96, artic: 0.62, tip: 'Mi4+Do5' },
+      { dir: 'close', beats: 0.5, right: [61, 62],     left: [54],     expr: 0.98, artic: 0.62, tip: 'Arrastre cromático Do#4→Re4' },
+      { dir: 'close', beats: 0.5, right: [63, 70],     left: [49],     expr: 1.00, artic: 0.64, tip: 'Mib4+Sib4 + Do#3' },
+      { dir: 'close', beats: 0.5, right: [71, 75],     left: [51],     expr: 1.00, artic: 0.64, tip: 'Si4+Mib5 + Mib3' },
+      { dir: 'close', beats: 0.5, right: [71, 76],     left: [52],     expr: 1.00, artic: 0.66, tip: 'Si4+Mi5 + Mi3' },
+
+      // === COMPÁS 15–16: REMATE PORTEÑO DE FILA DE BANDONEONES (D7 -> G / B7 -> Em) ===
+      { dir: 'open',  beats: 0.5, right: [66, 69],     left: [54, 45], expr: 1.00, artic: 0.66, tip: '¡Remate D\'Arienzo! Fa#4+La4 (D7)' },
+      { dir: 'open',  beats: 0.5, right: [67, 74],     left: [43],     expr: 1.00, artic: 0.66, tip: 'Sol4+Re5 (G)' },
+      { dir: 'open',  beats: 0.5, right: [66, 73],     left: [54],     expr: 1.00, artic: 0.66, tip: 'Fa#4+Do#5 (F#7)' },
+      { dir: 'open',  beats: 0.5, right: [67, 79],     left: [40, 52], expr: 1.00, artic: 0.68, tip: '¡Sol4+Sol5! (Em)' },
+      { dir: 'close', beats: 0.5, right: [64, 68],     left: [40],     expr: 0.98, artic: 0.64, tip: 'Cerrando · Mi4+Lab4' },
+      { dir: 'close', beats: 0.5, right: [62, 66],     left: [50, 54], expr: 1.00, artic: 0.64, tip: 'Re4+Fa#4 (D7)' },
+      { dir: 'close', beats: 0.5, right: [67, 71],     left: [43, 50], expr: 1.00, artic: 0.60, tip: '¡Chan! (Sol Mayor staccato)' },
+      { dir: 'close', beats: 1.5, right: [67, 71, 74], left: [43, 55], expr: 1.00, swell: 0.65, artic: 0.80, tip: '¡CHAN! (Acorde Fila D\'Arienzo · Loop)' },
     ],
   },
 };

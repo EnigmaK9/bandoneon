@@ -230,7 +230,7 @@
     <div style="font-size:2.4rem;">🪗</div>
     <strong style="font-size:1.3rem;color:var(--brass-bright);">Bandoneón Argentino Doble A · Rust WebAssembly</strong>
     <span style="color:var(--muted);max-width:540px;font-size:0.95rem;">
-      App homologada con tu PC (:8090) · 4 motores acústicos, 24 partituras completas, cargador .mid, partitura SVG en vivo y modo práctica paso a paso.
+      App homologada con tu PC (:8090) · 5 motores (incluyendo Fila D'Arienzo 1940 · 4 Bandoneones), 25 partituras, .mid y partitura SVG.
     </span>
     <button type="button" id="btn-unlock-audio" class="unlock-btn">🔊 Toca aquí para Encender el Bandoneón</button>
   </div>
@@ -243,7 +243,8 @@
       </div>
       <div class="controls">
         <select id="tab-engine-sel" class="tbtn" aria-label="Motor de sonido">
-          <option value="0" selected>Troilo + Física</option>
+          <option value="4" selected>Fila D'Arienzo 1940 (4x)</option>
+          <option value="0">Troilo + Física</option>
           <option value="1">ELA 1930 SF2</option>
           <option value="2">Mi Bandoneón 55</option>
           <option value="3">BandoPM V5 Puro</option>
@@ -290,8 +291,8 @@
       </div>
       <div class="studio-group">
         <span class="studio-label">La4</span>
-        <input type="range" id="tab-tuning" min="438" max="446" step="1" value="442">
-        <output id="tab-tuning-out" style="color:var(--brass-bright);min-width:42px;">442Hz</output>
+        <input type="range" id="tab-tuning" min="438" max="446" step="1" value="444">
+        <output id="tab-tuning-out" style="color:var(--brass-bright);min-width:42px;">444Hz</output>
       </div>
       <div class="studio-group">
         <span class="studio-label">Reverb</span>
@@ -359,7 +360,7 @@
       TROILO_WAV_ZONES,
       midiToName,
       midiToPitchClass,
-    } from './layout.js?v=16';
+    } from './layout.js?v=17';
     import {
       DEFAULT_AUDIO_PRESET,
       DEFAULT_SCORE_KEY,
@@ -367,7 +368,7 @@
       TUTORIAL_SCORES,
       parseMidiToScore,
       renderScoreSVG,
-    } from './tutorial.js?v=16';
+    } from './tutorial.js?v=17';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const svgLeft = document.getElementById('svg-left');
@@ -494,7 +495,7 @@
           }
         };
 
-        const wasmResp = await fetch('tango_bandoneon_wasm.wasm');
+        const wasmResp = await fetch('tango_bandoneon_wasm.wasm?v=17');
         if (!wasmResp.ok) throw new Error(`HTTP ${wasmResp.status} cargando WASM`);
         const wasmBytes = await wasmResp.arrayBuffer();
         node.port.postMessage({ type: 'init-wasm', wasmBytes }, [wasmBytes]);
@@ -1166,7 +1167,7 @@
 
     // Shared Service Worker (v9 network-first code + offline WASM/soundbanks)
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=14').then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=15').then((reg) => reg.update()).catch(() => {});
     }
 
     buildHand(svgLeft, BASS_BUTTONS);
