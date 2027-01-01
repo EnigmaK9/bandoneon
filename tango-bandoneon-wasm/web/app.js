@@ -23,7 +23,7 @@ import {
   parseMidiToScore,
   recordSongPlay,
   renderScoreSVG,
-} from './tutorial.js?v=36';
+} from './tutorial.js?v=37';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
