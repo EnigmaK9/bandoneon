@@ -6282,8 +6282,8 @@ export const TUTORIAL_SCORES = {
   },
 
   arolas_delia: {
-    title: 'Delia · Tango Regalón (Eduardo Arolas, 1914)',
-    subtitle: 'Eduardo Arolas (youtu.be/R1CKxeN3CIA) · 130 BPM · 942 pasos · 80 compases · Bb / Gm / Trío en Fa Mayor (A-A-B-B-C-C)',
+    title: 'Ofelia · Carlos Marlup',
+    subtitle: 'Por Carlos Marlup · 130 BPM · 942 pasos · 80 compases · Bb / Gm / Trío en Fa Mayor (A-A-B-B-C-C)',
     bpm: 130,
     timeSig: '4/4',
     loopStartStep: 0,
